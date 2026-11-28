@@ -141,9 +141,11 @@ function score(s,w,wv,wt,dp,MO,rk,tide,brep){var b={};rk=rk||st(s);
   var bt=BAIT[rk]||BAIT[st(s)],bsum=0,blist=[];
   if(bt){bt.forEach((r,ix)=>{var l=+r[1].charAt(MO);if(!l)return;bsum+=l===3?3:l===2?2:0.5;if(l>=2)blist.push({n:BAITN[r[0]]||r[0],l:l,ix:ix});});
     blist.sort((a,c)=>c.l-a.l||a.ix-c.ix);
-    /* anglers override the bait calendar: two matching reports in 24 h (or one from a tester code) */
-    var bf=Math.min(1,bsum/8),y=brep&&brep.counts?brep.counts.yes||0:0,nn=brep&&brep.counts?brep.counts.no||0:0;
-    if((y>=2&&y>nn)||(brep&&brep.trusted==='yes'))bf=1;else if((nn>=2&&nn>y)||(brep&&brep.trusted==='no'))bf=0;
+    /* anglers override the bait calendar: two matching reports in 24 h (or one from a tester code).
+       v15: reports are weighted by where the phone was (on the beach 1, nearby .85, location off .75, far .25), so it takes
+       1.5 points: two reports from the beach or with location off, but not two from far away. */
+    var bw=brep&&(brep.w||brep.counts)||{},bf=Math.min(1,bsum/8),y=bw.yes||0,nn=bw.no||0;
+    if((y>=1.5&&y>nn)||(brep&&brep.trusted==='yes'))bf=1;else if((nn>=1.5&&nn>y)||(brep&&brep.trusted==='no'))bf=0;
     b.sharks=Math.round(15*Math.min(1,sum/10));b.bait=Math.round(10*bf*b.temp/20);}
   else b.sharks=Math.round(25*Math.min(1,sum/10));
   var d=dp?dp.d10:'';b.deep=dp&&dp.c==='i'?12:!d?7:d.charAt(0)==='+'||+d>800?2:+d<=150?15:Math.round(15-10*Math.min(1,(+d-150)/450));
@@ -179,7 +181,7 @@ function score(s,w,wv,wt,dp,MO,rk,tide,brep){var b={};rk=rk||st(s);
     var sx=near(S,s[1],s[2],40,()=>true);if(bt&&sx&&Math.abs(bt.wt*9/5+32-sx.f)>6){bt=null;nSat++;}
     var wm=near(M,s[1],s[2],70,()=>true),wsrc=bw?'buoy':null;if(!bw&&wm)wsrc='model';
     var wp=bw&&bw.wp>0?bw.wp:wm&&wm.wp>0?wm.wp:null;var wt=bt?bt.wt*9/5+32:(sx?sx.f:null),wv=bw?bw.wv*3.28084:wm?wm.wv*3.28084:null;var pv=PREV[s[0]]||{},wvOld=false,wtOld=false;if(wv==null&&pv.wv!=null){wv=pv.wv;wvOld=true;}if(wt==null&&pv.wt!=null){wt=pv.wt;wtOld=true;}var sc=score(s,W[i],wv,wt,DEEP[i],MO,REG[i],TD[i],BREP[s[0]]),stt=st(s);
-    return {name:s[0],id:IDS[i],lat:s[1],lon:s[2],w:W[i],wv:wv==null?null:Math.round(wv*10)/10,wt:wt==null?null:Math.round(wt*10)/10,d10:DEEP[i].d10,dc:DEEP[i].c,wp:wp,wsrc:wsrc,tsrc:bt?'buoy '+(bt.id||''):sx?'satellite':wtOld?'last good reading':null,wvOld:wvOld||undefined,score:sc.tot,raw:sc.tot,parts:sc.b,sharks:sc.list,maybe:sc.maybe,release:sc.rel,bait:sc.bait,tide:TD[i]||undefined,baitRep:BREP[s[0]]?BREP[s[0]].counts:undefined,baitTr:BREP[s[0]]&&BREP[s[0]].trusted||undefined,
+    return {name:s[0],id:IDS[i],lat:s[1],lon:s[2],w:W[i],wv:wv==null?null:Math.round(wv*10)/10,wt:wt==null?null:Math.round(wt*10)/10,d10:DEEP[i].d10,dc:DEEP[i].c,wp:wp,wsrc:wsrc,tsrc:bt?'buoy '+(bt.id||''):sx?'satellite':wtOld?'last good reading':null,wvOld:wvOld||undefined,score:sc.tot,raw:sc.tot,parts:sc.b,sharks:sc.list,maybe:sc.maybe,release:sc.rel,bait:sc.bait,tide:TD[i]||undefined,baitRep:BREP[s[0]]?BREP[s[0]].counts:undefined,baitTr:BREP[s[0]]&&BREP[s[0]].trusted||undefined,baitW:BREP[s[0]]&&BREP[s[0]].w||undefined,
       seasonal:SEAS[i]||undefined,flag:LBAN[i]?'shark fishing banned here ('+LBAN[i]+')':BAN[stt]?'drone drops banned in '+stt:PARK[s[0]]&&!PRIV[s[0]]?'no drones ('+PARK[s[0]]+')':'',note:!LBAN[i]&&!BAN[stt]&&PARK[s[0]]&&PRIV[s[0]]?'launch from private property only ('+PARK[s[0]]+')':''};});
   console.log('Water temp: '+nSkip+' beaches skipped a station behind or beside the beach; '+nSat+' buoy readings dropped for disagreeing with the satellite by more than 6F');
   /* water clarity outlook: rolling murk per beach, kept between runs in data/clarity-state.json */
@@ -248,7 +250,7 @@ function saveHistory(R){
   var have=L.slice(1).some(l=>l.slice(0,10)===day),late=hr>=17;
   if(late&&have){console.log('History: '+day+' already saved this afternoon; nothing to add');try{pastAppend(day,R);}catch(e){console.log('Past files skipped: '+e.message);}return;}
   /* bait source, same rule as the score: two matching angler reports (or a trusted tester) override the calendar */
-  var bsrc=r=>{var c=r.baitRep||{},y=c.yes||0,n=c.no||0;return (y>=2&&y>n)||r.baitTr==='yes'?'reports_yes':(n>=2&&n>y)||r.baitTr==='no'?'reports_no':'calendar';};
+  var bsrc=r=>{var c=r.baitW||r.baitRep||{},y=c.yes||0,n=c.no||0;return (y>=1.5&&y>n)||r.baitTr==='yes'?'reports_yes':(n>=1.5&&n>y)||r.baitTr==='no'?'reports_no':'calendar';};
   var now=new Date().toISOString(),rows=R.map(r=>{var b=r.parts||{},c=r.baitRep||{};return [day,r.name,r.score,r.raw,r.w?r.w.avg:'',r.w?r.w.dir:'',r.w&&r.w.front?1:0,rd(r.wv,1),rd(r.wt,0),r.clarity?r.clarity.rating:'',r.tide&&r.tide.high?r.tide.high:'',
     b.wind,b.waves,b.temp,b.sharks,b.bait,b.deep,b.front,b.tide,(r.sharks||[]).join('; '),(r.bait||[]).map(x=>Array.isArray(x)?x[0]:x).join('; '),r.flag?1:0,now,
     bsrc(r),c.yes||0,c.no||0,late?'late':'window',r.id||''].map(q).join(',');});
