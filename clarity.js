@@ -26,6 +26,16 @@ function bottomVelocity(Hm, T, h) {
   if (!(Hm > 0 && T > 0)) return 0;
   return Math.PI * Hm / (T * Math.sinh(kh(T, h)));
 }
+// Dec 3 2026: wave direction. Waves arrive FROM fromDeg; the beach faces `faces` (degrees, out to sea).
+// Head-on (within 45 deg) = full strength; at 90 deg (running along the beach) 0.6; from behind the beach 0.4.
+// No direction or no facing = 1 (no change).
+function waveDirFactor(fromDeg, faces) {
+  if (fromDeg == null || isNaN(fromDeg) || faces == null) return 1;
+  let d = Math.abs(fromDeg - faces) % 360; if (d > 180) d = 360 - d;
+  if (d <= 45) return 1;
+  if (d <= 90) return 1 - 0.4 * (d - 45) / 45;
+  return 0.6 - 0.2 * Math.min(1, (d - 90) / 45);
+}
 function dirDeg(d) { if (typeof d === 'number') return d; const i = DIRS.indexOf(d); return i < 0 ? null : i * 22.5; }
 function onshoreMph(speed, fromDir, faces) {
   const f = dirDeg(fromDir);
@@ -33,10 +43,10 @@ function onshoreMph(speed, fromDir, faces) {
   return speed * Math.cos((f - faces) * Math.PI / 180); // + onshore, - offshore
 }
 
-// obs: { waveFt, periodS, windMph, windDir }; beach: { faces }
+// obs: { waveFt, periodS, waveDir, windMph, windDir }; beach: { faces }
 function stepMurk(murk, hours, obs, beach) {
   const T = obs.periodS > 0 ? obs.periodS : C.defaultPeriodS;
-  const u = obs.waveFt > 0 ? bottomVelocity(obs.waveFt / 3.28084, T, C.refDepthM) : 0;
+  const u = obs.waveFt > 0 ? bottomVelocity(obs.waveFt * waveDirFactor(obs.waveDir, beach.faces) / 3.28084, T, C.refDepthM) : 0;
   const stir = Math.max(0, u - C.uCrit) / C.uScale;
   const on = onshoreMph(obs.windMph, obs.windDir, beach.faces);
   const mult = 1 + Math.max(0, on) / C.onshoreScaleMph;
@@ -87,4 +97,4 @@ function updateClarity(state, key, beach, obs, nowMs, waveKnown) {
   return out;
 }
 
-module.exports = { updateClarity, C, bottomVelocity, onshoreMph };
+module.exports = { updateClarity, C, bottomVelocity, onshoreMph, waveDirFactor };
