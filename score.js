@@ -14,7 +14,7 @@ var SPOTS=[],IDS=[],SPM={},DEEP=[],BAN={},REG=[],LBAN=[],SEAS=[],CLB=[],BAIT={},
 /* a local ban with banMonths (1-12, e.g. [5,6,7,8,9]) only applies in those months, Eastern time */
 function banOn(b){if(!b||!b.localBan)return false;var m=b.banMonths;if(!m||!m.length)return true;var mo=+new Intl.DateTimeFormat('en-US',{month:'numeric',timeZone:'America/New_York'}).format(new Date());return m.indexOf(mo)>=0;}
 
-const {updateClarity}=require('./clarity.js');
+const {updateClarity,waveDirFactor}=require('./clarity.js');
 async function loadShared(){var j=null;for(let k=0;k<4&&!j;k++){try{const r=await fetch(DATA_URL+'?t='+Date.now());if(r.ok)j=await r.json();}catch(e){}if(!j)await sleep(2000);}
   if(!j||!Array.isArray(j.beaches)||!j.beaches.length){console.error('Could not load shark-data.json; keeping the previous file.');process.exit(1);}
   var C={high:'h',medium:'m',low:'l',inlet:'i'},f=v=>v==null?'':String(v).replace(/^>\s*/,'+');
@@ -72,11 +72,11 @@ async function tideHi(st,startIso,hrs){var d=new Date(startIso),key=st.id+'_'+d.
 async function getJ(u,h,t=4){var why='';for(let k=0;k<t;k++){try{const r=await fetch(u,{headers:h||UA,signal:AbortSignal.timeout(45000)});if(r.ok)return await r.json();why='HTTP '+r.status;}catch(e){why=e.message;}await sleep(1500*(k+1));}throw new Error(why||'failed');}
 function st(s){var m=/,\s*([A-Z]{2})$/.exec(s[0]);return m?m[1]:'';}
 function hourNY(d){return +new Intl.DateTimeFormat('en-US',{hour:'numeric',hour12:false,timeZone:TZ}).format(d)%24;}
-async function buoys(){var q=['station,latitude,longitude,time,WVHT,DPD,WTMP','time>=now-6hours','latitude>=24','latitude<=45.5','longitude>=-98','longitude<=-66','orderByMax("station,time")'].map(encodeURIComponent).join('&');
-  try{var j=await getJ('https://coastwatch.pfeg.noaa.gov/erddap/tabledap/cwwcNDBCMet.json?'+q,{'User-Agent':UA['User-Agent']});var c=j.table.columnNames,I=n=>c.indexOf(n);return j.table.rows.map(r=>({id:r[I('station')],lat:r[I('latitude')],lon:r[I('longitude')],wv:r[I('WVHT')],wp:r[I('DPD')],wt:r[I('WTMP')]}));}catch(e){console.log('CoastWatch buoys failed ('+e.message+'); trying NDBC latest observations');return await ndbcLatest();}}
+async function buoys(){var q=['station,latitude,longitude,time,WVHT,DPD,MWD,WTMP','time>=now-6hours','latitude>=24','latitude<=45.5','longitude>=-98','longitude<=-66','orderByMax("station,time")'].map(encodeURIComponent).join('&');
+  try{var j=await getJ('https://coastwatch.pfeg.noaa.gov/erddap/tabledap/cwwcNDBCMet.json?'+q,{'User-Agent':UA['User-Agent']});var c=j.table.columnNames,I=n=>c.indexOf(n);return j.table.rows.map(r=>({id:r[I('station')],lat:r[I('latitude')],lon:r[I('longitude')],wv:r[I('WVHT')],wp:r[I('DPD')],wd:r[I('MWD')],wt:r[I('WTMP')]}));}catch(e){console.log('CoastWatch buoys failed ('+e.message+'); trying NDBC latest observations');return await ndbcLatest();}}
 async function ndbcLatest(){try{var r=await fetch('https://www.ndbc.noaa.gov/data/latest_obs/latest_obs.txt',{headers:{'User-Agent':UA['User-Agent']},signal:AbortSignal.timeout(45000)});if(!r.ok)throw new Error('HTTP '+r.status);
-  var L=(await r.text()).split('\n'),h=L[0].replace('#','').trim().split(/\s+/),iA=h.indexOf('LAT'),iO=h.indexOf('LON'),iW=h.indexOf('WVHT'),iP=h.indexOf('DPD'),iT=h.indexOf('WTMP'),n=v=>v==null||v==='MM'?null:+v;
-  var out=L.filter(l=>l&&l[0]!=='#').map(l=>l.trim().split(/\s+/)).filter(a=>+a[iA]>=24&&+a[iA]<=45.5&&+a[iO]>=-98&&+a[iO]<=-66).map(a=>({id:a[0],lat:+a[iA],lon:+a[iO],wv:n(a[iW]),wp:iP<0?null:n(a[iP]),wt:n(a[iT])}));
+  var L=(await r.text()).split('\n'),h=L[0].replace('#','').trim().split(/\s+/),iA=h.indexOf('LAT'),iO=h.indexOf('LON'),iW=h.indexOf('WVHT'),iP=h.indexOf('DPD'),iD=h.indexOf('MWD'),iT=h.indexOf('WTMP'),n=v=>v==null||v==='MM'?null:+v;
+  var out=L.filter(l=>l&&l[0]!=='#').map(l=>l.trim().split(/\s+/)).filter(a=>+a[iA]>=24&&+a[iA]<=45.5&&+a[iO]>=-98&&+a[iO]<=-66).map(a=>({id:a[0],lat:+a[iA],lon:+a[iO],wv:n(a[iW]),wp:iP<0?null:n(a[iP]),wd:iD<0?null:n(a[iD]),wt:n(a[iT])}));
   console.log('NDBC latest observations: '+out.length+' stations');return out;}catch(e){console.log('NDBC latest observations failed ('+e.message+')');return [];}}
 async function sat(){var q='analysed_sst[(last)][(24.4):20:(45)][(-98):20:(-66.5)]';
   try{var j=await getJ('https://coastwatch.pfeg.noaa.gov/erddap/griddap/jplMURSST41F.json?'+encodeURIComponent(q),{'User-Agent':UA['User-Agent']});var c=j.table.columnNames,I=n=>c.indexOf(n);return j.table.rows.filter(r=>r[I('analysed_sst')]!=null).map(r=>({lat:r[I('latitude')],lon:r[I('longitude')],f:r[I('analysed_sst')]}));}catch(e){console.log('Satellite water temp failed ('+e.message+')');return [];}}
@@ -84,9 +84,9 @@ async function sat(){var q='analysed_sst[(last)][(24.4):20:(45)][(-98):20:(-66.5
 async function ww3(){var t=new Date();t.setUTCMinutes(0,0,0);var T=t.toISOString().replace('.000','');
   /* upwell carries the current run (forecast days ahead); coastwatch's copy can lag a day, so it is only the backup */
   var tries=[['https://upwell.pfeg.noaa.gov','('+T+')'],['https://coastwatch.pfeg.noaa.gov','(last)']];
-  for(var k=0;k<tries.length;k++){var box='['+tries[k][1]+'][(0.0)][(24):1:(45.5)][(262):1:(294)]',q='Thgt'+box+',Tper'+box;
+  for(var k=0;k<tries.length;k++){var box='['+tries[k][1]+'][(0.0)][(24):1:(45.5)][(262):1:(294)]',q='Thgt'+box+',Tper'+box+',Tdir'+box;
     try{var j=await getJ(tries[k][0]+'/erddap/griddap/NWW3_Global_Best.json?'+encodeURIComponent(q),{'User-Agent':UA['User-Agent']},2);var c=j.table.columnNames,I=n=>c.indexOf(n);
-      var out=j.table.rows.filter(r=>r[I('Thgt')]!=null&&!isNaN(r[I('Thgt')])).map(r=>({lat:r[I('latitude')],lon:r[I('longitude')]-360,wv:r[I('Thgt')],wp:r[I('Tper')]}));
+      var out=j.table.rows.filter(r=>r[I('Thgt')]!=null&&!isNaN(r[I('Thgt')])).map(r=>({lat:r[I('latitude')],lon:r[I('longitude')]-360,wv:r[I('Thgt')],wp:r[I('Tper')],wd:r[I('Tdir')]}));
       var tm=j.table.rows.length?j.table.rows[0][I('time')]:'?';
       console.log('Wave model: '+out.length+' ocean cells from '+tries[k][0].split('//')[1].split('.')[0]+' ('+tm+')');if(out.length)return out;}
     catch(e){console.log('Wave model failed on '+tries[k][0].split('//')[1].split('.')[0]+' ('+e.message+')');}}
@@ -130,9 +130,16 @@ function win(P,h0,h1,fallback,i0){var now=Date.now();if(i0==null||i0<0)i0=-1;
   var before=P.slice(i0,i0+4).every(p=>{var d=DIRS.indexOf(p.windDirection);return d>=5&&d<=11;});
   return {avg:Math.round(avg),dir:W[0].windDirection,front:n>=2&&before,start:W[0].startTime,hrs:fallback?undefined:W.length};}
 function lv(code,s,MO,rk){var rows=SPM[rk]||[];for(var i=0;i<rows.length;i++)if(rows[i][0]===code){var P=rows[i][1];if(code==='bu'&&rk==='FL'&&s[1]<27.6)P='222333333222';return +P.charAt(MO);}return 0;}
-function score(s,w,wv,wt,dp,MO,rk,tide,brep){var b={};rk=rk||st(s);
+/* Dec 3 2026: wave period. Height alone missed how much power a swell carries. A long-period swell (over 9 s) breaks bigger and
+   surges harder on the bottom than its height says, so it pulls sinkers and makes launching and landing harder: it is scored as if
+   it were taller: breaker height grows with period^0.4 (Komar & Gaylord 1980), so x(period/9)^0.4, e.g. x1.26 at 16 s (capped at 20 s). Short wind chop (under 5 s, 2 ft or more) is messy, sloppy surf:
+   minus 2. Direction: a swell hitting the beach head-on counts in full; one running along the beach or coming from behind it is
+   blocked or bent, so it counts less (waveDirFactor in clarity.js, using each beach's "faces"). Missing period/direction = no change. */
+function waveEff(wv,wp,wd,faces){if(wv==null)return wv;var e=wv*waveDirFactor(wd,faces);return wp>9?e*Math.pow(Math.min(wp,20)/9,0.4):e;}
+function score(s,w,wv,wt,dp,MO,rk,tide,brep,wp,wd,faces){var b={};rk=rk||st(s);
   var v=w?w.avg:null;b.wind=v===null?10:v<5?10+3*v:v<=12?25:v>=29?0:Math.round(25*(29-v)/17);
-  b.waves=wv==null?8:wv<1?9:wv<=3?15:wv<=5?Math.round(15-5*(wv-3)):wv<=6?3:0;
+  var we=waveEff(wv,wp,wd,faces);b.waves=we==null?8:we<1?9:we<=3?15:we<=5?Math.round(15-5*(we-3)):we<=6?3:0;
+  if(wv!=null&&wp>0&&wp<5&&wv>=2)b.waves=Math.max(0,b.waves-2);
   b.temp=wt==null?8:(wt>=66&&wt<=82)?20:Math.max(0,Math.round(20-2*(wt<66?66-wt:wt-82)));
   /* every species in its water temp range: common/peak (2-3) in list, peak first; occasional (1) in maybe; protected ones in rel */
   var sum=0,got=[],prot=PROT_ALL.concat(PROT_ST[st(s)]||[]);(SPM[rk]||[]).forEach((r,ix)=>{var l=lv(r[0],s,MO,rk),sp=SPX[r[0]];if(!l||!sp)return;var fit=wt==null||(wt>=sp.t[0]&&wt<=sp.t[1]);if(!fit)return;sum+=l===3?3:l===2?2:0.5;got.push({n:sp.n,l:l,ix:ix,p:prot.indexOf(r[0])>=0});});
@@ -180,14 +187,14 @@ function score(s,w,wv,wt,dp,MO,rk,tide,brep){var b={};rk=rk||st(s);
     if(!bt&&near(B,s[1],s[2],40,p=>p.wt!=null&&!isNaN(p.wt)))nSkip++;
     var sx=near(S,s[1],s[2],40,()=>true);if(bt&&sx&&Math.abs(bt.wt*9/5+32-sx.f)>6){bt=null;nSat++;}
     var wm=near(M,s[1],s[2],70,()=>true),wsrc=bw?'buoy':null;if(!bw&&wm)wsrc='model';
-    var wp=bw&&bw.wp>0?bw.wp:wm&&wm.wp>0?wm.wp:null;var wt=bt?bt.wt*9/5+32:(sx?sx.f:null),wv=bw?bw.wv*3.28084:wm?wm.wv*3.28084:null;var pv=PREV[s[0]]||{},wvOld=false,wtOld=false;if(wv==null&&pv.wv!=null){wv=pv.wv;wvOld=true;}if(wt==null&&pv.wt!=null){wt=pv.wt;wtOld=true;}var sc=score(s,W[i],wv,wt,DEEP[i],MO,REG[i],TD[i],BREP[s[0]]),stt=st(s);
-    return {name:s[0],id:IDS[i],lat:s[1],lon:s[2],w:W[i],wv:wv==null?null:Math.round(wv*10)/10,wt:wt==null?null:Math.round(wt*10)/10,d10:DEEP[i].d10,dc:DEEP[i].c,wp:wp,wsrc:wsrc,tsrc:bt?'buoy '+(bt.id||''):sx?'satellite':wtOld?'last good reading':null,wvOld:wvOld||undefined,score:sc.tot,raw:sc.tot,parts:sc.b,sharks:sc.list,maybe:sc.maybe,release:sc.rel,bait:sc.bait,tide:TD[i]||undefined,baitRep:BREP[s[0]]?BREP[s[0]].counts:undefined,baitTr:BREP[s[0]]&&BREP[s[0]].trusted||undefined,baitW:BREP[s[0]]&&BREP[s[0]].w||undefined,
+    var wp=bw&&bw.wp>0?bw.wp:wm&&wm.wp>0?wm.wp:null,wd=bw&&bw.wd!=null&&!isNaN(bw.wd)?bw.wd:wm&&wm.wd!=null&&!isNaN(wm.wd)?wm.wd:null;var wt=bt?bt.wt*9/5+32:(sx?sx.f:null),wv=bw?bw.wv*3.28084:wm?wm.wv*3.28084:null;var pv=PREV[s[0]]||{},wvOld=false,wtOld=false;if(wv==null&&pv.wv!=null){wv=pv.wv;wvOld=true;}if(wt==null&&pv.wt!=null){wt=pv.wt;wtOld=true;}var sc=score(s,W[i],wv,wt,DEEP[i],MO,REG[i],TD[i],BREP[s[0]],wvOld?null:wp,wvOld?null:wd,fc),stt=st(s);
+    return {name:s[0],id:IDS[i],lat:s[1],lon:s[2],w:W[i],wv:wv==null?null:Math.round(wv*10)/10,wt:wt==null?null:Math.round(wt*10)/10,d10:DEEP[i].d10,dc:DEEP[i].c,wp:wp,wd:wd==null?undefined:Math.round(wd),wsrc:wsrc,tsrc:bt?'buoy '+(bt.id||''):sx?'satellite':wtOld?'last good reading':null,wvOld:wvOld||undefined,score:sc.tot,raw:sc.tot,parts:sc.b,sharks:sc.list,maybe:sc.maybe,release:sc.rel,bait:sc.bait,tide:TD[i]||undefined,baitRep:BREP[s[0]]?BREP[s[0]].counts:undefined,baitTr:BREP[s[0]]&&BREP[s[0]].trusted||undefined,baitW:BREP[s[0]]&&BREP[s[0]].w||undefined,
       seasonal:SEAS[i]||undefined,flag:LBAN[i]?'shark fishing banned here ('+LBAN[i]+')':BAN[stt]?'drone drops banned in '+stt:PARK[s[0]]&&!PRIV[s[0]]?'no drones ('+PARK[s[0]]+')':'',note:!LBAN[i]&&!BAN[stt]&&PARK[s[0]]&&PRIV[s[0]]?'launch from private property only ('+PARK[s[0]]+')':''};});
   console.log('Water temp: '+nSkip+' beaches skipped a station behind or beside the beach; '+nSat+' buoy readings dropped for disagreeing with the satellite by more than 6F');
   /* water clarity outlook: rolling murk per beach, kept between runs in data/clarity-state.json */
   var CST={};try{CST=JSON.parse(fs.readFileSync('data/clarity-state.json','utf8'));}catch(e){}
   var nowMs=Date.now(),cN=0;
-  R.forEach((r,i)=>{try{var c=updateClarity(CST,r.name,CLB[i],{waveFt:r.wv,periodS:r.wp,windMph:r.w?r.w.avg:null,windDir:r.w?r.w.dir:null},nowMs,r.wv!=null&&!r.wvOld&&!noWave);
+  R.forEach((r,i)=>{try{var c=updateClarity(CST,r.name,CLB[i],{waveFt:r.wv,periodS:r.wp,waveDir:r.wvOld?null:r.wd,windMph:r.w?r.w.avg:null,windDir:r.w?r.w.dir:null},nowMs,r.wv!=null&&!r.wvOld&&!noWave);
     r.clarity=c?{rating:c.rating,vis:c.vis,why:c.why}:null;if(c)cN++;}catch(e){r.clarity=null;}});
   console.log('Clarity outlook: '+cN+' of '+R.length+' beaches');
   {var HAB=await redTide();R.forEach(r=>{var t=rtNear(HAB,r.lat,r.lon);if(t)r.redtide=t;});console.log('Red tide warnings: '+R.filter(r=>r.redtide).length+' beaches');}
@@ -219,7 +226,7 @@ async function mornings(R,AMW,MO,BREP){
   async function tw(){while(j<SPOTS.length){var k=j++,s=SPOTS[k];if(!AMW[k])continue;var st0=near(TST,s[1],s[2],30,()=>true)||near(TSTX,s[1],s[2],30,()=>true);if(!st0)continue;
     var had=Object.keys(TCACHE).length;try{TA[k]=await tideHi(st0,AMW[k].start,AMW[k].hrs);}catch(e){}if(Object.keys(TCACHE).length>had)await sleep(150);}}
   await Promise.all([tw(),tw(),tw(),tw()]);
-  var A=R.map((r,i)=>{var w=AMW[i];if(!w)return null;var s=SPOTS[i],sc=score(s,w,r.wv,r.wt,DEEP[i],MO,REG[i],TA[i],BREP[s[0]]);
+  var A=R.map((r,i)=>{var w=AMW[i];if(!w)return null;var s=SPOTS[i],sc=score(s,w,r.wv,r.wt,DEEP[i],MO,REG[i],TA[i],BREP[s[0]],r.wvOld?null:r.wp,r.wvOld?null:r.wd,CLB[i]&&CLB[i].faces);
     return {name:r.name,id:r.id,lat:r.lat,lon:r.lon,w:w,wv:r.wv,wt:r.wt,d10:r.d10,dc:r.dc,score:sc.tot,raw:sc.tot,parts:sc.b,sharks:sc.list,maybe:sc.maybe,release:sc.rel,bait:sc.bait,
       tide:TA[i]||undefined,clarity:r.clarity,redtide:r.redtide,flag:r.flag,note:r.note};}).filter(Boolean);
   if(A.length<R.length/2){console.log('Morning scores skipped: only '+A.length+' beaches had a morning forecast');return;}
