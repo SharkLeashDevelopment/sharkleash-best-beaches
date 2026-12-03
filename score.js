@@ -133,13 +133,13 @@ function lv(code,s,MO,rk){var rows=SPM[rk]||[];for(var i=0;i<rows.length;i++)if(
 /* Dec 3 2026: wave period. Height alone missed how much power a swell carries. A long-period swell (over 9 s) breaks bigger and
    surges harder on the bottom than its height says, so it pulls sinkers and makes launching and landing harder: it is scored as if
    it were taller: breaker height grows with period^0.4 (Komar & Gaylord 1980), so x(period/9)^0.4, e.g. x1.26 at 16 s (capped at 20 s). Short wind chop (under 5 s, 2 ft or more) is messy, sloppy surf:
-   minus 2. Direction: a swell hitting the beach head-on counts in full; one running along the beach or coming from behind it is
+   minus 2 (only when it reaches the beach: effective height 2 ft+). Flat is bad and rough is bad (1-3 ft is best): swell or chop heading away from the beach leaves it flat, so it can score as flat. Direction: a swell hitting the beach head-on counts in full; one running along the beach or coming from behind it is
    blocked or bent, so it counts less (waveDirFactor in clarity.js, using each beach's "faces"). Missing period/direction = no change. */
-function waveEff(wv,wp,wd,faces){if(wv==null)return wv;var e=wv*waveDirFactor(wd,faces);return wp>9?e*Math.pow(Math.min(wp,20)/9,0.4):e;}
+function waveEff(wv,wp,wd,faces){if(wv==null)return wv;var e=wv*waveDirFactor(wd,faces);if(wp>9)e*=Math.pow(Math.min(wp,20)/9,0.4);return e;}
 function score(s,w,wv,wt,dp,MO,rk,tide,brep,wp,wd,faces){var b={};rk=rk||st(s);
   var v=w?w.avg:null;b.wind=v===null?10:v<5?10+3*v:v<=12?25:v>=29?0:Math.round(25*(29-v)/17);
   var we=waveEff(wv,wp,wd,faces);b.waves=we==null?8:we<1?9:we<=3?15:we<=5?Math.round(15-5*(we-3)):we<=6?3:0;
-  if(wv!=null&&wp>0&&wp<5&&wv>=2)b.waves=Math.max(0,b.waves-2);
+  if(we!=null&&wp>0&&wp<5&&we>=2)b.waves=Math.max(0,b.waves-2);
   b.temp=wt==null?8:(wt>=66&&wt<=82)?20:Math.max(0,Math.round(20-2*(wt<66?66-wt:wt-82)));
   /* every species in its water temp range: common/peak (2-3) in list, peak first; occasional (1) in maybe; protected ones in rel */
   var sum=0,got=[],prot=PROT_ALL.concat(PROT_ST[st(s)]||[]);(SPM[rk]||[]).forEach((r,ix)=>{var l=lv(r[0],s,MO,rk),sp=SPX[r[0]];if(!l||!sp)return;var fit=wt==null||(wt>=sp.t[0]&&wt<=sp.t[1]);if(!fit)return;sum+=l===3?3:l===2?2:0.5;got.push({n:sp.n,l:l,ix:ix,p:prot.indexOf(r[0])>=0});});
