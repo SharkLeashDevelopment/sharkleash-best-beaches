@@ -311,6 +311,8 @@ function pastAppend(day,R){
     var p=JSON.parse(fs.readFileSync(pf,'utf8')),add=0;
     for(var d=next(p.to);d<=day;d=next(d)){var m=month(d.slice(0,7)),row=m[d]&&m[d][r.name];if(!row)continue;var I=m._I;
       p.days[d]=[num(row[I('score')]),num(row[I('wind_mph')]),row[I('wind_dir')]||null,num(row[I('waves_ft')]),num(row[I('water_f')]),row[I('tide_high')]?1:0];
+      /* history rows saved before the Dec 4 formula switch hold old-formula scores: convert them like the migration did */
+      if(p.formula&&d<FORMULA_FROM){var ix=IDS.indexOf(p.id||r.id);if(ix<0)ix=IDS.indexOf(r.id);if(ix>=0)pastConv(p.days[d],d,SPOTS[ix],REG[ix]);}
       if(!p.liveFrom)p.liveFrom=d;p.to=d;add++;}
     /* today's row can change until 5 PM (a later afternoon run replaces it): keep the file in step */
     var m=month(day.slice(0,7)),row=m[day]&&m[day][r.name];
