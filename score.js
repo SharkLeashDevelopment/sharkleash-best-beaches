@@ -175,16 +175,24 @@ function oldParts(s,wt,MO,rk){rk=rk||st(s);var t=wt==null?8:(wt>=66&&wt<=82)?20:
   (SPM[rk]||[]).forEach(r=>{var l=oldLv(r[0],s,MO,rk),sp=SPX[r[0]];if(!l||!sp)return;if(wt!=null&&(wt<sp.t[0]||wt>sp.t[1]))return;sum+=l===3?3:l===2?2:0.5;});
   var bt=BAIT[rk]||BAIT[st(s)],bsum=0;if(!bt)return t+Math.round(25*Math.min(1,sum/10));
   bt.forEach(r=>{var l=+r[1].charAt(MO);if(l)bsum+=l===3?3:l===2?2:0.5;});return t+Math.round(15*Math.min(1,sum/10))+Math.round(10*Math.min(1,bsum/8)*t/20);}
+function pastConv(v,d,s,rk){if(!v||v[0]==null)return false;var MO=+d.slice(5,7)-1,wt=v[4];
+  var z=score(s,{avg:8},null,wt,null,MO,rk,null,null).b,t=v[0]-oldParts(s,wt,MO,rk)+z.temp+z.sharks+(z.bait||0);
+  if(v[1]!=null&&v[1]>=NOFLY_MPH)t=Math.min(t,NOFLY_CAP);if(z.notarget)t=Math.min(t,NOTARGET_CAP);v[0]=Math.max(0,t);return true;}
+/* Fix (Dec 5): the first run re-scored every night, then refreshed Dec 4 from the history file, which still held that afternoon's old-formula score.
+   Re-score that one night once more. History rows saved before Dec 5 are old-formula, so they never overwrite a re-scored night again. */
+const FORMULA_FROM='2026-12-05';
+function pastFix1204(){if(!fs.existsSync('data/past'))return;var n=0;
+  IDS.forEach((id,i)=>{var pf='data/past/'+id+'.json';if(!fs.existsSync(pf))return;var p;try{p=JSON.parse(fs.readFileSync(pf,'utf8'));}catch(e){return;}
+    if(p.formula!=='2026-12-04'||p.fix1204)return;pastConv(p.days['2026-12-04'],'2026-12-04',SPOTS[i],REG[i]);p.fix1204=1;fs.writeFileSync(pf,JSON.stringify(p));n++;});
+  if(n)console.log('Past files: Dec 4 night re-scored for '+n+' beaches');}
 function pastMigrate(){if(!fs.existsSync('data/past'))return;var files=0,nights=0;
   IDS.forEach((id,i)=>{var pf='data/past/'+id+'.json';if(!fs.existsSync(pf))return;var p;try{p=JSON.parse(fs.readFileSync(pf,'utf8'));}catch(e){return;}if(p.formula==='2026-12-04')return;
-    var s=SPOTS[i],rk=REG[i];Object.keys(p.days).forEach(d=>{var v=p.days[d];if(!v||v[0]==null)return;var MO=+d.slice(5,7)-1,wt=v[4];
-      var z=score(s,{avg:8},null,wt,null,MO,rk,null,null).b,t=v[0]-oldParts(s,wt,MO,rk)+z.temp+z.sharks+(z.bait||0);
-      if(v[1]!=null&&v[1]>=NOFLY_MPH)t=Math.min(t,NOFLY_CAP);if(z.notarget)t=Math.min(t,NOTARGET_CAP);v[0]=Math.max(0,t);nights++;});
-    p.formula='2026-12-04';fs.writeFileSync(pf,JSON.stringify(p));files++;});
+    var s=SPOTS[i],rk=REG[i];Object.keys(p.days).forEach(d=>{if(pastConv(p.days[d],d,s,rk))nights++;});
+    p.formula='2026-12-04';p.fix1204=1;fs.writeFileSync(pf,JSON.stringify(p));files++;});
   if(files)console.log('Past files re-scored on the Dec 4 formula: '+files+' beaches, '+nights+' nights');}
 (async function(){
   await loadShared();
-  try{pastMigrate();}catch(e){console.log('Past migration skipped: '+e.message);}
+  try{pastMigrate();pastFix1204();}catch(e){console.log('Past migration skipped: '+e.message);}
   var MO=+new Intl.DateTimeFormat('en-US',{month:'numeric',timeZone:TZ}).format(new Date())-1;
   var [B,S,M,BREP]=await Promise.all([buoys(),sat(),ww3(),baitReports(),loadTides()]);
   /* if NOAA buoys or satellite are down, reuse the last good surf / water temp (up to 12 hours old) instead of scoring blind */
@@ -306,7 +314,7 @@ function pastAppend(day,R){
       if(!p.liveFrom)p.liveFrom=d;p.to=d;add++;}
     /* today's row can change until 5 PM (a later afternoon run replaces it): keep the file in step */
     var m=month(day.slice(0,7)),row=m[day]&&m[day][r.name];
-    if(!add&&row&&p.days[day]){var I=m._I,v=[num(row[I('score')]),num(row[I('wind_mph')]),row[I('wind_dir')]||null,num(row[I('waves_ft')]),num(row[I('water_f')]),row[I('tide_high')]?1:0];
+    if(!add&&row&&p.days[day]&&!(p.formula&&day<FORMULA_FROM)){var I=m._I,v=[num(row[I('score')]),num(row[I('wind_mph')]),row[I('wind_dir')]||null,num(row[I('waves_ft')]),num(row[I('water_f')]),row[I('tide_high')]?1:0];
       if(JSON.stringify(v)!==JSON.stringify(p.days[day])){p.days[day]=v;add=1;}}
     if(add){fs.writeFileSync(pf,JSON.stringify(p));files++;nights+=add;}});
   console.log('Past files: '+files+' beaches updated, '+nights+' nights added or refreshed');
