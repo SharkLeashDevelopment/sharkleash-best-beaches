@@ -43,6 +43,9 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const REPORT_URL='https://script.google.com/macros/s/AKfycbzO-9-krA8DIvmFRk1N-uIw6rYV1O75beHxxIi9IRthrOnoGBBSci6MONJU9apbPecACA/exec';
 const TIDE_URL='https://raw.githubusercontent.com/SharkLeashDevelopment/sharkleash-data/main/tide-stations.json';
 const NOFLY_MPH=25,NOFLY_CAP=40; /* evening average wind at or over this: "too windy to fly", total capped */
+/* Dec 4 2026: only real land-based targets count toward the shark part. Sharpnose, bonnethead, blacknose, finetooth, silky, dusky and dogfish don't.
+   If no target species is running at all (occasional, common or peak) this month at tonight's water temp, the whole score is capped at NOTARGET_CAP ("no target sharks running"). */
+const TARGETS=['bt','sp','bu','ti','le','gh','sh','sb','st','nu'],NOTARGET_CAP=50;
 /* "Bait showing tonight?" reports from the last 24 h: {"Name, ST":{counts:{yes,no},trusted}} */
 async function baitReports(){try{var r=await fetch(REPORT_URL+'?type=bait',{signal:AbortSignal.timeout(30000)});var j=await r.json();return j&&j.ok?j.beaches||{}:{};}catch(e){console.log('Bait reports unavailable: '+e.message);return {};}}
 /* high tide inside the evening window: nearest NOAA station within 30 km, hi/lo predictions */
@@ -140,11 +143,11 @@ function score(s,w,wv,wt,dp,MO,rk,tide,brep,wp,wd,faces){var b={};rk=rk||st(s);
   var v=w?w.avg:null;b.wind=v===null?10:v<5?10+3*v:v<=12?25:v>=29?0:Math.round(25*(29-v)/17);
   var we=waveEff(wv,wp,wd,faces);b.waves=we==null?8:we<1?9:we<=3?15:we<=5?Math.round(15-5*(we-3)):we<=6?3:0;
   if(we!=null&&wp>0&&wp<5&&we>=2)b.waves=Math.max(0,b.waves-2);
-  b.temp=wt==null?8:(wt>=66&&wt<=82)?20:Math.max(0,Math.round(20-2*(wt<66?66-wt:wt-82)));
+  b.temp=wt==null?4:(wt>=66&&wt<=82)?10:Math.max(0,Math.round(10-(wt<66?66-wt:wt-82))); /* Dec 4 2026: temp 10 (was 20) */
   /* every species in its water temp range: common/peak (2-3) in list, peak first; occasional (1) in maybe; protected ones in rel */
-  var sum=0,got=[],prot=PROT_ALL.concat(PROT_ST[st(s)]||[]);(SPM[rk]||[]).forEach((r,ix)=>{var l=lv(r[0],s,MO,rk),sp=SPX[r[0]];if(!l||!sp)return;var fit=wt==null||(wt>=sp.t[0]&&wt<=sp.t[1]);if(!fit)return;sum+=l===3?3:l===2?2:0.5;got.push({n:sp.n,l:l,ix:ix,p:prot.indexOf(r[0])>=0});});
+  var sum=0,tgt=0,got=[],prot=PROT_ALL.concat(PROT_ST[st(s)]||[]);(SPM[rk]||[]).forEach((r,ix)=>{var l=lv(r[0],s,MO,rk),sp=SPX[r[0]];if(!l||!sp)return;var fit=wt==null||(wt>=sp.t[0]&&wt<=sp.t[1]);if(!fit)return;if(TARGETS.indexOf(r[0])>=0){sum+=l===3?3:l===2?2:0.5;tgt=1;}got.push({n:sp.n,l:l,ix:ix,p:prot.indexOf(r[0])>=0});});
   got.sort((a,b)=>b.l-a.l||a.ix-b.ix);var list=got.filter(g=>g.l>=2).map(g=>g.n),maybe=got.filter(g=>g.l===1).map(g=>g.n),rel=got.filter(g=>g.p).map(g=>g.n);
-  /* bait running (baitByRegion): sharks 15 + bait 10 when bait data exists, else the old sharks 25. Bait is scaled by the temp score, so bait in cold water adds little. */
+  /* bait running (baitByRegion): sharks 25 + bait 10 when bait data exists, else sharks 35 (targets only, full at a sum of 8). Bait is scaled by the temp score, so bait in cold water adds little. */
   var bt=BAIT[rk]||BAIT[st(s)],bsum=0,blist=[];
   if(bt){bt.forEach((r,ix)=>{var l=+r[1].charAt(MO);if(!l)return;bsum+=l===3?3:l===2?2:0.5;if(l>=2)blist.push({n:BAITN[r[0]]||r[0],l:l,ix:ix});});
     blist.sort((a,c)=>c.l-a.l||a.ix-c.ix);
@@ -153,16 +156,35 @@ function score(s,w,wv,wt,dp,MO,rk,tide,brep,wp,wd,faces){var b={};rk=rk||st(s);
        1.5 points: two reports from the beach or with location off, but not two from far away. */
     var bw=brep&&(brep.w||brep.counts)||{},bf=Math.min(1,bsum/8),y=bw.yes||0,nn=bw.no||0;
     if((y>=1.5&&y>nn)||(brep&&brep.trusted==='yes'))bf=1;else if((nn>=1.5&&nn>y)||(brep&&brep.trusted==='no'))bf=0;
-    b.sharks=Math.round(15*Math.min(1,sum/10));b.bait=Math.round(10*bf*b.temp/20);}
-  else b.sharks=Math.round(25*Math.min(1,sum/10));
+    b.sharks=Math.round(25*Math.min(1,sum/8));b.bait=Math.round(10*bf*b.temp/10);}
+  else b.sharks=Math.round(35*Math.min(1,sum/8));
   var d=dp?dp.d10:'';b.deep=dp&&dp.c==='i'?12:!d?7:d.charAt(0)==='+'||+d>800?2:+d<=150?15:Math.round(15-10*Math.min(1,(+d-150)/450));
   b.front=w&&w.front?5:0;
   b.tide=tide&&tide.high?5:0; /* high tide inside the window: fishing the incoming */
   var tot=b.wind+b.waves+b.temp+b.sharks+(b.bait||0)+b.deep+b.front+b.tide;
   if(w&&w.avg>=NOFLY_MPH){b.nofly=1;tot=Math.min(tot,NOFLY_CAP);}
+  if(!tgt){b.notarget=1;tot=Math.min(tot,NOTARGET_CAP);}
   return {b:b,tot:tot,list:list,maybe:maybe,rel:rel,bait:blist.map(x=>[x.n,x.l])};}
+/* One-time migration (Dec 4 2026 target-shark gate): re-scores every data/past/<beach>.json night on the new formula.
+   Wind, surf, deep water, front and tide points don't change, so each night swaps its old temp + sharks + bait points for the new ones
+   (they depend only on water temp, month and region), then the caps apply. Files already done carry formula "2026-12-04". */
+/* target-shark calendar rows as they were before Dec 4 (each season then got one 'occasional' month added on each side): old scores were built on these */
+const OLD_CAL={"ME":{"st":"000000111000"},"NH":{"st":"000000111000"},"MA":{"sb":"000012332100","st":"000001332100"},"RI":{"sb":"000001332100","st":"000001221000"},"CT":{"sb":"000001221000","st":"000001221000"},"NY":{"sb":"000012333100","st":"000012332100","bt":"000000012100"},"NJ":{"sb":"000012333210","st":"000012333210","bt":"000000012100","sp":"000000012100"},"DE":{"st":"000123333210","sb":"000123333210"},"MD":{"sb":"000013333210","st":"000123332100","bt":"000000112100"},"VA":{"sb":"000123333210","st":"000122221100","bt":"000001221100","sh":"000001221000"},"NC":{"bt":"000123333210","st":"112211000111","sp":"000012222100","bu":"000001222100","ti":"000001111100"},"SC":{"bt":"001233333210","sb":"000122332100","sp":"000122222100","bu":"000012222100","sh":"000012221000","st":"111100000011"},"GA":{"bt":"001233333210","sb":"000112221100","bu":"000012222100","sp":"000122222100","st":"111000000011","sh":"000012221000"},"FL":{"le":"332100000123","sp":"332100000123","sb":"221100000012","gh":"112210000000","sh":"000122221000"},"FL-PAN":{"bt":"001233333210","sp":"000123333210","bu":"001233333210","ti":"000112222210","le":"000011111000","gh":"000111111000","sh":"000011111000","sb":"000011111000","nu":"000001111000"},"FL-SW":{"sh":"000111111000"},"AL":{"bt":"001233333210","sp":"000123333210","bu":"001233333210","ti":"000112222210","le":"000001111000","gh":"000011111000","sh":"000011111000","sb":"000011111000","nu":"000001110000"},"MS":{"bt":"000123333210","sp":"000012222210","bu":"001233333210","ti":"000001111100","gh":"000001110000","sh":"000012221000","sb":"000001110000"},"LA":{"bt":"001233333210","sp":"000123333210","bu":"012333333221","ti":"000012222100","gh":"000011111000","sh":"000122332100","sb":"000011111000"},"TX":{"bt":"001233333210","sp":"001233332100","bu":"011233333221","ti":"000112333210","le":"000011111000","gh":"000112222100","sh":"000122331000","sb":"221110001122"}};
+function oldLv(code,s,MO,rk){var o=OLD_CAL[rk];if(o&&o[code])return +o[code].charAt(MO);return lv(code,s,MO,rk);}
+function oldParts(s,wt,MO,rk){rk=rk||st(s);var t=wt==null?8:(wt>=66&&wt<=82)?20:Math.max(0,Math.round(20-2*(wt<66?66-wt:wt-82))),sum=0;
+  (SPM[rk]||[]).forEach(r=>{var l=oldLv(r[0],s,MO,rk),sp=SPX[r[0]];if(!l||!sp)return;if(wt!=null&&(wt<sp.t[0]||wt>sp.t[1]))return;sum+=l===3?3:l===2?2:0.5;});
+  var bt=BAIT[rk]||BAIT[st(s)],bsum=0;if(!bt)return t+Math.round(25*Math.min(1,sum/10));
+  bt.forEach(r=>{var l=+r[1].charAt(MO);if(l)bsum+=l===3?3:l===2?2:0.5;});return t+Math.round(15*Math.min(1,sum/10))+Math.round(10*Math.min(1,bsum/8)*t/20);}
+function pastMigrate(){if(!fs.existsSync('data/past'))return;var files=0,nights=0;
+  IDS.forEach((id,i)=>{var pf='data/past/'+id+'.json';if(!fs.existsSync(pf))return;var p;try{p=JSON.parse(fs.readFileSync(pf,'utf8'));}catch(e){return;}if(p.formula==='2026-12-04')return;
+    var s=SPOTS[i],rk=REG[i];Object.keys(p.days).forEach(d=>{var v=p.days[d];if(!v||v[0]==null)return;var MO=+d.slice(5,7)-1,wt=v[4];
+      var z=score(s,{avg:8},null,wt,null,MO,rk,null,null).b,t=v[0]-oldParts(s,wt,MO,rk)+z.temp+z.sharks+(z.bait||0);
+      if(v[1]!=null&&v[1]>=NOFLY_MPH)t=Math.min(t,NOFLY_CAP);if(z.notarget)t=Math.min(t,NOTARGET_CAP);v[0]=Math.max(0,t);nights++;});
+    p.formula='2026-12-04';fs.writeFileSync(pf,JSON.stringify(p));files++;});
+  if(files)console.log('Past files re-scored on the Dec 4 formula: '+files+' beaches, '+nights+' nights');}
 (async function(){
   await loadShared();
+  try{pastMigrate();}catch(e){console.log('Past migration skipped: '+e.message);}
   var MO=+new Intl.DateTimeFormat('en-US',{month:'numeric',timeZone:TZ}).format(new Date())-1;
   var [B,S,M,BREP]=await Promise.all([buoys(),sat(),ww3(),baitReports(),loadTides()]);
   /* if NOAA buoys or satellite are down, reuse the last good surf / water temp (up to 12 hours old) instead of scoring blind */
