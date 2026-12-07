@@ -45,7 +45,13 @@ const TIDE_URL='https://raw.githubusercontent.com/SharkLeashDevelopment/sharklea
 const NOFLY_MPH=25,NOFLY_CAP=40; /* evening average wind at or over this: "too windy to fly", total capped */
 /* Dec 4 2026: only real land-based targets count toward the shark part. Sharpnose, bonnethead, blacknose, finetooth, silky, dusky and dogfish don't.
    If no target species is running at all (occasional, common or peak) this month at tonight's water temp, the whole score is capped at NOTARGET_CAP ("no target sharks running"). */
-const TARGETS=['bt','sp','bu','ti','le','gh','sh','sb','st','nu'],NOTARGET_CAP=50;
+/* Dec 7 2026: dusky added as a target (anglers target them and they run well past 4 ft). Tiger gets a preferred water temp (PREF):
+   full points from 75 to 84 F, sliding to half points at the edges of its 72-90 range (tagging: most time at 73-79 F off Western Australia,
+   79-86 F off Brazil). TARGETS_1204 and OLDF keep the Dec 4 formula available for converting history. */
+const TARGETS=['bt','sp','bu','ti','le','gh','sh','sb','st','nu','du'],TARGETS_1204=['bt','sp','bu','ti','le','gh','sh','sb','st','nu'],NOTARGET_CAP=50;
+const PREF={ti:[75,84]};var OLDF=false;
+function prefF(code,wt,t){var p=PREF[code];if(OLDF||!p||wt==null||(wt>=p[0]&&wt<=p[1]))return 1;
+  return wt<p[0]?1-0.5*Math.min(1,(p[0]-wt)/Math.max(1,p[0]-t[0])):1-0.5*Math.min(1,(wt-p[1])/Math.max(1,t[1]-p[1]));}
 /* "Bait showing tonight?" reports from the last 24 h: {"Name, ST":{counts:{yes,no},trusted}} */
 async function baitReports(){try{var r=await fetch(REPORT_URL+'?type=bait',{signal:AbortSignal.timeout(30000)});var j=await r.json();return j&&j.ok?j.beaches||{}:{};}catch(e){console.log('Bait reports unavailable: '+e.message);return {};}}
 /* high tide inside the evening window: nearest NOAA station within 30 km, hi/lo predictions */
@@ -145,7 +151,7 @@ function score(s,w,wv,wt,dp,MO,rk,tide,brep,wp,wd,faces){var b={};rk=rk||st(s);
   if(we!=null&&wp>0&&wp<5&&we>=2)b.waves=Math.max(0,b.waves-2);
   b.temp=wt==null?4:(wt>=66&&wt<=82)?10:Math.max(0,Math.round(10-(wt<66?66-wt:wt-82))); /* Dec 4 2026: temp 10 (was 20) */
   /* every species in its water temp range: common/peak (2-3) in list, peak first; occasional (1) in maybe; protected ones in rel */
-  var sum=0,tgt=0,got=[],prot=PROT_ALL.concat(PROT_ST[st(s)]||[]);(SPM[rk]||[]).forEach((r,ix)=>{var l=lv(r[0],s,MO,rk),sp=SPX[r[0]];if(!l||!sp)return;var fit=wt==null||(wt>=sp.t[0]&&wt<=sp.t[1]);if(!fit)return;if(TARGETS.indexOf(r[0])>=0){sum+=l===3?3:l===2?2:0.5;tgt=1;}got.push({n:sp.n,l:l,ix:ix,p:prot.indexOf(r[0])>=0});});
+  var sum=0,tgt=0,got=[],prot=PROT_ALL.concat(PROT_ST[st(s)]||[]);(SPM[rk]||[]).forEach((r,ix)=>{var l=lv(r[0],s,MO,rk),sp=SPX[r[0]];if(!l||!sp)return;var fit=wt==null||(wt>=sp.t[0]&&wt<=sp.t[1]);if(!fit)return;if((OLDF?TARGETS_1204:TARGETS).indexOf(r[0])>=0){sum+=(l===3?3:l===2?2:0.5)*prefF(r[0],wt,sp.t);tgt=1;}got.push({n:sp.n,l:l,ix:ix,p:prot.indexOf(r[0])>=0});});
   got.sort((a,b)=>b.l-a.l||a.ix-b.ix);var list=got.filter(g=>g.l>=2).map(g=>g.n),maybe=got.filter(g=>g.l===1).map(g=>g.n),rel=got.filter(g=>g.p).map(g=>g.n);
   /* bait running (baitByRegion): sharks 25 + bait 10 when bait data exists, else sharks 35 (targets only, full at a sum of 8). Bait is scaled by the temp score, so bait in cold water adds little. */
   var bt=BAIT[rk]||BAIT[st(s)],bsum=0,blist=[];
@@ -176,7 +182,7 @@ function oldParts(s,wt,MO,rk){rk=rk||st(s);var t=wt==null?8:(wt>=66&&wt<=82)?20:
   var bt=BAIT[rk]||BAIT[st(s)],bsum=0;if(!bt)return t+Math.round(25*Math.min(1,sum/10));
   bt.forEach(r=>{var l=+r[1].charAt(MO);if(l)bsum+=l===3?3:l===2?2:0.5;});return t+Math.round(15*Math.min(1,sum/10))+Math.round(10*Math.min(1,bsum/8)*t/20);}
 function pastConv(v,d,s,rk){if(!v||v[0]==null)return false;var MO=+d.slice(5,7)-1,wt=v[4];
-  var z=score(s,{avg:8},null,wt,null,MO,rk,null,null).b,t=v[0]-oldParts(s,wt,MO,rk)+z.temp+z.sharks+(z.bait||0);
+  OLDF=true;var z=score(s,{avg:8},null,wt,null,MO,rk,null,null).b;OLDF=false;var t=v[0]-oldParts(s,wt,MO,rk)+z.temp+z.sharks+(z.bait||0);
   if(v[1]!=null&&v[1]>=NOFLY_MPH)t=Math.min(t,NOFLY_CAP);if(z.notarget)t=Math.min(t,NOTARGET_CAP);v[0]=Math.max(0,t);return true;}
 /* Fix (Dec 5): the first run re-scored every night, then refreshed Dec 4 from the history file, which still held that afternoon's old-formula score.
    Re-score that one night once more. History rows saved before Dec 5 are old-formula, so they never overwrite a re-scored night again. */
@@ -185,6 +191,19 @@ function pastFix1204(){if(!fs.existsSync('data/past'))return;var n=0;
   IDS.forEach((id,i)=>{var pf='data/past/'+id+'.json';if(!fs.existsSync(pf))return;var p;try{p=JSON.parse(fs.readFileSync(pf,'utf8'));}catch(e){return;}
     if(p.formula!=='2026-12-04'||p.fix1204)return;pastConv(p.days['2026-12-04'],'2026-12-04',SPOTS[i],REG[i]);p.fix1204=1;fs.writeFileSync(pf,JSON.stringify(p));n++;});
   if(n)console.log('Past files: Dec 4 night re-scored for '+n+' beaches');}
+/* Dec 7 2026 (dusky + tiger temp): convert nights scored on the Dec 4 formula. Swaps that night's temp + sharks + bait points for the new ones.
+   A night that was capped at 50 (no target running) but now has a target (dusky) is rebuilt from its saved wind, surf, water temp and tide
+   plus the beach's deep water (no front or bait reports: those weren't saved). Files done carry f1207 = the day it ran. */
+function partsOf(z){return z.temp+z.sharks+(z.bait||0);}
+function conv1207(v,d,i){if(!v||v[0]==null)return false;var MO=+d.slice(5,7)-1,wt=v[4],s=SPOTS[i],rk=REG[i];
+  OLDF=true;var zo=score(s,{avg:8},null,wt,null,MO,rk,null,null).b;OLDF=false;var zn=score(s,{avg:8},null,wt,null,MO,rk,null,null).b,t;
+  if(zo.notarget&&!zn.notarget)t=score(s,v[1]==null?null:{avg:v[1]},v[3],wt,DEEP[i],MO,rk,{high:!!v[5]},null).tot;
+  else t=v[0]-partsOf(zo)+partsOf(zn);
+  if(v[1]!=null&&v[1]>=NOFLY_MPH)t=Math.min(t,NOFLY_CAP);if(zn.notarget)t=Math.min(t,NOTARGET_CAP);t=Math.max(0,Math.round(t));var ch=t!==v[0];v[0]=t;return ch;}
+function pastMigrate1207(today){if(!fs.existsSync('data/past'))return;var files=0,nights=0;
+  IDS.forEach((id,i)=>{var pf='data/past/'+id+'.json';if(!fs.existsSync(pf))return;var p;try{p=JSON.parse(fs.readFileSync(pf,'utf8'));}catch(e){return;}if(p.formula!=='2026-12-04'||p.f1207)return;
+    Object.keys(p.days).forEach(d=>{if(conv1207(p.days[d],d,i))nights++;});p.f1207=today;fs.writeFileSync(pf,JSON.stringify(p));files++;});
+  if(files)console.log('Past files converted to the Dec 7 formula (dusky + tiger temp): '+files+' beaches, '+nights+' nights changed');}
 function pastMigrate(){if(!fs.existsSync('data/past'))return;var files=0,nights=0;
   IDS.forEach((id,i)=>{var pf='data/past/'+id+'.json';if(!fs.existsSync(pf))return;var p;try{p=JSON.parse(fs.readFileSync(pf,'utf8'));}catch(e){return;}if(p.formula==='2026-12-04')return;
     var s=SPOTS[i],rk=REG[i];Object.keys(p.days).forEach(d=>{if(pastConv(p.days[d],d,s,rk))nights++;});
@@ -192,7 +211,7 @@ function pastMigrate(){if(!fs.existsSync('data/past'))return;var files=0,nights=
   if(files)console.log('Past files re-scored on the Dec 4 formula: '+files+' beaches, '+nights+' nights');}
 (async function(){
   await loadShared();
-  try{pastMigrate();pastFix1204();}catch(e){console.log('Past migration skipped: '+e.message);}
+  try{pastMigrate();pastFix1204();pastMigrate1207(new Intl.DateTimeFormat('en-CA',{timeZone:TZ}).format(new Date()));}catch(e){console.log('Past migration skipped: '+e.message);}
   var MO=+new Intl.DateTimeFormat('en-US',{month:'numeric',timeZone:TZ}).format(new Date())-1;
   var [B,S,M,BREP]=await Promise.all([buoys(),sat(),ww3(),baitReports(),loadTides()]);
   /* if NOAA buoys or satellite are down, reuse the last good surf / water temp (up to 12 hours old) instead of scoring blind */
@@ -314,11 +333,14 @@ function pastAppend(day,R){
     for(var d=next(p.to);d<=day;d=next(d)){var m=month(d.slice(0,7)),row=m[d]&&m[d][r.name];if(!row)continue;var I=m._I;
       p.days[d]=[num(row[I('score')]),num(row[I('wind_mph')]),row[I('wind_dir')]||null,num(row[I('waves_ft')]),num(row[I('water_f')]),row[I('tide_high')]?1:0];
       /* history rows saved before the Dec 4 formula switch hold old-formula scores: convert them like the migration did */
-      if(p.formula&&d<FORMULA_FROM){var ix=IDS.indexOf(p.id||r.id);if(ix<0)ix=IDS.indexOf(r.id);if(ix>=0)pastConv(p.days[d],d,SPOTS[ix],REG[ix]);}
+      var ix=IDS.indexOf(p.id||r.id);if(ix<0)ix=IDS.indexOf(r.id);
+      if(p.formula&&d<FORMULA_FROM&&ix>=0)pastConv(p.days[d],d,SPOTS[ix],REG[ix]);
+      /* rows saved before the Dec 7 switch (the day it ran included) are on the Dec 4 formula */
+      if(p.f1207&&d<=p.f1207&&ix>=0)conv1207(p.days[d],d,ix);
       if(!p.liveFrom)p.liveFrom=d;p.to=d;add++;}
     /* today's row can change until 5 PM (a later afternoon run replaces it): keep the file in step */
     var m=month(day.slice(0,7)),row=m[day]&&m[day][r.name];
-    if(!add&&row&&p.days[day]&&!(p.formula&&day<FORMULA_FROM)){var I=m._I,v=[num(row[I('score')]),num(row[I('wind_mph')]),row[I('wind_dir')]||null,num(row[I('waves_ft')]),num(row[I('water_f')]),row[I('tide_high')]?1:0];
+    if(!add&&row&&p.days[day]&&!(p.formula&&day<FORMULA_FROM)&&!(p.f1207&&day<=p.f1207)){var I=m._I,v=[num(row[I('score')]),num(row[I('wind_mph')]),row[I('wind_dir')]||null,num(row[I('waves_ft')]),num(row[I('water_f')]),row[I('tide_high')]?1:0];
       if(JSON.stringify(v)!==JSON.stringify(p.days[day])){p.days[day]=v;add=1;}}
     if(add){fs.writeFileSync(pf,JSON.stringify(p));files++;nights+=add;}});
   console.log('Past files: '+files+' beaches updated, '+nights+' nights added or refreshed');
