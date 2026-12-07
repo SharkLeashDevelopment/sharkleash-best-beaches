@@ -244,6 +244,8 @@ function pastMigrate(){if(!fs.existsSync('data/past'))return;var files=0,nights=
   /* "Did you know?" daily post (dyk.js): today's fact from sharkleash-data/did-you-know.json, drawn to data/post/dyk; the Top 5 images below show the same fact */
   try{var dk=await require('./dyk.js')('data/post/dyk');console.log('Did you know drawn: '+dk.day+' '+dk.state);}catch(e){console.log('Did you know skipped: '+e.message);}
   try{require('./images.js')(top,'data/post');console.log('Post images drawn');}catch(e){console.log('Post images skipped: '+e.message);}
+  /* Shark Water map: today's satellite water-temp tiles in one file (sst.js), so visitors' phones don't fetch NOAA 23 times */
+  try{console.log('Satellite map tiles: '+await require('./sst.js')('data/sst-tiles.json'));}catch(e){console.log('Satellite map tiles skipped: '+e.message);}
   console.log('Top 5:');top.forEach((r,i)=>console.log((i+1)+'. '+r.name+' '+r.score));console.log('Forecast failures: '+fails);
   /* morning runs only: score this morning's 5-11 AM window. Wrapped so a problem here never touches the evening results above. */
   if(AM_RUN){try{await mornings(R,AMW,MO,BREP);}catch(e){console.log('Morning scores skipped: '+e.message);}}
