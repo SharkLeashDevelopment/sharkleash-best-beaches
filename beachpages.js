@@ -18,6 +18,11 @@ const SHOP = 'https://shop.sharkleashfishing.com';
 const SHARED_URL = 'https://sharkleashdevelopment.github.io/sharkleash-data/shark-data.json';
 const GA_ID = '';   // optional: paste the site's Google Analytics ID (G-XXXXXXXXXX) to count visits to these pages
 const UTM = 'utm_source=beachpages&utm_medium=organic&utm_campaign=seo';
+// Shopify product handles (shop.sharkleashfishing.com/products/<handle>). Update here if a product's URL changes.
+const GEN2 = 'sharkleash-gen-2-land-based-shark-leader-1';
+const COASTAL = 'sharkleash-coastal-drop-red-drum-drone-kayak-drop-rig';
+const GULF_STATES = ['TX', 'LA', 'MS', 'AL'];
+const GULF_REGIONS = ['FL-SW', 'FL-PAN'];   // Florida's Gulf side in shark-data.json
 
 const SPN = {sk:'Silky',bn:'Blacknose',sb:'Sandbar',st:'Sand tiger',du:'Dusky',bt:'Blacktip',sp:'Spinner',sn:'Atlantic sharpnose',bo:'Bonnethead',
   ft:'Finetooth',bu:'Bull',le:'Lemon',ti:'Tiger',nu:'Nurse',sh:'Scalloped hammerhead',gh:'Great hammerhead',sm:'Smooth dogfish',sd:'Spiny dogfish',wh:'White shark'};
@@ -231,12 +236,21 @@ ${past.m.map((x, i) => x ? `<tr><td>${MON[i]}</td><td><span class="sc ${scoreCla
     // rules
     body += `<h2>Shark fishing rules at ${esc(b.name)}</h2>${rulesBlock(b, st)}`;
 
+    // rigs: Gen 2 on every beach page; Gulf beaches also get the Coastal Drop (red drum only, never pitched for sharks)
+    const gulf = GULF_STATES.indexOf(st) >= 0 || GULF_REGIONS.indexOf(b.speciesRegion) >= 0;
+    body += `<h2>Rigs for ${esc(b.name)}</h2>
+<section class="card"><h3 style="margin-top:0">Fishing sharks here? SharkLeash Gen 2</h3>
+<p>Hand-tied land-based shark leader: 49-strand stainless wire, a barbless circle hook we crush and sharpen by hand, and a bite section you can swap when a shark swallows deep. Built for drone and kayak drops.</p>
+<a class="cta" href="${SHOP}/products/${GEN2}?${UTM}&utm_content=gen2">Shop the Gen 2</a></section>
+${gulf ? `<section class="card"><h3 style="margin-top:0">After bull reds? SharkLeash Coastal Drop</h3>
+<p>A drone and kayak drop rig made for red drum, one of the Gulf's most popular surf targets. It's built for fish without teeth, so use the Gen 2 for sharks.</p>
+<a class="cta alt" href="${SHOP}/products/${COASTAL}?${UTM}&utm_content=coastal">Shop the Coastal Drop</a></section>` : ''}
+<a class="cta alt" href="${ALERTS}?${UTM}">Get an email when ${esc(b.name)} lights up</a>`;
+
     // nearby
     const others = byState[st].filter(x => x.id !== b.id).sort((a, c) => ((tonight[c.id] || {}).score || 0) - ((tonight[a.id] || {}).score || 0));
     if (others.length) body += `<h2>Other ${esc(stName(st))} beaches tonight</h2><ul class="list">${others.map(x => { const s = (tonight[x.id] || {}).score; return `<li>${s != null ? `<span class="sc ${scoreClass(s)}">${s}</span>` : ''}<a href="${SITE}/${x.id}/">${esc(x.name)}</a></li>`; }).join('')}</ul>`;
 
-    body += `<a class="cta alt" href="${ALERTS}?${UTM}">Get an email when ${esc(b.name)} lights up</a>
-<a class="cta alt" href="${SHOP}/?${UTM}">Shark rigs built for drone and kayak drops</a>`;
 
     const desc = T ? `${full} shark fishing tonight: Drop Score ${T.score}/100${num(T.wt) != null ? `, ${Math.round(T.wt)}°F water` : ''}, wind, waves, sharks running, how far out the deep water is, and the shark fishing rules. Updated every 2 hours.`
                    : `${full} shark fishing: conditions, deep water distance, sharks and bait by month, and the shark fishing rules.`;
