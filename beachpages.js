@@ -86,14 +86,14 @@ ul.rules{padding-left:18px}ul.rules li{margin:6px 0}.cta{display:block;text-alig
 .sc{display:inline-block;min-width:34px;text-align:center;font-weight:900;border-radius:8px;padding:0 6px;margin-right:6px;background:#123a4d;color:#fff}
 .sc.hi{background:#1f6b35}.sc.md{background:#6b5a12}.sc.lo{background:#3a2a2a}footer{color:#7f98a6;font-size:13px;margin-top:36px;border-top:1px solid #16384a;padding-top:14px}`;
 
-function page({title, desc, canon, body, crumbs}) {
+function page({title, desc, canon, body, crumbs, app}) {
   const ga = GA_ID ? `<script async src="https://www.googletagmanager.com/gtag/js?id=${GA_ID}"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','${GA_ID}');</script>` : '';
   const ld = crumbs && crumbs.length ? `<script type="application/ld+json">${JSON.stringify({'@context':'https://schema.org','@type':'BreadcrumbList',itemListElement:crumbs.map((c,i)=>({'@type':'ListItem',position:i+1,name:c[0],item:c[1]}))})}</script>` : '';
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${esc(title)}</title><meta name="description" content="${esc(desc)}"><link rel="canonical" href="${canon}">
 <meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}"><meta property="og:url" content="${canon}"><meta property="og:type" content="website">
 <meta name="theme-color" content="#07131c"><style>${CSS}</style>${ga}${ld}</head><body>
-<header class="top"><div><a class="brand" href="${SITE}/">SHARK<span>LEASH</span> · Beach Conditions</a><a href="${APP}?${UTM}">Open the app</a></div></header>
+<header class="top"><div><a class="brand" href="${SITE}/">SHARK<span>LEASH</span> · Beach Conditions</a><a href="${app || APP + '?' + UTM}">Open the app</a></div></header>
 <main>${body}
 <footer>Drop Score and conditions come from NOAA and National Weather Service data, rescored every 2 hours by SharkLeash. The Drop Score estimates how good the conditions are; the sharks still decide.
 Rules are summarized from posted law and official pages only; always check the linked source before you fish. Free to use. Built by <a href="https://www.sharkleashfishing.com/?${UTM}">SharkLeash</a>, hand-tied shark rigs from Virginia.</footer>
@@ -240,7 +240,7 @@ ${past.m.map((x, i) => x ? `<tr><td>${MON[i]}</td><td><span class="sc ${scoreCla
 
     const desc = T ? `${full} shark fishing tonight: Drop Score ${T.score}/100${num(T.wt) != null ? `, ${Math.round(T.wt)}°F water` : ''}, wind, waves, sharks running, how far out the deep water is, and the shark fishing rules. Updated every 2 hours.`
                    : `${full} shark fishing: conditions, deep water distance, sharks and bait by month, and the shark fishing rules.`;
-    write(`${b.id}/index.html`, page({title: `${full} Shark Fishing: Tonight's Conditions & Rules | SharkLeash`, desc, canon: url, body,
+    write(`${b.id}/index.html`, page({title: `${full} Shark Fishing: Tonight's Conditions & Rules | SharkLeash`, desc, canon: url, body, app: appLink,
       crumbs: [['All beaches', SITE + '/'], [stName(st), `${SITE}/${st.toLowerCase()}/`], [b.name, url]]}));
     urls.push(url);
   });
