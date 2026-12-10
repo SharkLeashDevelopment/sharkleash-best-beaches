@@ -54,3 +54,18 @@ jobs:
           git add .
           git commit -q -m "Post images $(date -u +%Y-%m-%dT%H:%MZ)"
           git push -q -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" post:post
+      # Beach pages for Google search (beachpages.js): one page per beach and state, rebuilt every run and published
+      # to their own branch, "site", replaced every run like the post images. GitHub Pages serves that branch at beaches.sharkleashfishing.com
+      - name: Build and publish beach pages
+        if: always()
+        run: |
+          rm -rf /tmp/site
+          node beachpages.js /tmp/site
+          [ -f /tmp/site/index.html ] || { echo "No beach pages this run"; exit 0; }
+          cd /tmp/site
+          git init -q -b site
+          git config user.name "sharkleash-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add -A
+          git commit -q -m "Beach pages $(date -u +%Y-%m-%dT%H:%MZ)"
+          git push -q -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" site:site
