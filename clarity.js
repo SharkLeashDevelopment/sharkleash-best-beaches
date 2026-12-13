@@ -9,6 +9,7 @@ const C = {
   kIn: 1 / 26,               // steady stirring of 1.0 levels murk at ~1.0
   onshoreScaleMph: 15,       // 15 mph straight onshore doubles stirring
   offshoreScaleMph: 20,      // 20 mph straight offshore halves the half-life
+  againstTideMph: 15,        // Dec 13 2026: wind off the land on an incoming tide builds the waves up and stirs more: 15 mph straight offshore on a rising tide doubles stirring
   maxStepH: 6,
   maxGapH: 24,               // longer gap than this = restart from current conditions
   spinUpH: 48,
@@ -43,20 +44,21 @@ function onshoreMph(speed, fromDir, faces) {
   return speed * Math.cos((f - faces) * Math.PI / 180); // + onshore, - offshore
 }
 
-// obs: { waveFt, periodS, waveDir, windMph, windDir }; beach: { faces }
+// obs: { waveFt, periodS, waveDir, windMph, windDir, tideRising (0-1 share of tonight's window with the tide coming in, optional) }; beach: { faces }
 function stepMurk(murk, hours, obs, beach) {
   const T = obs.periodS > 0 ? obs.periodS : C.defaultPeriodS;
   const u = obs.waveFt > 0 ? bottomVelocity(obs.waveFt * waveDirFactor(obs.waveDir, beach.faces) / 3.28084, T, C.refDepthM) : 0;
   const stir = Math.max(0, u - C.uCrit) / C.uScale;
   const on = onshoreMph(obs.windMph, obs.windDir, beach.faces);
-  const mult = 1 + Math.max(0, on) / C.onshoreScaleMph;
+  const rise = obs.tideRising > 0 ? Math.min(1, obs.tideRising) : 0;
+  const mult = (1 + Math.max(0, on) / C.onshoreScaleMph) * (1 + rise * Math.max(0, -on) / C.againstTideMph);
   const hl = C.halfLifeH / (1 + Math.max(0, -on) / C.offshoreScaleMph);
   let m = murk;
   for (let left = hours; left > 0; left -= C.maxStepH) {
     const dt = Math.min(C.maxStepH, left);
     m = m * Math.pow(0.5, dt / hl) + stir * mult * dt * C.kIn;
   }
-  return { murk: m, onshore: on };
+  return { murk: m, onshore: on, against: rise * Math.max(0, -on) };
 }
 
 function rate(total) {
@@ -66,11 +68,11 @@ function rate(total) {
   return { rating, vis: [lo, Math.max(hi, lo)] };
 }
 
-function why(obs, on, base) {
+function why(obs, on, base, against) {
   if (base >= C.cutStained) return 'usually murky here';
   const parts = [];
   parts.push(obs.waveFt > 0 ? Math.round(obs.waveFt) + ' ft waves' + (obs.periodS > 0 ? ' at ' + Math.round(obs.periodS) + 's' : '') : 'no wave reading');
-  parts.push(on > 3 ? 'onshore wind' : on < -3 ? 'offshore wind' : 'light or side wind');
+  parts.push(on > 3 ? 'onshore wind' : on < -3 ? (against > 5 ? 'offshore wind against the incoming tide' : 'offshore wind') : 'light or side wind');
   return parts.join(', ');
 }
 
@@ -93,7 +95,7 @@ function updateClarity(state, key, beach, obs, nowMs, waveKnown) {
   const base = beach.clarityBase || 0;
   const out = rate(r.murk + base);
   out.murk = +r.murk.toFixed(3);
-  out.why = why(obs, r.onshore, base);
+  out.why = why(obs, r.onshore, base, r.against || 0);
   return out;
 }
 
