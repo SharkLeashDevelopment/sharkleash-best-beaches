@@ -43,6 +43,21 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const REPORT_URL='https://script.google.com/macros/s/AKfycbzO-9-krA8DIvmFRk1N-uIw6rYV1O75beHxxIi9IRthrOnoGBBSci6MONJU9apbPecACA/exec';
 const TIDE_URL='https://raw.githubusercontent.com/SharkLeashDevelopment/sharkleash-data/main/tide-stations.json';
 const NOFLY_MPH=25,NOFLY_CAP=40; /* evening average wind at or over this: "too windy to fly", total capped */
+/* Dec 13 2026: wind as it really blows. Average wind alone scored the Treasure Coast 95-98 on Dec 12 while Lake Worth Pier measured ESE 15 mph, gusts to 25.
+   1) Gusts: NWS gridpoint windGust over the window. Scored wind = average + half the gap up to the gusts (16 avg / 28 gusts scores as 22).
+   2) Measured wind: on runs from 8 hours before tonight's window to its end, the nearest station's measured wind and gusts (last 3 hours) are used
+      when they are higher than the forecast. Offshore buoys read stronger than the beach, so they count at 85%.
+   3) Onshore wind: wind blowing in off the water over 8 mph (scored wind) stacks the surf, chops it up and pushes baits and line back to the beach: up to -14 at 16 mph+ straight onshore.
+   4) Wind against the tide at inlets: an outgoing tide running into an onshore wind stands the waves up into steep chop: up to -5 when the tide is falling the whole window.
+   Gusts of 35 mph+ also count as too windy to fly. */
+const GUST_W=0.5,OBS_KM=40,OBS_BUOY=0.85,ONSHORE_MAX=14,TIDEWIND_MAX=5,NOFLY_GUST=35,DIRDEG={};
+['N','NNE','NE','ENE','E','ESE','SE','SSE','S','SSW','SW','WSW','W','WNW','NW','NNW'].forEach((d,i)=>{DIRDEG[d]=i*22.5;});
+/* how straight onshore the wind is: 1 head-on (blowing from the way the beach faces), 0 along the beach or offshore */
+function onshoreF(fromDeg,faces){if(fromDeg==null||isNaN(fromDeg)||faces==null)return 0;var d=Math.abs(fromDeg-faces)%360;if(d>180)d=360-d;return d>=90?0:Math.cos(d*Math.PI/180);}
+function effWind(avg,gust){return avg==null?null:gust!=null&&gust>avg?avg+GUST_W*(gust-avg):avg;}
+/* NWS gridpoint time series ("2026-12-13T18:00:00+00:00/PT3H") to a value at time t; km/h to mph */
+function gridAt(vals,t){if(!vals)return null;for(var i=0;i<vals.length;i++){var p=String(vals[i].validTime).split('/'),a=Date.parse(p[0]),m=/P(?:(\d+)D)?T?(?:(\d+)H)?/.exec(p[1]||'')||[],dur=((+m[1]||0)*24+(+m[2]||0))*36e5||36e5;
+  if(t>=a&&t<a+dur)return vals[i].value==null?null:vals[i].value*0.621371;}return null;}
 /* Dec 4 2026: only real land-based targets count toward the shark part. Sharpnose, bonnethead, blacknose, finetooth, silky, dusky and dogfish don't.
    If no target species is running at all (occasional, common or peak) this month at tonight's water temp, the whole score is capped at NOTARGET_CAP ("no target sharks running"). */
 /* Dec 7 2026: dusky added as a target (anglers target them and they run well past 4 ft). Tiger gets a preferred water temp (PREF):
@@ -77,12 +92,29 @@ async function tideHi(st,startIso,hrs){var d=new Date(startIso),key=st.id+'_'+d.
     TCACHE[key]=getJ('https://api.tidesandcurrents.noaa.gov/api/prod/datagetter?product=predictions&interval=hilo&datum=MLLW&time_zone=gmt&units=english&format=json&application=SharkLeash&range=36&station='+st.id+'&begin_date='+bd,{'User-Agent':UA['User-Agent']},2)
       .then(j=>(j.predictions||[]).map(p=>({t:Date.parse(p.t.replace(' ','T')+'Z'),type:p.type,v:+p.v}))).catch(()=>null);}
   var P=await TCACHE[key];if(!P)return null;var t0=d.getTime(),t1=t0+(hrs||6)*36e5;
-  var hi=P.find(p=>p.type==='H'&&p.t>=t0&&p.t<=t1);return {station:st.name,high:hi?new Date(hi.t).toISOString():null};}
+  var hi=P.find(p=>p.type==='H'&&p.t>=t0&&p.t<=t1);
+  /* Dec 13 2026: share of the window hours with the tide going out (last high/low before that hour was a high) */
+  var nf=0,nh=0;for(var t=t0+18e5;t<t1;t+=36e5){var last=null;P.forEach(p=>{if(p.t<=t&&(!last||p.t>last.t))last=p;});if(!last)continue;nh++;if(last.type==='H')nf++;}
+  return {station:st.name,high:hi?new Date(hi.t).toISOString():null,fall:nh?Math.round(nf/nh*100)/100:null};}
 async function getJ(u,h,t=4){var why='';for(let k=0;k<t;k++){try{const r=await fetch(u,{headers:h||UA,signal:AbortSignal.timeout(45000)});if(r.ok)return await r.json();why='HTTP '+r.status;}catch(e){why=e.message;}await sleep(1500*(k+1));}throw new Error(why||'failed');}
 function st(s){var m=/,\s*([A-Z]{2})$/.exec(s[0]);return m?m[1]:'';}
 function hourNY(d){return +new Intl.DateTimeFormat('en-US',{hour:'numeric',hour12:false,timeZone:TZ}).format(d)%24;}
 async function buoys(){var q=['station,latitude,longitude,time,WVHT,DPD,MWD,WTMP','time>=now-6hours','latitude>=24','latitude<=45.5','longitude>=-98','longitude<=-66','orderByMax("station,time")'].map(encodeURIComponent).join('&');
   try{var j=await getJ('https://coastwatch.pfeg.noaa.gov/erddap/tabledap/cwwcNDBCMet.json?'+q,{'User-Agent':UA['User-Agent']});var c=j.table.columnNames,I=n=>c.indexOf(n);return j.table.rows.map(r=>({id:r[I('station')],lat:r[I('latitude')],lon:r[I('longitude')],wv:r[I('WVHT')],wp:r[I('DPD')],wd:r[I('MWD')],wt:r[I('WTMP')]}));}catch(e){console.log('CoastWatch buoys failed ('+e.message+'); trying NDBC latest observations');return await ndbcLatest();}}
+/* measured wind and gusts, last 3 hours, every NDBC/C-MAN station (m/s in the feed). One average per station. */
+async function windObs(){var q=['station,latitude,longitude,time,WD,WSPD,GST','time>=now-3hours','latitude>=24','latitude<=45.5','longitude>=-98','longitude<=-66'].map(encodeURIComponent).join('&');
+  try{var j=await getJ('https://coastwatch.pfeg.noaa.gov/erddap/tabledap/cwwcNDBCMet.json?'+q,{'User-Agent':UA['User-Agent']},2);var c=j.table.columnNames,I=n=>c.indexOf(n),S={};
+    j.table.rows.forEach(r=>{var id=r[I('station')],w=r[I('WSPD')];if(w==null||isNaN(w))return;var o=S[id]=S[id]||{id:id,lat:r[I('latitude')],lon:r[I('longitude')],n:0,w:0,g:[],x:0,y:0};
+      o.n++;o.w+=w;var g=r[I('GST')];if(g!=null&&!isNaN(g))o.g.push(g);var d=r[I('WD')];if(d!=null&&!isNaN(d)){o.x+=w*Math.sin(d*Math.PI/180);o.y+=w*Math.cos(d*Math.PI/180);}});
+    var out=Object.values(S).map(o=>{var k=/^\d{5}$/.test(String(o.id))?OBS_BUOY:1,mph=2.23694*k;
+      return {id:o.id,lat:o.lat,lon:o.lon,avg:o.w/o.n*mph,gust:o.g.length?o.g.reduce((a,b)=>a+b,0)/o.g.length*mph:null,dir:o.x||o.y?(Math.atan2(o.x,o.y)*180/Math.PI+360)%360:null};});
+    console.log('Measured wind: '+out.length+' stations');return out;}catch(e){console.log('Measured wind unavailable ('+e.message+')');return [];}}
+/* use the measured wind for a window that starts within 8 hours (or is under way) when it is stronger than the forecast */
+function withObs(w,o){if(!w||!o||!w.start)return w;var t0=Date.parse(w.start),now=Date.now(),hrs=w.hrs||6;if(!(now>=t0-8*36e5&&now<t0+hrs*36e5))return w;
+  var x=Object.assign({},w,{obs:{id:o.id,avg:Math.round(o.avg),gust:o.gust==null?null:Math.round(o.gust),dir:o.dir==null?null:Math.round(o.dir)}});
+  if(o.avg>w.avg){x.avg=Math.round(o.avg);x.dirDeg=o.dir==null?w.dirDeg:Math.round(o.dir);x.used='measured';}
+  if(o.gust!=null&&(w.gust==null||o.gust>w.gust)){x.gust=Math.round(o.gust);x.used='measured';}
+  return x;}
 async function ndbcLatest(){try{var r=await fetch('https://www.ndbc.noaa.gov/data/latest_obs/latest_obs.txt',{headers:{'User-Agent':UA['User-Agent']},signal:AbortSignal.timeout(45000)});if(!r.ok)throw new Error('HTTP '+r.status);
   var L=(await r.text()).split('\n'),h=L[0].replace('#','').trim().split(/\s+/),iA=h.indexOf('LAT'),iO=h.indexOf('LON'),iW=h.indexOf('WVHT'),iP=h.indexOf('DPD'),iD=h.indexOf('MWD'),iT=h.indexOf('WTMP'),n=v=>v==null||v==='MM'?null:+v;
   var out=L.filter(l=>l&&l[0]!=='#').map(l=>l.trim().split(/\s+/)).filter(a=>+a[iA]>=24&&+a[iA]<=45.5&&+a[iO]>=-98&&+a[iO]<=-66).map(a=>({id:a[0],lat:+a[iA],lon:+a[iO],wv:n(a[iW]),wp:iP<0?null:n(a[iP]),wd:iD<0?null:n(a[iD]),wt:n(a[iT])}));
@@ -112,8 +144,9 @@ const AM_RUN=(function(){var h=hourNY(new Date());return h>=4&&h<=8;})()||proces
 let PTS={};try{PTS=JSON.parse(fs.readFileSync('data/points.json','utf8'));}catch(e){}
 async function wind(s){var k=s[1]+','+s[2],h=PTS[k];
   if(!h){var j=await getJ('https://api.weather.gov/points/'+s[1].toFixed(4)+','+s[2].toFixed(4));h=j.properties.forecastHourly;PTS[k]=h;}
-  var f=await getJ(h),P=f.properties.periods;
-  var ev=eveWin(P,s[1],s[2]);if(AM_RUN)ev.am=win(P,5,11,false);return ev;}
+  var f=await getJ(h),P=f.properties.periods,G=null;
+  try{var g=await getJ(String(h).replace(/\/forecast\/hourly.*$/,''),UA,2);G=g.properties&&g.properties.windGust&&g.properties.windGust.values||null;}catch(e){G=null;}
+  var ev=eveWin(P,s[1],s[2],G);if(AM_RUN)ev.am=win(P,5,11,false,undefined,G);return ev;}
 /* sunset for a calendar date (NOAA approximation, within a minute or two); returns epoch ms */
 function sunsetMs(y,m,d,lat,lon){var R=Math.PI/180,J=Date.UTC(y,m,d,12)/864e5+2440587.5,n=Math.round(J-2451545+0.0008-lon/360),
   Js=2451545+0.0009-lon/360+n,M=(357.5291+0.98560028*(Js-2451545))%360,C=1.9148*Math.sin(M*R)+0.02*Math.sin(2*M*R)+0.0003*Math.sin(3*M*R),L=(M+C+180+102.9372)%360,
@@ -124,12 +157,12 @@ function sunsetMs(y,m,d,lat,lon){var R=Math.PI/180,J=Date.UTC(y,m,d,12)/864e5+24
 const EVE_PRE=2,EVE_HRS=6;
 function eveStart(lat,lon,now){var t=new Date(now);for(var k=-1;k<=3;k++){var d=new Date(Date.UTC(t.getUTCFullYear(),t.getUTCMonth(),t.getUTCDate()+k));
     var ss=sunsetMs(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate(),lat,lon),S=Math.round((ss-EVE_PRE*36e5)/36e5)*36e5;if(S+EVE_HRS*36e5>now)return S;}return null;}
-function eveWin(P,lat,lon){var now=Date.now(),S=eveStart(lat,lon,now),i0=-1;
+function eveWin(P,lat,lon,G){var now=Date.now(),S=eveStart(lat,lon,now),i0=-1;
   if(S!=null)for(var i=0;i<P.length;i++){var t=Date.parse(P[i].startTime);if(t>=now-36e5&&t>=S&&t<S+EVE_HRS*36e5){i0=i;break;}}
-  return win(P,16,22,true,i0);}
+  return win(P,16,22,true,i0,G);}
 /* one 6-hour window from the hourly forecast: the evening (start index from eveWin; 4-10 PM local only if sunset can't be worked out) or morning 5-11 AM (h0=5), beach local time.
    The evening falls back to the first period if none is found (as before); the morning returns null instead. */
-function win(P,h0,h1,fallback,i0){var now=Date.now();if(i0==null||i0<0)i0=-1;
+function win(P,h0,h1,fallback,i0,G){var now=Date.now();if(i0==null||i0<0)i0=-1;
   if(i0<0)for(var i=0;i<P.length;i++){var t=new Date(P[i].startTime);var hr=+String(P[i].startTime).slice(11,13);if(t.getTime()>=now-36e5&&hr>=h0&&hr<h1){i0=i;break;}}
   if(i0<0){if(!fallback)return null;i0=0;}
   /* evening: always 6 hours from the first window hour (unchanged); morning: only the hours left before 11 AM */
@@ -137,7 +170,12 @@ function win(P,h0,h1,fallback,i0){var now=Date.now();if(i0==null||i0<0)i0=-1;
   var sp=W.map(p=>Math.max.apply(null,(String(p.windSpeed).match(/\d+/g)||[0]).map(Number))),avg=sp.reduce((a,b)=>a+b,0)/sp.length;
   var A=P.slice(i0,i0+36),t0=A[0].temperature,n=0;A.forEach(p=>{var d=DIRS.indexOf(p.windDirection);if((d>=13||d<=2)&&t0-p.temperature>=8)n++;});
   var before=P.slice(i0,i0+4).every(p=>{var d=DIRS.indexOf(p.windDirection);return d>=5&&d<=11;});
-  return {avg:Math.round(avg),dir:W[0].windDirection,front:n>=2&&before,start:W[0].startTime,hrs:fallback?undefined:W.length};}
+  /* forecast gusts over the window hours (NWS leaves gusts out when they're close to the average wind) */
+  var gs=W.map(p=>gridAt(G,Date.parse(p.startTime))).filter(v=>v!=null),gust=gs.length?gs.reduce((a,b)=>a+b,0)/gs.length:null;
+  /* the window's main wind direction (vector average of the hours) for the onshore check */
+  var vx=0,vy=0;W.forEach((p,k)=>{var d=DIRDEG[p.windDirection];if(d==null)return;vx+=sp[k]*Math.sin(d*Math.PI/180);vy+=sp[k]*Math.cos(d*Math.PI/180);});
+  var dd=vx||vy?Math.round((Math.atan2(vx,vy)*180/Math.PI+360)%360):null;
+  return {avg:Math.round(avg),dir:W[0].windDirection,dirDeg:dd,gust:gust==null?null:Math.round(gust),front:n>=2&&before,start:W[0].startTime,hrs:fallback?undefined:W.length};}
 function lv(code,s,MO,rk){var rows=SPM[rk]||[];for(var i=0;i<rows.length;i++)if(rows[i][0]===code){var P=rows[i][1];if(code==='bu'&&rk==='FL'&&s[1]<27.6)P='222333333222';return +P.charAt(MO);}return 0;}
 /* Dec 3 2026: wave period. Height alone missed how much power a swell carries. A long-period swell (over 9 s) breaks bigger and
    surges harder on the bottom than its height says, so it pulls sinkers and makes launching and landing harder: it is scored as if
@@ -146,7 +184,12 @@ function lv(code,s,MO,rk){var rows=SPM[rk]||[];for(var i=0;i<rows.length;i++)if(
    blocked or bent, so it counts less (waveDirFactor in clarity.js, using each beach's "faces"). Missing period/direction = no change. */
 function waveEff(wv,wp,wd,faces){if(wv==null)return wv;var e=wv*waveDirFactor(wd,faces);if(wp>9)e*=Math.pow(Math.min(wp,20)/9,0.4);return e;}
 function score(s,w,wv,wt,dp,MO,rk,tide,brep,wp,wd,faces){var b={};rk=rk||st(s);
-  var v=w?w.avg:null;b.wind=v===null?10:v<5?10+3*v:v<=12?25:v>=29?0:Math.round(25*(29-v)/17);
+  var v=w?effWind(w.avg,w.gust):null;b.wind=v===null?10:v<5?10+3*v:v<=12?25:v>=29?0:Math.round(25*(29-v)/17);
+  /* Dec 13 2026: onshore wind and wind against the tide (see the top of the file) */
+  var on=w?onshoreF(w.dirDeg!=null?w.dirDeg:DIRDEG[w.dir],faces):0,str=v==null?0:Math.max(0,Math.min(1,(v-8)/8));
+  b.onshore=-Math.round(ONSHORE_MAX*on*str);
+  var inlet=(dp&&dp.c==='i')||/inlet/i.test(s[0]),fall=tide&&tide.fall!=null?tide.fall:0;
+  b.tidewind=inlet&&v!=null?-Math.round(TIDEWIND_MAX*fall*on*Math.max(0,Math.min(1,(v-8)/10))):0;
   var we=waveEff(wv,wp,wd,faces);b.waves=we==null?8:we<1?9:we<=3?15:we<=5?Math.round(15-5*(we-3)):we<=6?3:0;
   if(we!=null&&wp>0&&wp<5&&we>=2)b.waves=Math.max(0,b.waves-2);
   b.temp=wt==null?4:(wt>=66&&wt<=82)?10:Math.max(0,Math.round(10-(wt<66?66-wt:wt-82))); /* Dec 4 2026: temp 10 (was 20) */
@@ -167,8 +210,8 @@ function score(s,w,wv,wt,dp,MO,rk,tide,brep,wp,wd,faces){var b={};rk=rk||st(s);
   var d=dp?dp.d10:'';b.deep=dp&&dp.c==='i'?12:!d?7:d.charAt(0)==='+'||+d>800?2:+d<=150?15:Math.round(15-10*Math.min(1,(+d-150)/450));
   b.front=w&&w.front?5:0;
   b.tide=tide&&tide.high?5:0; /* high tide inside the window: fishing the incoming */
-  var tot=b.wind+b.waves+b.temp+b.sharks+(b.bait||0)+b.deep+b.front+b.tide;
-  if(w&&w.avg>=NOFLY_MPH){b.nofly=1;tot=Math.min(tot,NOFLY_CAP);}
+  var tot=Math.max(0,b.wind+b.waves+b.temp+b.sharks+(b.bait||0)+b.deep+b.front+b.tide+b.onshore+b.tidewind);
+  if(w&&(w.avg>=NOFLY_MPH||(w.gust!=null&&w.gust>=NOFLY_GUST))){b.nofly=1;tot=Math.min(tot,NOFLY_CAP);}
   if(!tgt){b.notarget=1;tot=Math.min(tot,NOTARGET_CAP);}
   return {b:b,tot:tot,list:list,maybe:maybe,rel:rel,bait:blist.map(x=>[x.n,x.l])};}
 /* One-time migration (Dec 4 2026 target-shark gate): re-scores every data/past/<beach>.json night on the new formula.
@@ -213,7 +256,7 @@ function pastMigrate(){if(!fs.existsSync('data/past'))return;var files=0,nights=
   await loadShared();
   try{pastMigrate();pastFix1204();pastMigrate1207(new Intl.DateTimeFormat('en-CA',{timeZone:TZ}).format(new Date()));}catch(e){console.log('Past migration skipped: '+e.message);}
   var MO=+new Intl.DateTimeFormat('en-US',{month:'numeric',timeZone:TZ}).format(new Date())-1;
-  var [B,S,M,BREP]=await Promise.all([buoys(),sat(),ww3(),baitReports(),loadTides()]);
+  var [B,S,M,BREP,,OBS]=await Promise.all([buoys(),sat(),ww3(),baitReports(),loadTides(),windObs()]);
   /* if NOAA buoys or satellite are down, reuse the last good surf / water temp (up to 12 hours old) instead of scoring blind */
   var PREV={},PREV_ENV=null,LGALL={},NOW=Date.now(),FRESH=t=>t&&NOW-new Date(t).getTime()<12*36e5;try{var lg=JSON.parse(fs.readFileSync('data/last-good-readings.json','utf8'));PREV_ENV=lg.at;LGALL=lg.beaches||{};
     /* per beach and per reading: a value counts as last good for 12 h from when it was measured (older files have no per-beach times, so they use the file time) */
@@ -224,6 +267,9 @@ function pastMigrate(){if(!fs.existsSync('data/past'))return;var files=0,nights=
   /* the morning window comes from the same forecast call; kept apart so best-beaches.json is unchanged */
   async function worker(){while(i<SPOTS.length){var k=i++;try{W[k]=await wind(SPOTS[k]);if(W[k]&&'am' in W[k]){AMW[k]=W[k].am;delete W[k].am;}}catch(e){W[k]=null;fails++;}await sleep(250);}}
   await Promise.all([worker(),worker(),worker(),worker()]);
+  /* measured wind: nearest station within OBS_KM that is out to sea from the beach or right at it */
+  {var nObs=0;SPOTS.forEach((s,k)=>{var fc=CLB[k]&&CLB[k].faces,o=near(OBS||[],s[1],s[2],OBS_KM,p=>seaward(s[1],s[2],fc,p));if(!o)return;
+    if(W[k]){W[k]=withObs(W[k],o);if(W[k].used)nObs++;}if(AMW[k])AMW[k]=withObs(AMW[k],o);});console.log('Measured wind stronger than the forecast at '+nObs+' beaches');}
   /* tides: one prediction call per station per night, shared by nearby beaches */
   var TD=new Array(SPOTS.length),j2=0,tN=0;
   async function tworker(){while(j2<SPOTS.length){var k=j2++,s=SPOTS[k];if(!W[k]||!TST.length)continue;var st0=near(TST,s[1],s[2],30,()=>true)||near(TSTX,s[1],s[2],30,()=>true);if(!st0)continue;
@@ -302,7 +348,7 @@ function saveHistory(R){
   if(hr<12){console.log('History: not saved this run (saves start at noon Eastern)');return;}
   var q=v=>{v=v==null?'':String(v);return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;},rd=(v,n)=>v==null||isNaN(v)?'':(+v).toFixed(n);
   var H=['date','beach','score','raw','wind_mph','wind_dir','front','waves_ft','water_f','clarity','tide_high','pts_wind','pts_waves','pts_temp','pts_sharks','pts_bait','pts_deep','pts_front','pts_tide','sharks_running','bait_running','flagged','run_utc',
-    'bait_src','bait_yes','bait_no','saved','beach_id'];
+    'bait_src','bait_yes','bait_no','saved','beach_id','wind_gust','wind_used','pts_onshore','pts_tidewind','tide_fall'];
   fs.mkdirSync('data/history',{recursive:true});
   var f='data/history/'+day.slice(0,7)+'.csv',L=fs.existsSync(f)?fs.readFileSync(f,'utf8').split('\n'):[],oldN=L.length?csvSplit(L[0]).length:H.length;
   var have=L.slice(1).some(l=>l.slice(0,10)===day),late=hr>=17;
@@ -311,7 +357,7 @@ function saveHistory(R){
   var bsrc=r=>{var c=r.baitW||r.baitRep||{},y=c.yes||0,n=c.no||0;return (y>=1.5&&y>n)||r.baitTr==='yes'?'reports_yes':(n>=1.5&&n>y)||r.baitTr==='no'?'reports_no':'calendar';};
   var now=new Date().toISOString(),rows=R.map(r=>{var b=r.parts||{},c=r.baitRep||{};return [day,r.name,r.score,r.raw,r.w?r.w.avg:'',r.w?r.w.dir:'',r.w&&r.w.front?1:0,rd(r.wv,1),rd(r.wt,0),r.clarity?r.clarity.rating:'',r.tide&&r.tide.high?r.tide.high:'',
     b.wind,b.waves,b.temp,b.sharks,b.bait,b.deep,b.front,b.tide,(r.sharks||[]).join('; '),(r.bait||[]).map(x=>Array.isArray(x)?x[0]:x).join('; '),r.flag?1:0,now,
-    bsrc(r),c.yes||0,c.no||0,late?'late':'window',r.id||''].map(q).join(',');});
+    bsrc(r),c.yes||0,c.no||0,late?'late':'window',r.id||'',r.w&&r.w.gust!=null?r.w.gust:'',r.w&&r.w.used?r.w.used:'forecast',b.onshore||0,b.tidewind||0,r.tide&&r.tide.fall!=null?r.tide.fall:''].map(q).join(',');});
   /* rows saved before these columns existed get blank cells for them, so every row lines up with the header */
   var pad=H.length>oldN?','.repeat(H.length-oldN):'';
   var keep=L.slice(1).filter(l=>l&&l.slice(0,10)!==day).map(l=>l+pad);
