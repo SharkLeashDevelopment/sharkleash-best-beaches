@@ -109,7 +109,14 @@ async function windObs(){var q=['station,latitude,longitude,time,WD,WSPD,GST','t
       o.n++;o.w+=w;var g=r[I('GST')];if(g!=null&&!isNaN(g))o.g.push(g);var d=r[I('WD')];if(d!=null&&!isNaN(d)){o.x+=w*Math.sin(d*Math.PI/180);o.y+=w*Math.cos(d*Math.PI/180);}});
     var out=Object.values(S).map(o=>{var k=/^\d{5}$/.test(String(o.id))?OBS_BUOY:1,mph=2.23694*k;
       return {id:o.id,lat:o.lat,lon:o.lon,avg:o.w/o.n*mph,gust:o.g.length?o.g.reduce((a,b)=>a+b,0)/o.g.length*mph:null,dir:o.x||o.y?(Math.atan2(o.x,o.y)*180/Math.PI+360)%360:null};});
-    console.log('Measured wind: '+out.length+' stations');return out;}catch(e){console.log('Measured wind unavailable ('+e.message+')');return [];}}
+    console.log('Measured wind: '+out.length+' stations');return out;}catch(e){console.log('Measured wind unavailable from CoastWatch ('+e.message+'); trying NDBC latest observations');return await ndbcWind();}}
+/* backup: NDBC's latest observation file (one reading per station, m/s), same stations */
+async function ndbcWind(){try{var r=await fetch('https://www.ndbc.noaa.gov/data/latest_obs/latest_obs.txt',{headers:{'User-Agent':UA['User-Agent']},signal:AbortSignal.timeout(45000)});if(!r.ok)throw new Error('HTTP '+r.status);
+  var L=(await r.text()).split('\n'),h=L[0].replace('#','').trim().split(/\s+/),iA=h.indexOf('LAT'),iO=h.indexOf('LON'),iS=h.indexOf('WSPD'),iG=h.indexOf('GST'),iD=h.indexOf('WDIR'),n=v=>v==null||v==='MM'?null:+v;
+  if(iS<0)throw new Error('no WSPD column');
+  var out=L.filter(l=>l&&l[0]!=='#').map(l=>l.trim().split(/\s+/)).filter(a=>+a[iA]>=24&&+a[iA]<=45.5&&+a[iO]>=-98&&+a[iO]<=-66&&n(a[iS])!=null).map(a=>{var k=/^\d{5}$/.test(a[0])?OBS_BUOY:1,mph=2.23694*k,g=iG<0?null:n(a[iG]);
+    return {id:a[0],lat:+a[iA],lon:+a[iO],avg:n(a[iS])*mph,gust:g==null?null:g*mph,dir:iD<0?null:n(a[iD])};});
+  console.log('Measured wind (NDBC latest): '+out.length+' stations');return out;}catch(e){console.log('Measured wind unavailable ('+e.message+')');return [];}}
 /* use the measured wind for a window that starts within 8 hours (or is under way) when it is stronger than the forecast */
 function withObs(w,o){if(!w||!o||!w.start)return w;var t0=Date.parse(w.start),now=Date.now(),hrs=w.hrs||6;if(!(now>=t0-8*36e5&&now<t0+hrs*36e5))return w;
   var x=Object.assign({},w,{obs:{id:o.id,avg:Math.round(o.avg),gust:o.gust==null?null:Math.round(o.gust),dir:o.dir==null?null:Math.round(o.dir)}});
