@@ -291,7 +291,7 @@ function pastMigrate(){if(!fs.existsSync('data/past'))return;var files=0,nights=
   /* water clarity outlook: rolling murk per beach, kept between runs in data/clarity-state.json */
   var CST={};try{CST=JSON.parse(fs.readFileSync('data/clarity-state.json','utf8'));}catch(e){}
   var nowMs=Date.now(),cN=0;
-  R.forEach((r,i)=>{try{var c=updateClarity(CST,r.name,CLB[i],{waveFt:r.wv,periodS:r.wp,waveDir:r.wvOld?null:r.wd,windMph:r.w?r.w.avg:null,windDir:r.w?r.w.dir:null},nowMs,r.wv!=null&&!r.wvOld&&!noWave);
+  R.forEach((r,i)=>{try{var c=updateClarity(CST,r.name,CLB[i],{waveFt:r.wv,periodS:r.wp,waveDir:r.wvOld?null:r.wd,windMph:r.w?r.w.avg:null,windDir:r.w?(r.w.dirDeg!=null?r.w.dirDeg:r.w.dir):null,tideRising:r.tide&&r.tide.fall!=null?1-r.tide.fall:0},nowMs,r.wv!=null&&!r.wvOld&&!noWave);
     r.clarity=c?{rating:c.rating,vis:c.vis,why:c.why}:null;if(c)cN++;}catch(e){r.clarity=null;}});
   console.log('Clarity outlook: '+cN+' of '+R.length+' beaches');
   {var HAB=await redTide();R.forEach(r=>{var t=rtNear(HAB,r.lat,r.lon);if(t)r.redtide=t;});console.log('Red tide warnings: '+R.filter(r=>r.redtide).length+' beaches');}
