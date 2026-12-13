@@ -48,7 +48,8 @@ const NOFLY_MPH=25,NOFLY_CAP=40; /* evening average wind at or over this: "too w
    2) Measured wind: on runs from 8 hours before tonight's window to its end, the nearest station's measured wind and gusts (last 3 hours) are used
       when they are higher than the forecast. Offshore buoys read stronger than the beach, so they count at 85%.
    3) Onshore wind: wind blowing in off the water over 8 mph (scored wind) stacks the surf, chops it up and pushes baits and line back to the beach: up to -14 at 16 mph+ straight onshore.
-   4) Wind against the tide at inlets: an outgoing tide running into an onshore wind stands the waves up into steep chop: up to -5 when the tide is falling the whole window.
+   4) Wind against the tide: an incoming tide with wind blowing off the land behind you builds the waves up (David, Dec 13: e.g. Hatteras or Virginia Beach facing east,
+      wind from the west on a rising tide). Every beach, not tied to inlets. Up to -5 when the tide is coming in with wind off the land the whole window.
    Gusts of 35 mph+ also count as too windy to fly. */
 const GUST_W=0.5,OBS_KM=40,OBS_BUOY=0.85,ONSHORE_MAX=14,TIDEWIND_MAX=5,NOFLY_GUST=35,DIRDEG={};
 ['N','NNE','NE','ENE','E','ESE','SE','SSE','S','SSW','SW','WSW','W','WNW','NW','NNW'].forEach((d,i)=>{DIRDEG[d]=i*22.5;});
@@ -188,8 +189,9 @@ function score(s,w,wv,wt,dp,MO,rk,tide,brep,wp,wd,faces){var b={};rk=rk||st(s);
   /* Dec 13 2026: onshore wind and wind against the tide (see the top of the file) */
   var on=w?onshoreF(w.dirDeg!=null?w.dirDeg:DIRDEG[w.dir],faces):0,str=v==null?0:Math.max(0,Math.min(1,(v-8)/8));
   b.onshore=-Math.round(ONSHORE_MAX*on*str);
-  var inlet=(dp&&dp.c==='i')||/inlet/i.test(s[0]),fall=tide&&tide.fall!=null?tide.fall:0;
-  b.tidewind=inlet&&v!=null?-Math.round(TIDEWIND_MAX*fall*on*Math.max(0,Math.min(1,(v-8)/10))):0;
+  var fall=tide&&tide.fall!=null?tide.fall:null,dg=w?(w.dirDeg!=null?w.dirDeg:DIRDEG[w.dir]):null,off=dg==null?0:onshoreF((dg+180)%360,faces);
+  var against=fall==null?0:(1-fall)*off;
+  b.tidewind=v!=null?-Math.round(TIDEWIND_MAX*against*Math.max(0,Math.min(1,(v-8)/10))):0;
   var we=waveEff(wv,wp,wd,faces);b.waves=we==null?8:we<1?9:we<=3?15:we<=5?Math.round(15-5*(we-3)):we<=6?3:0;
   if(we!=null&&wp>0&&wp<5&&we>=2)b.waves=Math.max(0,b.waves-2);
   b.temp=wt==null?4:(wt>=66&&wt<=82)?10:Math.max(0,Math.round(10-(wt<66?66-wt:wt-82))); /* Dec 4 2026: temp 10 (was 20) */
