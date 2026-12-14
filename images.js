@@ -27,7 +27,7 @@ function draw(top, W, H, am, dyk) {
   y += tall ? 120 : 90; x.fillStyle = '#fff'; x.font = 'bold ' + (tall ? 92 : 80) + 'px ' + FONT; x.fillText('BEST SHARK', 70, y);
   y += tall ? 100 : 86; x.fillStyle = '#ff2b2b'; if (am) fit(x, 'BEACHES THIS MORNING', W - 140, tall ? 92 : 80); x.fillText(am ? 'BEACHES THIS MORNING' : 'BEACHES TONIGHT', 70, y);
   y += tall ? 70 : 56; x.fillStyle = '#6ee7ff'; x.font = 'bold ' + (tall ? 40 : 34) + 'px ' + FONT;
-  x.fillText(new Date().toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', timeZone: TZ }) + (am ? ' · 5–11 AM' : '') + ' · drone-legal spots', 70, y);
+  x.fillText(new Date().toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', timeZone: TZ }) + (am ? ' · 5–11 AM' : ''), 70, y);
   y += tall ? 60 : 40;
   const rowH = tall ? (H - y - 330 - DH) / 5 : (H - y - 190 - DH) / 5;
   top.forEach((r, i) => {
@@ -36,7 +36,7 @@ function draw(top, W, H, am, dyk) {
     x.fillStyle = '#fff'; fit(x, r.name, W - 420, tall ? 52 : 44); x.fillText(r.name, 200, Y + (tall ? 78 : 62));
     const d = (r.w ? r.w.dir + ' ' + r.w.avg + ' mph' : '') + (r.wv != null ? ' · ' + (Math.round(r.wv * 2) / 2) + ' ft' : '') + (r.wt != null ? ' · ' + Math.round(r.wt) + '°F' : '');
     x.fillStyle = 'rgba(255,255,255,.8)'; fit(x, d, W - 420, tall ? 38 : 32); x.fillText(d, 200, Y + (tall ? 132 : 106));
-    const extra = [r.note ? '🏠 private property launch only' : '', r.w && r.w.front ? '⚡ front coming' : ''].filter(Boolean).join('  ·  ');
+    const extra = [r.flag ? '🚫 no drones: kayak or cast' : '', r.note ? '🏠 private property launch only' : '', r.w && r.w.front ? '⚡ front coming' : ''].filter(Boolean).join('  ·  ');
     if (extra) { x.fillStyle = '#ffb020'; fit(x, extra, W - 420, tall ? 32 : 24); x.fillText(extra, 200, Y + (tall ? 178 : 131)); }
     x.fillStyle = '#6ee7ff'; x.font = 'bold ' + (tall ? 70 : 58) + 'px ' + FONT;
     const sc = String(r.score), sw = x.measureText(sc).width; x.fillText(sc, W - 100 - sw, Y + (rowH - 22) / 2 + (tall ? 24 : 20));
@@ -64,8 +64,8 @@ function wrapText(x, text, maxW) {
 }
 function caption(top, am, dyk) {
   const d = new Date().toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric', timeZone: TZ });
-  return '🦈 Best shark beaches ' + (am ? 'this morning (5–11 AM)' : 'tonight') + ', ' + d + ' (drone-legal spots)\n\n' +
-    top.map((r, i) => (i + 1) + '. ' + r.name + ' (' + r.score + '): ' + (r.w ? r.w.dir + ' ' + r.w.avg + ' mph' : '') + (r.wv != null ? ', ' + (Math.round(r.wv * 2) / 2) + ' ft surf' : '') + (r.wt != null ? ', ' + Math.round(r.wt) + '°F water' : '') + (r.w && r.w.front ? ', front coming ⚡' : '') + (r.note ? ' · ' + r.note : '')).join('\n') +
+  return '🦈 Best shark beaches ' + (am ? 'this morning (5–11 AM)' : 'tonight') + ', ' + d + '\n\n' +
+    top.map((r, i) => (i + 1) + '. ' + r.name + ' (' + r.score + '): ' + (r.w ? r.w.dir + ' ' + r.w.avg + ' mph' : '') + (r.wv != null ? ', ' + (Math.round(r.wv * 2) / 2) + ' ft surf' : '') + (r.wt != null ? ', ' + Math.round(r.wt) + '°F water' : '') + (r.w && r.w.front ? ', front coming ⚡' : '') + (r.flag ? ' · no drones here, kayak or cast' : '') + (r.note ? ' · ' + r.note : '')).join('\n') +
     (dyk ? '\n\n💡 Did you know? ' + dyk.fact : '') + '\n\nRanked by the SharkLeash Drop Score (out of 100): wind, surf, water temp, sharks and bait running, and deep water close.\nCheck your own beach free: link in bio 🔗\n#sharkleashfishing #sharkfishing #landbasedsharkfishing #dronefishing #LBSF\n';
 }
 module.exports = function makeImages(top, outDir, opt) {
