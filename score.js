@@ -51,7 +51,7 @@ const NOFLY_MPH=25,NOFLY_CAP=40; /* evening average wind at or over this: "too w
    4) Wind against the tide: an incoming tide with wind blowing off the land behind you builds the waves up (David, Dec 13: e.g. Hatteras or Virginia Beach facing east,
       wind from the west on a rising tide). Every beach, not tied to inlets. Up to -5 when the tide is coming in with wind off the land the whole window.
    Gusts of 35 mph+ also count as too windy to fly. */
-const GUST_W=0.5,OBS_KM=40,OBS_BUOY=0.85,ONSHORE_MAX=14,TIDEWIND_MAX=5,NOFLY_GUST=35,DIRDEG={};
+const ROUGH_FT=6,ROUGH_CAP=40,GUST_W=0.5,OBS_KM=40,OBS_BUOY=0.85,ONSHORE_MAX=14,TIDEWIND_MAX=5,NOFLY_GUST=35,DIRDEG={};
 ['N','NNE','NE','ENE','E','ESE','SE','SSE','S','SSW','SW','WSW','W','WNW','NW','NNW'].forEach((d,i)=>{DIRDEG[d]=i*22.5;});
 /* how straight onshore the wind is: 1 head-on (blowing from the way the beach faces), 0 along the beach or offshore */
 function onshoreF(fromDeg,faces){if(fromDeg==null||isNaN(fromDeg)||faces==null)return 0;var d=Math.abs(fromDeg-faces)%360;if(d>180)d=360-d;return d>=90?0:Math.cos(d*Math.PI/180);}
@@ -200,8 +200,8 @@ function score(s,w,wv,wt,dp,MO,rk,tide,brep,wp,wd,faces){var b={};rk=rk||st(s);
   var fall=tide&&tide.fall!=null?tide.fall:null,dg=w?(w.dirDeg!=null?w.dirDeg:DIRDEG[w.dir]):null,off=dg==null?0:onshoreF((dg+180)%360,faces);
   var against=fall==null?0:(1-fall)*off;
   b.tidewind=v!=null?-Math.round(TIDEWIND_MAX*against*Math.max(0,Math.min(1,(v-8)/10))):0;
-  var we=waveEff(wv,wp,wd,faces);b.waves=we==null?8:we<1?9:we<=3?15:we<=5?Math.round(15-5*(we-3)):we<=6?3:0;
-  if(we!=null&&wp>0&&wp<5&&we>=2)b.waves=Math.max(0,b.waves-2);
+  var we=waveEff(wv,wp,wd,faces);b.waves=we==null?8:we<1?9:we<=3?15:we<=5?Math.round(15-5*(we-3)):Math.max(-40,Math.round(5-15*(we-5)));
+  if(we!=null&&wp>0&&wp<5&&we>=2&&b.waves>0)b.waves=Math.max(0,b.waves-2);
   b.temp=wt==null?4:(wt>=66&&wt<=82)?10:Math.max(0,Math.round(10-(wt<66?66-wt:wt-82))); /* Dec 4 2026: temp 10 (was 20) */
   /* every species in its water temp range: common/peak (2-3) in list, peak first; occasional (1) in maybe; protected ones in rel */
   var sum=0,tgt=0,got=[],prot=PROT_ALL.concat(PROT_ST[st(s)]||[]);(SPM[rk]||[]).forEach((r,ix)=>{var l=lv(r[0],s,MO,rk),sp=SPX[r[0]];if(!l||!sp)return;var fit=wt==null||(wt>=sp.t[0]&&wt<=sp.t[1]);if(!fit)return;if((OLDF?TARGETS_1204:TARGETS).indexOf(r[0])>=0){sum+=(l===3?3:l===2?2:0.5)*prefF(r[0],wt,sp.t);tgt=1;}got.push({n:sp.n,l:l,ix:ix,p:prot.indexOf(r[0])>=0});});
@@ -222,6 +222,9 @@ function score(s,w,wv,wt,dp,MO,rk,tide,brep,wp,wd,faces){var b={};rk=rk||st(s);
   b.tide=tide&&tide.high?5:0; /* high tide inside the window: fishing the incoming */
   var tot=Math.max(0,b.wind+b.waves+b.temp+b.sharks+(b.bait||0)+b.deep+b.front+b.tide+b.onshore+b.tidewind);
   if(w&&(w.avg>=NOFLY_MPH||(w.gust!=null&&w.gust>=NOFLY_GUST))){b.nofly=1;tot=Math.min(tot,NOFLY_CAP);}
+  /* Dec 14 2026 (David): big surf means you can't hold bottom. Surf points go negative past 5 ft (-15 per foot, down to -40),
+     and over 6 ft the night is capped at 40, same as too windy to fly */
+  if(we!=null&&we>ROUGH_FT){b.rough=1;tot=Math.min(tot,ROUGH_CAP);}
   if(!tgt){b.notarget=1;tot=Math.min(tot,NOTARGET_CAP);}
   return {b:b,tot:tot,list:list,maybe:maybe,rel:rel,bait:blist.map(x=>[x.n,x.l])};}
 /* One-time migration (Dec 4 2026 target-shark gate): re-scores every data/past/<beach>.json night on the new formula.
