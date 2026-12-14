@@ -17,6 +17,9 @@ function banOn(b){if(!b||!b.localBan)return false;var m=b.banMonths;if(!m||!m.le
 const {updateClarity,waveDirFactor}=require('./clarity.js');
 async function loadShared(){var j=null;for(let k=0;k<4&&!j;k++){try{const r=await fetch(DATA_URL+'?t='+Date.now());if(r.ok)j=await r.json();}catch(e){}if(!j)await sleep(2000);}
   if(!j||!Array.isArray(j.beaches)||!j.beaches.length){console.error('Could not load shark-data.json; keeping the previous file.');process.exit(1);}
+  applyShared(j);}
+/* the parsing half of loadShared, also used by the history backfill (sharkleash-private), which loads this file to score with the same math */
+function applyShared(j){
   var C={high:'h',medium:'m',low:'l',inlet:'i'},f=v=>v==null?'':String(v).replace(/^>\s*/,'+');
   SPOTS=j.beaches.map(b=>[b.name+', '+b.state,b.lat,b.lon]);
   /* permanent beach ids (shark-data.json "id"); a beach without one falls back to its name-state slug */
@@ -265,7 +268,8 @@ function pastMigrate(){if(!fs.existsSync('data/past'))return;var files=0,nights=
     var s=SPOTS[i],rk=REG[i];Object.keys(p.days).forEach(d=>{if(pastConv(p.days[d],d,s,rk))nights++;});
     p.formula='2026-12-04';p.fix1204=1;fs.writeFileSync(pf,JSON.stringify(p));files++;});
   if(files)console.log('Past files re-scored on the Dec 4 formula: '+files+' beaches, '+nights+' nights');}
-(async function(){
+/* run the live job only when started directly (node score.js); the history backfill require()s this file just for score() */
+if(require.main===module)(async function(){
   await loadShared();
   try{pastMigrate();pastFix1204();pastMigrate1207(new Intl.DateTimeFormat('en-CA',{timeZone:TZ}).format(new Date()));}catch(e){console.log('Past migration skipped: '+e.message);}
   var MO=+new Intl.DateTimeFormat('en-US',{month:'numeric',timeZone:TZ}).format(new Date())-1;
@@ -405,3 +409,5 @@ function pastAppend(day,R){
     if(add){fs.writeFileSync(pf,JSON.stringify(p));files++;nights+=add;}});
   console.log('Past files: '+files+' beaches updated, '+nights+' nights added or refreshed');
 }
+/* for the history backfill: same scorer, same tables */
+module.exports={score,applyShared,sunsetMs,seaward,near,km,st,waveEff,EVE_PRE,EVE_HRS,G:()=>({SPOTS,IDS,DEEP,REG,CLB,LBAN,PARK,PRIV,BAN})};
