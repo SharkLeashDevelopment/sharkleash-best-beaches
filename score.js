@@ -1,5 +1,5 @@
 // SharkLeash Best Beaches: scores every beach for tonight's drop window (2 hours before sunset to 4 hours after, each beach's own sunset) and writes data/best-beaches.json
-// Runs every 2 hours. During the window it scores what's left of tonight; once it ends it moves to tomorrow evening.
+// Runs every hour. During the window it scores what's left of tonight; once it ends it moves to tomorrow evening.
 // Morning runs (4-8 AM Eastern) also score this morning's 5-11 AM window: data/best-mornings.json + post images in data/post/am.
 // Runs on GitHub Actions on a schedule. Data: NWS hourly forecast, NOAA NDBC buoys and MUR satellite water temp (via CoastWatch ERDDAP).
 const fs = require('fs');

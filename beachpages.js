@@ -1,5 +1,5 @@
 // SharkLeash beach pages: one plain web page per beach, built for Google search.
-// Run after score.js (every 2 hours). Reads tonight's scores (data/best-beaches.json), the past-nights files (data/past/<id>.json)
+// Run after score.js (every hour). Reads tonight's scores (data/best-beaches.json), the past-nights files (data/past/<id>.json)
 // and the shared data file (shark-data.json), then writes a small static site into the folder given on the command line:
 //   index.html               every beach, grouped by state, with tonight's score
 //   <st>/index.html           one page per state: its rules and its beaches
@@ -100,7 +100,7 @@ function page({title, desc, canon, body, crumbs, app}) {
 <meta name="theme-color" content="#07131c"><style>${CSS}</style>${ga}${ld}</head><body>
 <header class="top"><div><a class="brand" href="${SITE}/">SHARK<span>LEASH</span> · Beach Conditions</a><a href="${app || APP + '?' + UTM}">Open the app</a></div></header>
 <main>${body}
-<footer>Drop Score and conditions come from NOAA and National Weather Service data, rescored every 2 hours by SharkLeash. The Drop Score estimates how good the conditions are; the sharks still decide.
+<footer>Drop Score and conditions come from NOAA and National Weather Service data, rescored every hour by SharkLeash. The Drop Score estimates how good the conditions are; the sharks still decide.
 Rules are summarized from posted law and official pages only; always check the linked source before you fish. Free to use. Built by <a href="https://www.sharkleashfishing.com/?${UTM}">SharkLeash</a>, hand-tied shark rigs from Virginia.</footer>
 </main></body></html>`;
 }
@@ -252,7 +252,7 @@ ${gulf ? `<section class="card"><h3 style="margin-top:0">After bull reds? SharkL
     if (others.length) body += `<h2>Other ${esc(stName(st))} beaches tonight</h2><ul class="list">${others.map(x => { const s = (tonight[x.id] || {}).score; return `<li>${s != null ? `<span class="sc ${scoreClass(s)}">${s}</span>` : ''}<a href="${SITE}/${x.id}/">${esc(x.name)}</a></li>`; }).join('')}</ul>`;
 
 
-    const desc = T ? `${full} shark fishing tonight: Drop Score ${T.score}/100${num(T.wt) != null ? `, ${Math.round(T.wt)}°F water` : ''}, wind, waves, sharks running, how far out the deep water is, and the shark fishing rules. Updated every 2 hours.`
+    const desc = T ? `${full} shark fishing tonight: Drop Score ${T.score}/100${num(T.wt) != null ? `, ${Math.round(T.wt)}°F water` : ''}, wind, waves, sharks running, how far out the deep water is, and the shark fishing rules. Updated every hour.`
                    : `${full} shark fishing: conditions, deep water distance, sharks and bait by month, and the shark fishing rules.`;
     write(`${b.id}/index.html`, page({title: `${full} Shark Fishing: Tonight's Conditions & Rules | SharkLeash`, desc, canon: url, body, app: appLink,
       crumbs: [['All beaches', SITE + '/'], [stName(st), `${SITE}/${st.toLowerCase()}/`], [b.name, url]]}));
@@ -269,7 +269,7 @@ ${gulf ? `<section class="card"><h3 style="margin-top:0">After bull reds? SharkL
 <h2>${esc(nm)} shark fishing rules</h2>${rulesBlock(null, ab)}
 <a class="cta" href="${APP}?${UTM}">Open the free SharkLeash app</a>`;
     write(`${ab.toLowerCase()}/index.html`, page({title: `${nm} Shark Fishing: Beaches, Conditions & Rules | SharkLeash`,
-      desc: `Shark fishing in ${nm}: tonight's Drop Score for ${list.length} beaches, plus ${nm}'s shark fishing and drone bait-drop rules. Updated every 2 hours.`,
+      desc: `Shark fishing in ${nm}: tonight's Drop Score for ${list.length} beaches, plus ${nm}'s shark fishing and drone bait-drop rules. Updated every hour.`,
       canon: url, body, crumbs: [['All beaches', SITE + '/'], [nm, url]]}));
     urls.push(url);
   });
@@ -278,14 +278,14 @@ ${gulf ? `<section class="card"><h3 style="margin-top:0">After bull reds? SharkL
   /* same pick as the app's Top 5: no shark-fishing-ban or red-tide beaches, ranked by the raw score (no-drone beaches stay in) */
   const all = beaches.filter(b => tonight[b.id] && !/shark fishing banned/i.test(tonight[b.id].flag || '') && !tonight[b.id].redtide).sort((a, c) => (tonight[c.id].raw || 0) - (tonight[a.id].raw || 0)).slice(0, 5);
   let home = `<h1>Shark fishing conditions for ${beaches.length} beaches, Maine to Texas</h1>
-<p class="lead">Every beach gets a SharkLeash Drop Score for tonight's evening window, rescored every 2 hours from NOAA and National Weather Service data, plus how far out the deep water is, which sharks and baits show up each month, and the shark fishing rules. Updated ${esc(updated)}.</p>
+<p class="lead">Every beach gets a SharkLeash Drop Score for tonight's evening window, rescored every hour from NOAA and National Weather Service data, plus how far out the deep water is, which sharks and baits show up each month, and the shark fishing rules. Updated ${esc(updated)}.</p>
 <section class="card"><h2 style="margin-top:0">Tonight's top 5</h2><ul class="list" style="columns:1">${all.map(x => `<li><span class="sc ${scoreClass(tonight[x.id].score)}">${tonight[x.id].score}</span><a href="${SITE}/${x.id}/">${esc(x.name)}, ${esc(x.state)}</a></li>`).join('')}</ul>
 <a class="cta" href="${APP}?${UTM}">Open the free SharkLeash app</a></section>`;
   stateOrder.forEach(ab => {
     home += `<h2><a href="${SITE}/${ab.toLowerCase()}/" style="color:#fff">${esc(stName(ab))}</a></h2><ul class="list">${byState[ab].map(x => { const s = (tonight[x.id] || {}).score; return `<li>${s != null ? `<span class="sc ${scoreClass(s)}">${s}</span>` : ''}<a href="${SITE}/${x.id}/">${esc(x.name)}</a></li>`; }).join('')}</ul>`;
   });
   write('index.html', page({title: 'Shark Fishing Conditions by Beach, Maine to Texas | SharkLeash',
-    desc: `Tonight's shark fishing Drop Score for ${beaches.length} East Coast and Gulf beaches, with deep water distance, sharks by month and shark fishing rules. Free, updated every 2 hours.`,
+    desc: `Tonight's shark fishing Drop Score for ${beaches.length} East Coast and Gulf beaches, with deep water distance, sharks by month and shark fishing rules. Free, updated every hour.`,
     canon: SITE + '/', body: home}));
   urls.unshift(SITE + '/');
 
