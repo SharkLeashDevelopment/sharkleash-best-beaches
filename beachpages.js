@@ -275,8 +275,8 @@ ${gulf ? `<section class="card"><h3 style="margin-top:0">After bull reds? SharkL
   });
 
   /* ---------- home page ---------- */
-  /* same pick as the app's Top 5: no flagged or red-tide beaches, ranked by the raw score */
-  const all = beaches.filter(b => tonight[b.id] && !tonight[b.id].flag && !tonight[b.id].redtide).sort((a, c) => (tonight[c.id].raw || 0) - (tonight[a.id].raw || 0)).slice(0, 5);
+  /* same pick as the app's Top 5: no shark-fishing-ban or red-tide beaches, ranked by the raw score (no-drone beaches stay in) */
+  const all = beaches.filter(b => tonight[b.id] && !/shark fishing banned/i.test(tonight[b.id].flag || '') && !tonight[b.id].redtide).sort((a, c) => (tonight[c.id].raw || 0) - (tonight[a.id].raw || 0)).slice(0, 5);
   let home = `<h1>Shark fishing conditions for ${beaches.length} beaches, Maine to Texas</h1>
 <p class="lead">Every beach gets a SharkLeash Drop Score for tonight's evening window, rescored every 2 hours from NOAA and National Weather Service data, plus how far out the deep water is, which sharks and baits show up each month, and the shark fishing rules. Updated ${esc(updated)}.</p>
 <section class="card"><h2 style="margin-top:0">Tonight's top 5</h2><ul class="list" style="columns:1">${all.map(x => `<li><span class="sc ${scoreClass(tonight[x.id].score)}">${tonight[x.id].score}</span><a href="${SITE}/${x.id}/">${esc(x.name)}, ${esc(x.state)}</a></li>`).join('')}</ul>
