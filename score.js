@@ -317,8 +317,9 @@ function pastMigrate(){if(!fs.existsSync('data/past'))return;var files=0,nights=
   fs.writeFileSync('data/best-beaches.json',JSON.stringify({updated:new Date().toISOString(),envUpdated:(noWave||noTemp)?PREV_ENV:new Date().toISOString(),month:MO,windowStart:(R.find(r=>r.w)||{w:{}}).w.start||null,beaches:R}));
   /* daily history: one row per beach per day in data/history/YYYY-MM.csv, from the last run before 5 PM Eastern (the run nearest tonight's window). A later run that day replaces that day's rows. */
   try{saveHistory(R);}catch(e){console.log('History skipped: '+e.message);}
+  /* Dec 14 2026 (David): only a shark fishing ban keeps a beach out of the Top 5. No-drone beaches stay in with a "kayak or cast" note. */
   /* the SharkLeash Drop Score shows out of 100; ties at 100 are ranked by the raw total (a front adds up to 5 on top) */
-  var top=R.filter(r=>!r.flag&&!r.redtide).sort((a,b)=>b.raw-a.raw).slice(0,5);
+  var top=R.filter(r=>!/shark fishing banned/i.test(r.flag||'')&&!r.redtide).sort((a,b)=>b.raw-a.raw).slice(0,5);
   /* "Did you know?" daily post (dyk.js): today's fact from sharkleash-data/did-you-know.json, drawn to data/post/dyk; the Top 5 images below show the same fact */
   try{var dk=await require('./dyk.js')('data/post/dyk');console.log('Did you know drawn: '+dk.day+' '+dk.state);}catch(e){console.log('Did you know skipped: '+e.message);}
   try{require('./images.js')(top,'data/post');console.log('Post images drawn');}catch(e){console.log('Post images skipped: '+e.message);}
@@ -342,7 +343,7 @@ async function mornings(R,AMW,MO,BREP){
   if(A.length<R.length/2){console.log('Morning scores skipped: only '+A.length+' beaches had a morning forecast');return;}
   var first=A.find(a=>a.w&&a.w.start);
   fs.writeFileSync('data/best-mornings.json',JSON.stringify({updated:new Date().toISOString(),window:'5-11 AM',month:MO,windowStart:first?first.w.start:null,beaches:A}));
-  var top=A.filter(r=>!r.flag&&!r.redtide).sort((a,b)=>b.raw-a.raw).slice(0,5);
+  var top=A.filter(r=>!/shark fishing banned/i.test(r.flag||'')&&!r.redtide).sort((a,b)=>b.raw-a.raw).slice(0,5);
   try{require('./images.js')(top,'data/post/am',{am:true});console.log('Morning post images drawn');}catch(e){console.log('Morning post images skipped: '+e.message);}
   console.log('Morning Top 5 (5-11 AM):');top.forEach((r,i)=>console.log((i+1)+'. '+r.name+' '+r.score));}
 
