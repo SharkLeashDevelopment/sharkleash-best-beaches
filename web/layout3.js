@@ -1,4 +1,6 @@
-/* SharkLeash conditions page: simpler layout, version 1.0 (Dec 15, 2026)
+/* SharkLeash conditions page: simpler layout, version 1.1 (Dec 15, 2026)
+   1.1: Drop Assist starts at 2 lines (not 1) for anyone who hasn't picked a number yet, so the top-down spread
+        picture shows. Someone who already picked 1, 3 or 4 keeps their choice.
    Works next to the existing layout embed (v2, SL_LAYOUT), which still orders the results.
    1. One pinned bar: the "Updated · Get SharkLeash · Night · Refresh" bar (#slrf) no longer follows you down the page.
       It stays at the top where it sits; the site menu is the only thing pinned.
@@ -44,6 +46,11 @@
     if(d.parentNode!==mc||d.previousElementSibling!==out)mc.insertBefore(d,out.nextSibling);
     /* always in the same order: beach mode, past years, share, copy buttons, sources */
     var cur=[].slice.call(d.children,1);if(cur.length!==items.length||items.some(function(e,i){return cur[i]!==e;}))items.forEach(function(e){d.appendChild(e);});}
+
+  /* 1.1: Drop Assist "lines" default 2 when this phone never picked one (the embed saves a pick as sldrop_lines) */
+  (function lines(n){var s=$('sldrop-lines');if(!s){if(n<80)setTimeout(function(){lines(n+1);},250);return;}
+    try{if(localStorage.getItem('sldrop_lines')!==null||s.value!=='1')return;}catch(e){return;}
+    s.value='2';try{s.dispatchEvent(new Event('change',{bubbles:true}));}catch(e){}ev('drop_lines_default',{lines:2});})(0);
 
   var busy=false;
   function all(){if(busy)return;busy=true;try{picker();more();}catch(e){}busy=false;}
