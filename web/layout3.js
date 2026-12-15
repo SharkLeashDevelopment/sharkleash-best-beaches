@@ -36,9 +36,9 @@
   /* 3. More for this beach */
   var MORE=['slbm-top','sllay-past','slshare','sl-tt-copy','sl-grp-copy','slbmb'];
   function more(){var out=$('slmc-out'),mc=$('slmc');if(!out||!mc)return;
-    var items=MORE.map($).filter(Boolean),foot=mc.querySelector(':scope > p.foot');if(foot)items.push(foot);
-    if(!items.length)return;
     var d=fold('sll3-more','➕ More for this beach: past years, share, beach mode');
+    var items=MORE.map($).filter(Boolean),foot=mc.querySelector(':scope > p.foot')||d.querySelector(':scope > p.foot');if(foot)items.push(foot);
+    if(!items.length)return;
     /* the fold sits right after the results block */
     if(d.parentNode!==mc||d.previousElementSibling!==out)mc.insertBefore(d,out.nextSibling);
     /* always in the same order: beach mode, past years, share, copy buttons, sources */
