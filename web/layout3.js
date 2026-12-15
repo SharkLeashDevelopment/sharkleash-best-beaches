@@ -1,4 +1,5 @@
-/* SharkLeash conditions page: simpler layout, version 1.1 (Dec 15, 2026)
+/* SharkLeash conditions page: simpler layout, version 1.2 (Dec 15, 2026)
+   1.2: the "🔴 Night" button (red screen for night vision) reads "🔴 Red light", so it isn't mistaken for a time setting.
    1.1: Drop Assist starts at 2 lines (not 1) for anyone who hasn't picked a number yet, so the top-down spread
         picture shows. Someone who already picked 1, 3 or 4 keeps their choice.
    Works next to the existing layout embed (v2, SL_LAYOUT), which still orders the results.
@@ -51,6 +52,12 @@
   (function lines(n){var s=$('sldrop-lines');if(!s){if(n<80)setTimeout(function(){lines(n+1);},250);return;}
     try{if(localStorage.getItem('sldrop_lines')!==null||s.value!=='1')return;}catch(e){return;}
     s.value='2';try{s.dispatchEvent(new Event('change',{bubbles:true}));}catch(e){}ev('drop_lines_default',{lines:2});})(0);
+
+  /* 1.2: "Night" -> "Red light" on the red-screen button; the page's own script rewrites the label on each tap, so keep watching */
+  (function red(n){var b=$('slrf-night');if(!b){if(n<80)setTimeout(function(){red(n+1);},250);return;}
+    var fix=function(){if(/\bNight\b/.test(b.textContent))b.textContent=b.textContent.replace(/\bNight\b/,'Red light');
+      if(!b.title)b.title='Turns the screen red to save your night vision';};
+    fix();if('MutationObserver' in window)new MutationObserver(fix).observe(b,{childList:true,characterData:true,subtree:true});})(0);
 
   var busy=false;
   function all(){if(busy)return;busy=true;try{picker();more();}catch(e){}busy=false;}
