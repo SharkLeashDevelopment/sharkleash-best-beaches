@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 104" role="img" aria-label="Shark Sage">
+  <!-- beard -->
+  <path d="M31 64 Q33 96 50 102 Q67 96 69 64 Z" fill="#eef2f5"/>
+  <path d="M41 76 Q45 89 50 97 M59 76 Q55 89 50 97" stroke="#c9d1d8" stroke-width="1.5" fill="none"/>
+  <!-- face -->
+  <ellipse cx="50" cy="64" rx="17" ry="15" fill="#f1c9a5"/>
+  <!-- glasses -->
+  <rect x="36.5" y="58" width="12" height="7.5" rx="2" fill="#dfeef7" fill-opacity=".25" stroke="#1d2328" stroke-width="1.8"/>
+  <rect x="51.5" y="58" width="12" height="7.5" rx="2" fill="#dfeef7" fill-opacity=".25" stroke="#1d2328" stroke-width="1.8"/>
+  <line x1="48.5" y1="61" x2="51.5" y2="61" stroke="#1d2328" stroke-width="1.8"/>
+  <circle cx="42.5" cy="62" r="1.7" fill="#2a1d15"/><circle cx="57.5" cy="62" r="1.7" fill="#2a1d15"/>
+  <!-- moustache + grin -->
+  <path d="M40 72 Q50 77 60 72 Q50 74.5 40 72" fill="#eef2f5"/>
+  <path d="M44 75 Q50 79 56 75" fill="none" stroke="#7a3b2e" stroke-width="1.4" stroke-linecap="round"/>
+  <!-- chin strap -->
+  <path d="M33 54 Q34 84 50 94 Q66 84 67 54" fill="none" stroke="#1d2328" stroke-width="1" opacity=".6"/>
+  <!-- brim underside: shark mouth -->
+  <path d="M8 40 Q50 72 92 40 Q50 50 8 40 Z" fill="#c8303a"/>
+  <path d="M10.0 40.7 L13.1 45.7 L16.2 42.8 Z" fill="#fff"/><path d="M16.2 42.8 L19.3 48.6 L22.4 44.5 Z" fill="#fff"/><path d="M22.4 44.5 L25.5 50.9 L28.6 45.9 Z" fill="#fff"/><path d="M28.6 45.9 L31.7 52.7 L34.8 47.0 Z" fill="#fff"/><path d="M34.8 47.0 L37.9 54.0 L41.0 47.6 Z" fill="#fff"/><path d="M41.0 47.6 L44.1 54.8 L47.2 48.0 Z" fill="#fff"/><path d="M47.2 48.0 L50.3 55.0 L53.4 47.9 Z" fill="#fff"/><path d="M53.4 47.9 L56.5 54.7 L59.6 47.6 Z" fill="#fff"/><path d="M59.6 47.6 L62.7 53.9 L65.8 46.9 Z" fill="#fff"/><path d="M65.8 46.9 L68.9 52.6 L72.0 45.8 Z" fill="#fff"/><path d="M72.0 45.8 L75.1 50.7 L78.2 44.4 Z" fill="#fff"/><path d="M78.2 44.4 L81.3 48.3 L84.4 42.6 Z" fill="#fff"/><path d="M84.4 42.6 L87.5 45.4 L90.6 40.5 Z" fill="#fff"/>
+  <!-- brim top edge -->
+  <path d="M4 40 Q50 22 96 40 Q50 50 4 40 Z" fill="#2b3440"/>
+  <path d="M4 40 Q50 50 96 40" fill="none" stroke="#1b222b" stroke-width="1.5"/>
+  <!-- crown band -->
+  <path d="M32 38 Q50 43 68 38 L66 32 Q50 36 34 32 Z" fill="#d9c9a3"/>
+  <!-- plush hammerhead -->
+  <path d="M35 34 Q37 18 50 16 Q63 18 65 34 Q50 38 35 34 Z" fill="#b9c0c6" stroke="#8d969d" stroke-width="1.2"/>
+  <path d="M50 17 Q46 3 54 2 Q60 5 55 18 Z" fill="#b9c0c6" stroke="#8d969d" stroke-width="1.2"/>
+  <path d="M29 22 Q50 12 71 22" fill="none" stroke="#b9c0c6" stroke-width="7" stroke-linecap="round"/>
+  <circle cx="27" cy="22" r="7" fill="#fff" stroke="#8d969d" stroke-width="1.2"/><circle cx="28" cy="23" r="3.4" fill="#111"/>
+  <circle cx="73" cy="22" r="7" fill="#fff" stroke="#8d969d" stroke-width="1.2"/><circle cx="72" cy="23" r="3.4" fill="#111"/>
+  <!-- sparkles -->
+  <path d="M88 8 l1.6 3.4 3.4 1.6-3.4 1.6-1.6 3.4-1.6-3.4-3.4-1.6 3.4-1.6z" fill="#ffb020"/>
+  <path d="M11 9 l1 2.2 2.2 1-2.2 1-1 2.2-1-2.2-2.2-1 2.2-1z" fill="#6ee7ff"/>
+</svg>

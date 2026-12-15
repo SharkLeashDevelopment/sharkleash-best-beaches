@@ -1,5 +1,6 @@
 /* SharkLeash Points, version 1.1 (Dec 15, 2026): points per phone after each report, no login.
    1.1: tap the points chip (or the pop-up) for a details panel; the pop-up stays 10 s.
+   1.2: the Shark Sage badge (a wizard in David's hammerhead shark hat, web/shark-sage.svg) for the top level.
    Loaded on the Shark Conditions page as a Webflow registered script (jsDelivr, pinned to a commit, with an integrity hash).
    Source of truth for points-embed.html. PREVIEW until LIVE is true: open the page once with ?points=1 (?points=0 to stop). */
 (function(){
@@ -17,6 +18,8 @@
   function last(){try{return JSON.parse(ls('sl_pts')||'null');}catch(e){return null;}}
   function fromLast(l){return l?{points:l.p,reports:l.r,nights:l.n,level:l.l,trips:l.t,onSite:l.o}:null;}
   var LEVELS=[[0,'New angler'],[5,'Regular'],[15,'Beach scout'],[40,'Local expert'],[100,'Shark sage']]; /* same as the Points script */
+  var SAGE="<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 104\" role=\"img\" aria-label=\"Shark Sage\"><path d=\"M31 64 Q33 96 50 102 Q67 96 69 64 Z\" fill=\"#eef2f5\"/><path d=\"M41 76 Q45 89 50 97 M59 76 Q55 89 50 97\" stroke=\"#c9d1d8\" stroke-width=\"1.5\" fill=\"none\"/><ellipse cx=\"50\" cy=\"64\" rx=\"17\" ry=\"15\" fill=\"#f1c9a5\"/><rect x=\"36.5\" y=\"58\" width=\"12\" height=\"7.5\" rx=\"2\" fill=\"#dfeef7\" fill-opacity=\".25\" stroke=\"#1d2328\" stroke-width=\"1.8\"/><rect x=\"51.5\" y=\"58\" width=\"12\" height=\"7.5\" rx=\"2\" fill=\"#dfeef7\" fill-opacity=\".25\" stroke=\"#1d2328\" stroke-width=\"1.8\"/><line x1=\"48.5\" y1=\"61\" x2=\"51.5\" y2=\"61\" stroke=\"#1d2328\" stroke-width=\"1.8\"/><circle cx=\"42.5\" cy=\"62\" r=\"1.7\" fill=\"#2a1d15\"/><circle cx=\"57.5\" cy=\"62\" r=\"1.7\" fill=\"#2a1d15\"/><path d=\"M40 72 Q50 77 60 72 Q50 74.5 40 72\" fill=\"#eef2f5\"/><path d=\"M44 75 Q50 79 56 75\" fill=\"none\" stroke=\"#7a3b2e\" stroke-width=\"1.4\" stroke-linecap=\"round\"/><path d=\"M33 54 Q34 84 50 94 Q66 84 67 54\" fill=\"none\" stroke=\"#1d2328\" stroke-width=\"1\" opacity=\".6\"/><path d=\"M8 40 Q50 72 92 40 Q50 50 8 40 Z\" fill=\"#c8303a\"/><path d=\"M10.0 40.7 L13.1 45.7 L16.2 42.8 Z\" fill=\"#fff\"/><path d=\"M16.2 42.8 L19.3 48.6 L22.4 44.5 Z\" fill=\"#fff\"/><path d=\"M22.4 44.5 L25.5 50.9 L28.6 45.9 Z\" fill=\"#fff\"/><path d=\"M28.6 45.9 L31.7 52.7 L34.8 47.0 Z\" fill=\"#fff\"/><path d=\"M34.8 47.0 L37.9 54.0 L41.0 47.6 Z\" fill=\"#fff\"/><path d=\"M41.0 47.6 L44.1 54.8 L47.2 48.0 Z\" fill=\"#fff\"/><path d=\"M47.2 48.0 L50.3 55.0 L53.4 47.9 Z\" fill=\"#fff\"/><path d=\"M53.4 47.9 L56.5 54.7 L59.6 47.6 Z\" fill=\"#fff\"/><path d=\"M59.6 47.6 L62.7 53.9 L65.8 46.9 Z\" fill=\"#fff\"/><path d=\"M65.8 46.9 L68.9 52.6 L72.0 45.8 Z\" fill=\"#fff\"/><path d=\"M72.0 45.8 L75.1 50.7 L78.2 44.4 Z\" fill=\"#fff\"/><path d=\"M78.2 44.4 L81.3 48.3 L84.4 42.6 Z\" fill=\"#fff\"/><path d=\"M84.4 42.6 L87.5 45.4 L90.6 40.5 Z\" fill=\"#fff\"/><path d=\"M4 40 Q50 22 96 40 Q50 50 4 40 Z\" fill=\"#2b3440\"/><path d=\"M4 40 Q50 50 96 40\" fill=\"none\" stroke=\"#1b222b\" stroke-width=\"1.5\"/><path d=\"M32 38 Q50 43 68 38 L66 32 Q50 36 34 32 Z\" fill=\"#d9c9a3\"/><path d=\"M35 34 Q37 18 50 16 Q63 18 65 34 Q50 38 35 34 Z\" fill=\"#b9c0c6\" stroke=\"#8d969d\" stroke-width=\"1.2\"/><path d=\"M50 17 Q46 3 54 2 Q60 5 55 18 Z\" fill=\"#b9c0c6\" stroke=\"#8d969d\" stroke-width=\"1.2\"/><path d=\"M29 22 Q50 12 71 22\" fill=\"none\" stroke=\"#b9c0c6\" stroke-width=\"7\" stroke-linecap=\"round\"/><circle cx=\"27\" cy=\"22\" r=\"7\" fill=\"#fff\" stroke=\"#8d969d\" stroke-width=\"1.2\"/><circle cx=\"28\" cy=\"23\" r=\"3.4\" fill=\"#111\"/><circle cx=\"73\" cy=\"22\" r=\"7\" fill=\"#fff\" stroke=\"#8d969d\" stroke-width=\"1.2\"/><circle cx=\"72\" cy=\"23\" r=\"3.4\" fill=\"#111\"/><path d=\"M88 8 l1.6 3.4 3.4 1.6-3.4 1.6-1.6 3.4-1.6-3.4-3.4-1.6 3.4-1.6z\" fill=\"#ffb020\"/><path d=\"M11 9 l1 2.2 2.2 1-2.2 1-1 2.2-1-2.2-2.2-1 2.2-1z\" fill=\"#6ee7ff\"/></svg>";
+  function ico(level,px){return level==='Shark sage'?'<span class="sg" style="width:'+px+'px">'+SAGE+'</span>':'⭐';}
   function get(fresh){var d=dev();if(!d)return Promise.resolve(null);
     return fetch(POINTS_URL+'?device='+encodeURIComponent(d)+(fresh?'&fresh=1':'')).then(function(r){return r.ok?r.json():null;})
       .then(function(j){if(j&&j.ok){ls('sl_pts',JSON.stringify({p:j.points,r:j.reports,n:j.nights,l:j.level,t:j.trips,o:j.onSite,at:Date.now()}));return j;}return null;}).catch(function(){return null;});}
@@ -26,6 +29,8 @@
       +'#slpts-t b{font-size:17px;font-weight:900;color:#ffb020}#slpts-t small{display:block;margin-top:3px;font-size:12.5px;color:rgba(255,255,255,.72)}'
       +'#slpts-c{display:inline-block;margin:0 0 10px 8px;padding:7px 12px;border-radius:999px;border:1px solid rgba(255,176,32,.55);background:transparent;color:#ffb020;font:inherit;font-weight:800;font-size:13px;vertical-align:top;cursor:pointer;min-height:0}'
       +'#slpts-c i{font-style:normal;opacity:.7;margin-left:4px}#slpts-t{cursor:pointer}'
+      +'.sg{display:inline-block;vertical-align:middle;line-height:0;margin:-4px 2px 0 0}.sg svg{width:100%;height:auto;display:block}'
+      +'#slpts-m .sage{display:flex;align-items:center;gap:12px;margin:10px 0 0;padding:10px 12px;border-radius:14px;background:rgba(255,176,32,.08);border:1px dashed rgba(255,176,32,.45);font-size:13px;line-height:1.4;color:rgba(255,255,255,.85)}'
       +'#slpts-m{position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.6);display:flex;align-items:flex-end;justify-content:center;padding:12px;box-sizing:border-box;font-family:-apple-system,Segoe UI,Arial,sans-serif}'
       +'@media(min-width:640px){#slpts-m{align-items:center}}'
       +'#slpts-m .bx{position:relative;width:100%;max-width:460px;max-height:86vh;overflow:auto;box-sizing:border-box;padding:18px 18px 14px;border-radius:20px;border:1px solid rgba(255,176,32,.55);background:linear-gradient(160deg,#1c1407,#061923 45%);color:#fff;box-shadow:0 18px 50px rgba(0,0,0,.6)}'
@@ -38,14 +43,14 @@
       +'#slpts-m .gr b{display:block;font-size:19px;font-weight:900}#slpts-m .gr small{font-size:10.5px;color:rgba(255,255,255,.65);font-weight:700}'
       +'#slpts-m h4{margin:12px 0 6px;font-size:12px;font-weight:900;letter-spacing:.1em;text-transform:uppercase;color:#6ee7ff}'
       +'#slpts-m table{width:100%;border-collapse:collapse;font-size:13.5px}#slpts-m td{padding:5px 0;border-bottom:1px solid rgba(255,255,255,.08)}#slpts-m td:last-child{text-align:right;font-weight:900;color:#ffb020;white-space:nowrap}'
-      +'#slpts-m .lv{display:flex;flex-wrap:wrap;gap:6px}#slpts-m .lv span{padding:5px 10px;border-radius:99px;border:1px solid rgba(255,255,255,.18);font-size:12.5px;font-weight:800;color:rgba(255,255,255,.7)}'
-      +'#slpts-m .lv span.on{border-color:#ffb020;color:#fff;background:rgba(255,176,32,.16)}#slpts-m .lv span.dn{color:#7ee787;border-color:rgba(126,231,135,.4)}'
+      +'#slpts-m .lv{display:flex;flex-wrap:wrap;gap:6px}#slpts-m .lv>span{padding:5px 10px;border-radius:99px;border:1px solid rgba(255,255,255,.18);font-size:12.5px;font-weight:800;color:rgba(255,255,255,.7)}'
+      +'#slpts-m .lv>span.on{border-color:#ffb020;color:#fff;background:rgba(255,176,32,.16)}#slpts-m .lv>span.dn{color:#7ee787;border-color:rgba(126,231,135,.4)}'
       +'#slpts-m p{margin:6px 0;font-size:13.5px;line-height:1.45;color:rgba(255,255,255,.85)}#slpts-m .pv{font-size:12px;color:rgba(255,255,255,.6)}';
     document.head.appendChild(c);}
 
   function toast(j,before){var old=document.getElementById('slpts-t');if(old)old.remove();
     var gain=before&&before.p!=null?j.points-before.p:null,t=document.createElement('div');t.id='slpts-t';t.setAttribute('role','status');
-    t.innerHTML='<b>⭐ '+(gain>0?'+'+gain+' point'+(gain>1?'s':'')+' · ':'')+j.points+' total</b>'
+    t.innerHTML='<b>'+ico(j.level,26)+' '+(gain>0?'+'+gain+' point'+(gain>1?'s':'')+' · ':'')+j.points+' total</b>'
       +'<small>'+E(j.level)+' · '+j.reports+' report'+(j.reports===1?'':'s')+' over '+j.nights+' night'+(j.nights===1?'':'s')+'. Tap for details.</small>';
     document.body.appendChild(t);setTimeout(function(){if(t.parentNode)t.remove();},10000);
     t.addEventListener('click',function(){t.remove();panel(j);ev('points_panel_open',{from:'toast'});});ev('points_toast',{gain:gain==null?0:gain,points:j.points});chip(j);}
@@ -53,7 +58,7 @@
   function chip(j){var out=document.getElementById('slmc-out'),old=document.getElementById('slpts-c');
     if(!out||!j||!(j.points>0)){if(old)old.remove();return;}
     var w=out.querySelector('.where');if(!w)return;
-    var h='⭐ '+j.points+' pts · '+E(j.level)+'<i>ⓘ</i>';
+    var h=ico(j.level,22)+' '+j.points+' pts · '+E(j.level)+'<i>ⓘ</i>';
     if(old){old.innerHTML=h;return;}
     var s=document.createElement('button');s.type='button';s.id='slpts-c';s.innerHTML=h;s.title='Your report points: tap for details';s.setAttribute('aria-label','Your report points. Tap for details');
     s.addEventListener('click',function(){var l=fromLast(last());panel(l||j);ev('points_panel_open',{from:'chip'});get(false).then(function(x){if(x&&document.getElementById('slpts-m'))panel(x);});});
@@ -66,7 +71,7 @@
     var m=document.createElement('div');m.id='slpts-m';m.setAttribute('role','dialog');m.setAttribute('aria-modal','true');m.setAttribute('aria-label','Your SharkLeash points');
     var n=function(v){return v==null?'–':v;};
     m.innerHTML='<div class="bx"><button type="button" class="x" aria-label="Close">✕</button>'
-      +'<h3>⭐ Your SharkLeash points</h3><div class="big">'+pts+'<span>points · '+E(j.level||LEVELS[cur][1])+'</span></div>'
+      +'<h3>'+ico(j.level,22)+' Your SharkLeash points</h3><div class="big">'+pts+'<span>points · '+E(j.level||LEVELS[cur][1])+'</span></div>'
       +'<div class="bar"><i style="width:'+Math.max(3,Math.min(100,pct))+'%"></i></div>'
       +'<div class="nx">'+(nx?(nx[0]-pts)+' more point'+(nx[0]-pts===1?'':'s')+' to '+nx[1]:'Top level. You’re one of the anglers keeping this app honest.')+'</div>'
       +'<div class="gr"><div><b>'+n(j.reports)+'</b><small>reports</small></div><div><b>'+n(j.trips)+'</b><small>trip reports</small></div><div><b>'+n(j.nights)+'</b><small>nights</small></div><div><b>'+n(j.onSite)+'</b><small>from the beach</small></div></div>'
@@ -77,7 +82,8 @@
       +'<tr><td>Sent from the beach itself</td><td>+1 bonus</td></tr>'
       +'<tr><td>Rating the app</td><td>0</td></tr></table>'
       +'<p class="pv">One trip report per beach per night. Updating it later (say, no bites became a blacktip) doesn’t add points.</p>'
-      +'<h4>Levels</h4><div class="lv">'+LEVELS.map(function(l,i){return '<span class="'+(i===cur?'on':i<cur?'dn':'')+'">'+(i<cur?'✓ ':'')+E(l[1])+' · '+l[0]+'</span>';}).join('')+'</div>'
+      +'<h4>Levels</h4><div class="lv">'+LEVELS.map(function(l,i){return '<span class="'+(i===cur?'on':i<cur?'dn':'')+'">'+(i<cur?'✓ ':'')+(i===4?ico('Shark sage',18)+' ':'')+E(l[1])+' · '+l[0]+'</span>';}).join('')+'</div>'
+      +'<div class="sage"><span class="sg" style="width:64px;flex:none">'+SAGE+'</span><span>'+(cur===4?'<b style="color:#ffb020">You’re a Shark Sage.</b> The hat is yours. Keep reporting and keep the score honest.':'<b style="color:#ffb020">The Shark Sage</b> wears the hat. Reach 100 points and this badge is yours.')+'</span></div>'
       +'<h4>Why it matters</h4><p>Every report tells the SharkLeash Drop Score what’s really happening on the sand. The more anglers report, especially the nights nothing bit, the more honest the score gets at your beaches.</p>'
       +'<h4>Privacy</h4><p class="pv">🔒 Points belong to this phone’s anonymous code, not your name. No login, and your location is never sent. Clearing this browser’s data starts the count over.</p>'
       +'</div>';
