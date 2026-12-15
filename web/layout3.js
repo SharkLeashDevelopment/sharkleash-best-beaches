@@ -41,7 +41,8 @@
     var d=fold('sll3-more','➕ More for this beach: past years, share, beach mode');
     /* the fold sits right after the results block */
     if(d.parentNode!==mc||d.previousElementSibling!==out)mc.insertBefore(d,out.nextSibling);
-    items.forEach(function(e){if(e.parentNode!==d)d.appendChild(e);});}
+    /* always in the same order: beach mode, past years, share, copy buttons, sources */
+    var cur=[].slice.call(d.children,1);if(cur.length!==items.length||items.some(function(e,i){return cur[i]!==e;}))items.forEach(function(e){d.appendChild(e);});}
 
   var busy=false;
   function all(){if(busy)return;busy=true;try{picker();more();}catch(e){}busy=false;}
