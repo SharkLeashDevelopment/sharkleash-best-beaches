@@ -1,7 +1,8 @@
-/* SharkLeash "does the app sell rigs?" tracking, version 1.1 (Dec 15, 2026). Loaded site-wide.
+/* SharkLeash "does the app sell rigs?" tracking, version 1.2 (Dec 15, 2026). Loaded site-wide.
    1.1: Amazon links to a product that has an Amazon Attribution tag (AMZ_TAGS below) are swapped for the tagged link,
         so Amazon's Attribution console can show clicks, add-to-carts and sales that came from this site.
         Campaign "SharkLeash website", ad group "Conditions app". Add a product by pasting its tag link below.
+   1.2: bite section tag added (its own ad group).
    1. On any page, a tap on a buy link that goes to the home page's buy section (/#buy-anchor) sends the GA event
       buy_tap {spot, page} and remembers the spot for this visit (sessionStorage sl_buyfrom, 2 hours).
       spot = where on the page it was tapped: menu, top_bar, beach_card, laws_panel, trip_box, drop_assist, ...
@@ -20,7 +21,8 @@
     'slm-panel':'laws_panel',sllay_top5:'top5','sllay-top5':'top5',rig:'rig_section',fight:'videos',reviews:'reviews',
     'coastal-drop':'coastal_drop','shop-shirt':'shirt','buy-anchor':'buy_box','rig-specs':'specs','why-designed':'why',overkill:'overkill'};
   var AMZ_TAGS={
-    B0H2MZMVS7:'https://www.amazon.com/dp/B0H2MZMVS7?maas=maas_adg_547F23C33623F6653EE7D5A5BED7EA54_afap_abs&ref_=aa_maas&tag=maas' /* Gen 2 rig */
+    B0H2MZMVS7:'https://www.amazon.com/dp/B0H2MZMVS7?maas=maas_adg_547F23C33623F6653EE7D5A5BED7EA54_afap_abs&ref_=aa_maas&tag=maas', /* Gen 2 rig (ad group "Conditions app") */
+    B0H2SJ944Q:'https://www.amazon.com/dp/B0H2SJ944Q?maas=maas_adg_2F37C5395E8067E4F38EAAF6C29C9150_afap_abs&ref_=aa_maas&tag=maas'  /* bite section (ad group "Conditions app bite section") */
   };
   function amzTag(){[].forEach.call(document.querySelectorAll('a[href*="amazon."]'),function(a){
     if(/[?&]maas=/.test(a.href))return;var m=a.href.match(/\/dp\/([A-Z0-9]{10})/);if(m&&AMZ_TAGS[m[1]])a.href=AMZ_TAGS[m[1]];});}
