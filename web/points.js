@@ -1,9 +1,10 @@
-/* SharkLeash Points, version 1.9 (Dec 15, 2026): points per phone after each report, no login.
+/* SharkLeash Points, version 1.10 (Dec 15, 2026): points per phone after each report, no login.
    1.1: tap the points chip (or the pop-up) for a details panel; the pop-up stays 10 s.
    1.2: the Shark Sage badge (a wizard in David's hammerhead shark hat, web/shark-sage.svg) for the top level.
    1.3: the Local Expert badge (a lighthouse, web/local-expert.svg) the Beach Scout badge (binoculars, web/beach-scout.svg) and the Regular badge (a bent surf rod, web/regular.svg).
    1.4: a level strip above "How's your beach tonight?" (#slbt): badge, level, points, progress, this week / this month / since.
    1.8: no points chip under the beach name (the strip at the top already shows it).
+   1.10: after signing in, the "Saved to your account" box offers Alerts (next step), unless this phone already has Alerts.
    1.9: opening the page with ?save=1 (the link in the Alerts welcome email) opens the points panel at "Save your points".
    1.7: Google always asks which account; device codes as a backup (e.g. the iPhone home-screen app when Google sends you to Safari): get a code on a signed-in device, type it in the app.
    1.6.1: clearer sign-in wording (optional, nothing shown publicly, check spam).
@@ -142,10 +143,18 @@
       .then(function(m){var app=m[0].initializeApp(FB,'slpoints');return {A:m[1],auth:m[1].getAuth(app)};}).catch(function(e){fbP=null;throw e;});return fbP;}
   var APP=(function(){try{return navigator.standalone===true||matchMedia('(display-mode: standalone)').matches;}catch(e){return false;}})();
   var codeRow='<div class="bt"><input type="text" class="ci" placeholder="6-letter code" autocomplete="one-time-code" autocapitalize="characters" maxlength="7" aria-label="Code from your other device"><button type="button" class="cb">Link with code</button></div>';
+  /* 1.10: the next step after saving points: Alerts. Shown in the "Saved to your account" box, not to phones that already
+     have Alerts (the Alerts page saves sl_alerts_t). Links to /alerts with this beach picked. */
+  function alertsOffer(){if(ls('sl_alerts_t'))return '';var c=window.SLMC_LAST||{},b=c.beachId||'',nm=String(c.beach||'').replace(/,\s*[A-Z]{2}$/,'');
+    return '<div class="sv" style="margin:10px 0 0"><p><b>🔔 Want us to watch '+(nm?E(nm):'your beach')+' for you?</b> SharkLeash Alerts emails you when it hits the Drop Score you pick, '
+      +'plus a heads-up when shark rules change nearby. $4.99/month, cancel anytime. Your points stay saved either way.</p>'
+      +'<div class="bt"><a class="al" href="/alerts?'+(b?'b='+encodeURIComponent(b)+'&':'')+'utm_source=points&utm_medium=app&utm_campaign=after_signin" '
+      +'style="display:inline-block;padding:10px 14px;border-radius:12px;background:linear-gradient(135deg,#ff2b2b,#ff6a00);color:#fff;font-weight:800;text-decoration:none">See Alerts →</a></div></div>';}
+  document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('#slpts-m a.al');if(a)ev('alerts_offer_click',{from:'points_saved'});},true);
   function saveBox(j){var acct=ls('sl_acct');
     if(j.account)return '<div class="ok">✅ <b>Saved to your account</b>'+(acct?' ('+E(acct)+')':'')+'. Your points follow you'+(j.phones>1?' · counting '+j.phones+' devices':'')+'.'
       +'<div class="sv" style="margin:10px 0 0"><p><b>Add another device</b> (like the SharkLeash app on your home screen): tap below, then type the code into the points panel on that device.</p>'
-      +'<div class="bt"><button type="button" class="gc">Get a code</button></div><div class="st" role="status"></div></div></div>';
+      +'<div class="bt"><button type="button" class="gc">Get a code</button></div><div class="st" role="status"></div></div>'+alertsOffer()+'</div>';
     return '<div class="sv"><h4>💾 Save your points (optional)</h4><p>Sign in once and your points and level follow you to any phone or computer, even if you clear your browser. You only do it once on each device.</p>'
       +'<p class="pv">🔒 Your name, email and fishing spots are never shown to anyone. Your reports stay anonymous, and you can keep reporting without signing in.</p>'
       +'<div class="bt"><button type="button" class="gg">Continue with Google</button></div>'
