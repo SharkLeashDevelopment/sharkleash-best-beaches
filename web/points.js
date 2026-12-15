@@ -2,6 +2,7 @@
    1.1: tap the points chip (or the pop-up) for a details panel; the pop-up stays 10 s.
    1.2: the Shark Sage badge (a wizard in David's hammerhead shark hat, web/shark-sage.svg) for the top level.
    1.3: the Local Expert badge (a lighthouse, web/local-expert.svg) the Beach Scout badge (binoculars, web/beach-scout.svg) and the Regular badge (a bent surf rod, web/regular.svg).
+   1.4: a level strip above "How's your beach tonight?" (#slbt): badge, level, points, progress, this week / this month / since.
    Loaded on the Shark Conditions page as a Webflow registered script (jsDelivr, pinned to a commit, with an integrity hash).
    Source of truth for points-embed.html. PREVIEW until LIVE is true: open the page once with ?points=1 (?points=0 to stop). */
 (function(){
@@ -17,7 +18,7 @@
   function ev(n,p){try{if(window.gtag)gtag('event',n,p||{});}catch(e){}}
   function E(t){return String(t==null?'':t).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
   function last(){try{return JSON.parse(ls('sl_pts')||'null');}catch(e){return null;}}
-  function fromLast(l){return l?{points:l.p,reports:l.r,nights:l.n,level:l.l,trips:l.t,onSite:l.o}:null;}
+  function fromLast(l){return l?{points:l.p,reports:l.r,nights:l.n,level:l.l,trips:l.t,onSite:l.o,pointsWeek:l.w,pointsMonth:l.m,first:l.f}:null;}
   var LEVELS=[[0,'New angler'],[5,'Regular'],[15,'Beach scout'],[40,'Local expert'],[100,'Shark sage']]; /* same as the Points script */
   var SAGE="<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 104\" role=\"img\" aria-label=\"Shark Sage\"><path d=\"M31 64 Q33 96 50 102 Q67 96 69 64 Z\" fill=\"#eef2f5\"/><path d=\"M41 76 Q45 89 50 97 M59 76 Q55 89 50 97\" stroke=\"#c9d1d8\" stroke-width=\"1.5\" fill=\"none\"/><ellipse cx=\"50\" cy=\"64\" rx=\"17\" ry=\"15\" fill=\"#f1c9a5\"/><rect x=\"36.5\" y=\"58\" width=\"12\" height=\"7.5\" rx=\"2\" fill=\"#dfeef7\" fill-opacity=\".25\" stroke=\"#1d2328\" stroke-width=\"1.8\"/><rect x=\"51.5\" y=\"58\" width=\"12\" height=\"7.5\" rx=\"2\" fill=\"#dfeef7\" fill-opacity=\".25\" stroke=\"#1d2328\" stroke-width=\"1.8\"/><line x1=\"48.5\" y1=\"61\" x2=\"51.5\" y2=\"61\" stroke=\"#1d2328\" stroke-width=\"1.8\"/><circle cx=\"42.5\" cy=\"62\" r=\"1.7\" fill=\"#2a1d15\"/><circle cx=\"57.5\" cy=\"62\" r=\"1.7\" fill=\"#2a1d15\"/><path d=\"M40 72 Q50 77 60 72 Q50 74.5 40 72\" fill=\"#eef2f5\"/><path d=\"M44 75 Q50 79 56 75\" fill=\"none\" stroke=\"#7a3b2e\" stroke-width=\"1.4\" stroke-linecap=\"round\"/><path d=\"M33 54 Q34 84 50 94 Q66 84 67 54\" fill=\"none\" stroke=\"#1d2328\" stroke-width=\"1\" opacity=\".6\"/><path d=\"M8 40 Q50 72 92 40 Q50 50 8 40 Z\" fill=\"#c8303a\"/><path d=\"M10.0 40.7 L13.1 45.7 L16.2 42.8 Z\" fill=\"#fff\"/><path d=\"M16.2 42.8 L19.3 48.6 L22.4 44.5 Z\" fill=\"#fff\"/><path d=\"M22.4 44.5 L25.5 50.9 L28.6 45.9 Z\" fill=\"#fff\"/><path d=\"M28.6 45.9 L31.7 52.7 L34.8 47.0 Z\" fill=\"#fff\"/><path d=\"M34.8 47.0 L37.9 54.0 L41.0 47.6 Z\" fill=\"#fff\"/><path d=\"M41.0 47.6 L44.1 54.8 L47.2 48.0 Z\" fill=\"#fff\"/><path d=\"M47.2 48.0 L50.3 55.0 L53.4 47.9 Z\" fill=\"#fff\"/><path d=\"M53.4 47.9 L56.5 54.7 L59.6 47.6 Z\" fill=\"#fff\"/><path d=\"M59.6 47.6 L62.7 53.9 L65.8 46.9 Z\" fill=\"#fff\"/><path d=\"M65.8 46.9 L68.9 52.6 L72.0 45.8 Z\" fill=\"#fff\"/><path d=\"M72.0 45.8 L75.1 50.7 L78.2 44.4 Z\" fill=\"#fff\"/><path d=\"M78.2 44.4 L81.3 48.3 L84.4 42.6 Z\" fill=\"#fff\"/><path d=\"M84.4 42.6 L87.5 45.4 L90.6 40.5 Z\" fill=\"#fff\"/><path d=\"M4 40 Q50 22 96 40 Q50 50 4 40 Z\" fill=\"#2b3440\"/><path d=\"M4 40 Q50 50 96 40\" fill=\"none\" stroke=\"#1b222b\" stroke-width=\"1.5\"/><path d=\"M32 38 Q50 43 68 38 L66 32 Q50 36 34 32 Z\" fill=\"#d9c9a3\"/><path d=\"M35 34 Q37 18 50 16 Q63 18 65 34 Q50 38 35 34 Z\" fill=\"#b9c0c6\" stroke=\"#8d969d\" stroke-width=\"1.2\"/><path d=\"M50 17 Q46 3 54 2 Q60 5 55 18 Z\" fill=\"#b9c0c6\" stroke=\"#8d969d\" stroke-width=\"1.2\"/><path d=\"M29 22 Q50 12 71 22\" fill=\"none\" stroke=\"#b9c0c6\" stroke-width=\"7\" stroke-linecap=\"round\"/><circle cx=\"27\" cy=\"22\" r=\"7\" fill=\"#fff\" stroke=\"#8d969d\" stroke-width=\"1.2\"/><circle cx=\"28\" cy=\"23\" r=\"3.4\" fill=\"#111\"/><circle cx=\"73\" cy=\"22\" r=\"7\" fill=\"#fff\" stroke=\"#8d969d\" stroke-width=\"1.2\"/><circle cx=\"72\" cy=\"23\" r=\"3.4\" fill=\"#111\"/><path d=\"M88 8 l1.6 3.4 3.4 1.6-3.4 1.6-1.6 3.4-1.6-3.4-3.4-1.6 3.4-1.6z\" fill=\"#ffb020\"/><path d=\"M11 9 l1 2.2 2.2 1-2.2 1-1 2.2-1-2.2-2.2-1 2.2-1z\" fill=\"#6ee7ff\"/></svg>";
   var LIGHT="<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 104\" role=\"img\" aria-label=\"Local Expert\"><path d=\"M50 22 L4 8 L4 30 Z\" fill=\"#6ee7ff\" opacity=\".35\"/><path d=\"M50 22 L96 8 L96 30 Z\" fill=\"#6ee7ff\" opacity=\".35\"/><path d=\"M40 18 Q50 4 60 18 Z\" fill=\"#c8303a\"/><rect x=\"49\" y=\"2\" width=\"2\" height=\"6\" fill=\"#2b3440\"/><rect x=\"40\" y=\"18\" width=\"20\" height=\"10\" rx=\"1.5\" fill=\"#ffe7a3\" stroke=\"#2b3440\" stroke-width=\"1.6\"/><line x1=\"46.5\" y1=\"18\" x2=\"46.5\" y2=\"28\" stroke=\"#2b3440\" stroke-width=\"1.2\"/><line x1=\"53.5\" y1=\"18\" x2=\"53.5\" y2=\"28\" stroke=\"#2b3440\" stroke-width=\"1.2\"/><circle cx=\"50\" cy=\"23\" r=\"3.2\" fill=\"#ffb020\"/><rect x=\"36\" y=\"28\" width=\"28\" height=\"4\" rx=\"1\" fill=\"#2b3440\"/><path d=\"M39 32 L61 32 L66 86 L34 86 Z\" fill=\"#f4f6f8\"/><path d=\"M38.6 42 L61.4 42 L62.3 52 L37.7 52 Z\" fill=\"#c8303a\"/><path d=\"M36.9 62 L63.1 62 L64 72 L36 72 Z\" fill=\"#c8303a\"/><rect x=\"47\" y=\"76\" width=\"6\" height=\"10\" rx=\"3\" fill=\"#2b3440\"/><path d=\"M24 90 Q30 82 40 86 L60 86 Q70 82 76 90 Z\" fill=\"#5b6670\"/><path d=\"M2 92 Q14 86 26 92 T50 92 T74 92 T98 92 L98 104 L2 104 Z\" fill=\"#0e7490\"/><path d=\"M78 92 Q82 80 90 78 Q86 86 88 92 Z\" fill=\"#8d969d\"/><path d=\"M2 98 Q14 94 26 98 T50 98 T74 98 T98 98\" fill=\"none\" stroke=\"#6ee7ff\" stroke-width=\"1.4\" opacity=\".6\"/></svg>";
@@ -27,7 +28,7 @@
   function ico(level,px){return BADGE[level]?'<span class="sg" style="width:'+px+'px">'+BADGE[level]+'</span>':'⭐';}
   function get(fresh){var d=dev();if(!d)return Promise.resolve(null);
     return fetch(POINTS_URL+'?device='+encodeURIComponent(d)+(fresh?'&fresh=1':'')).then(function(r){return r.ok?r.json():null;})
-      .then(function(j){if(j&&j.ok){ls('sl_pts',JSON.stringify({p:j.points,r:j.reports,n:j.nights,l:j.level,t:j.trips,o:j.onSite,at:Date.now()}));return j;}return null;}).catch(function(){return null;});}
+      .then(function(j){if(j&&j.ok){ls('sl_pts',JSON.stringify({p:j.points,r:j.reports,n:j.nights,l:j.level,t:j.trips,o:j.onSite,w:j.pointsWeek,m:j.pointsMonth,f:j.first,at:Date.now()}));strip(j);return j;}return null;}).catch(function(){return null;});}
 
   if(!document.getElementById('slpts-css')){var c=document.createElement('style');c.id='slpts-css';
     c.textContent='#slpts-t{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom));z-index:9997;width:calc(100% - 24px);max-width:420px;box-sizing:border-box;padding:12px 16px;border-radius:16px;border:1px solid rgba(255,176,32,.6);background:linear-gradient(135deg,#1c1407,#07202c);box-shadow:0 12px 36px rgba(0,0,0,.55);color:#fff;font-family:-apple-system,Segoe UI,Arial,sans-serif}'
@@ -50,6 +51,10 @@
       +'#slpts-m table{width:100%;border-collapse:collapse;font-size:13.5px}#slpts-m td{padding:5px 0;border-bottom:1px solid rgba(255,255,255,.08)}#slpts-m td:last-child{text-align:right;font-weight:900;color:#ffb020;white-space:nowrap}'
       +'#slpts-m .lv{display:flex;flex-wrap:wrap;gap:6px}#slpts-m .lv>span{padding:5px 10px;border-radius:99px;border:1px solid rgba(255,255,255,.18);font-size:12.5px;font-weight:800;color:rgba(255,255,255,.7)}'
       +'#slpts-m .lv>span.on{border-color:#ffb020;color:#fff;background:rgba(255,176,32,.16)}#slpts-m .lv>span.dn{color:#7ee787;border-color:rgba(126,231,135,.4)}'
+      +'#slpts-s{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;width:100%;box-sizing:border-box;margin:0 0 10px;padding:9px 14px;border-radius:14px;border:1px solid rgba(255,176,32,.45);background:linear-gradient(90deg,rgba(255,176,32,.12),rgba(110,231,255,.06));color:#fff;font:700 13px -apple-system,Segoe UI,Arial,sans-serif;text-align:left;cursor:pointer;min-height:0}'
+      +'#slpts-s .lv1{display:flex;align-items:center;gap:6px;font-weight:900;font-size:14px}#slpts-s .lv1 b{color:#ffb020}'
+      +'#slpts-s .pg{display:flex;align-items:center;gap:6px;color:rgba(255,255,255,.7);font-size:12px}#slpts-s .pg i{display:block;width:70px;height:6px;border-radius:9px;background:rgba(255,255,255,.14);overflow:hidden}#slpts-s .pg i u{display:block;height:100%;background:linear-gradient(90deg,#ffb020,#ff6a00)}'
+      +'#slpts-s .hs{margin-left:auto;color:rgba(255,255,255,.75);font-size:12px}#slpts-s .hs b{color:#6ee7ff}#slpts-s .go{color:#ffb020;font-weight:900}'
       +'#slpts-m p{margin:6px 0;font-size:13.5px;line-height:1.45;color:rgba(255,255,255,.85)}#slpts-m .pv{font-size:12px;color:rgba(255,255,255,.6)}';
     document.head.appendChild(c);}
 
@@ -68,6 +73,23 @@
     var s=document.createElement('button');s.type='button';s.id='slpts-c';s.innerHTML=h;s.title='Your report points: tap for details';s.setAttribute('aria-label','Your report points. Tap for details');
     s.addEventListener('click',function(){var l=fromLast(last());panel(l||j);ev('points_panel_open',{from:'chip'});get(false).then(function(x){if(x&&document.getElementById('slpts-m'))panel(x);});});
     var bm=document.getElementById('slbm-top');if(bm&&bm.parentNode===w.parentNode)bm.parentNode.insertBefore(s,bm.nextSibling);else w.parentNode.insertBefore(s,w.nextSibling);}
+
+  /* level strip above "How's your beach tonight?" (#slbt): who you are, how far to the next level, and your recent points */
+  var MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  function md(d){var m=/^(\d{4})-(\d{2})-(\d{2})/.exec(d||'');return m?MON[+m[2]-1]+' '+(+m[3])+(m[1]!==String(new Date().getFullYear())?', '+m[1]:''):'';}
+  function strip(j){var bt=document.getElementById('slbt');if(!bt||!bt.parentNode||!j)return;
+    var pts=j.points||0,cur=0;LEVELS.forEach(function(l,i){if(pts>=l[0])cur=i;});var nx=LEVELS[cur+1],lvl=j.level||LEVELS[cur][1];
+    var pct=nx?Math.round(100*(pts-LEVELS[cur][0])/(nx[0]-LEVELS[cur][0])):100,h;
+    if(!pts)h='<span class="lv1">'+ico(lvl,24)+' '+E(lvl)+'</span><span class="hs">Send a report from your beach tonight to earn your first points <span class="go">›</span></span>';
+    else{var hist=[];if(j.pointsWeek)hist.push('<b>+'+j.pointsWeek+'</b> this week');if(j.pointsMonth&&j.pointsMonth!==j.pointsWeek)hist.push('<b>'+j.pointsMonth+'</b> this month');if(j.first)hist.push('since '+md(j.first));
+      h='<span class="lv1">'+ico(lvl,24)+' '+E(lvl)+' · <b>'+pts+' pts</b></span>'
+       +'<span class="pg"><i><u style="width:'+Math.max(4,Math.min(100,pct))+'%"></u></i>'+(nx?(nx[0]-pts)+' to '+E(nx[1]):'Top level')+'</span>'
+       +'<span class="hs">'+hist.join(' · ')+' <span class="go">›</span></span>';}
+    var el=document.getElementById('slpts-s');
+    if(!el){el=document.createElement('button');el.type='button';el.id='slpts-s';el.setAttribute('aria-label','Your report points and level. Tap for details');
+      el.addEventListener('click',function(){var l=fromLast(last());panel(l||{points:0,level:LEVELS[0][1]});ev('points_panel_open',{from:'strip'});});
+      bt.parentNode.insertBefore(el,bt);ev('points_strip_shown',{points:pts});}
+    if(el.__h!==h){el.innerHTML=h;el.__h=h;}}
 
   /* details panel: this phone's totals, how points are earned, the levels, and what the points are for */
   function panel(j){if(!j)return;var old=document.getElementById('slpts-m');if(old)old.remove();
@@ -110,5 +132,7 @@
   var once=null;
   window.addEventListener('slmc:conditions',function(){setTimeout(function(){var l=last();if(l)chip(fromLast(l));
     if(!once)once=get(false).then(function(j){if(j)chip(j);});},600);});
+  (function boot(n){if(!document.getElementById('slbt')){if(n<40)setTimeout(function(){boot(n+1);},250);return;}
+    var l=fromLast(last());strip(l||{points:0,level:LEVELS[0][1]});if(!once)once=get(false);})(0);
   ev('points_ready',{preview:!LIVE});
 })();
