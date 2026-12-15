@@ -1,9 +1,10 @@
-/* SharkLeash Points, version 1.8 (Dec 15, 2026): points per phone after each report, no login.
+/* SharkLeash Points, version 1.9 (Dec 15, 2026): points per phone after each report, no login.
    1.1: tap the points chip (or the pop-up) for a details panel; the pop-up stays 10 s.
    1.2: the Shark Sage badge (a wizard in David's hammerhead shark hat, web/shark-sage.svg) for the top level.
    1.3: the Local Expert badge (a lighthouse, web/local-expert.svg) the Beach Scout badge (binoculars, web/beach-scout.svg) and the Regular badge (a bent surf rod, web/regular.svg).
    1.4: a level strip above "How's your beach tonight?" (#slbt): badge, level, points, progress, this week / this month / since.
    1.8: no points chip under the beach name (the strip at the top already shows it).
+   1.9: opening the page with ?save=1 (the link in the Alerts welcome email) opens the points panel at "Save your points".
    1.7: Google always asks which account; device codes as a backup (e.g. the iPhone home-screen app when Google sends you to Safari): get a code on a signed-in device, type it in the app.
    1.6.1: clearer sign-in wording (optional, nothing shown publicly, check spam).
    1.6: optional "Save your points" sign-in in the panel (Google or an emailed link, via Firebase Auth loaded only when used).
@@ -213,5 +214,10 @@
   (function boot(n){if(!document.getElementById('slbt')){if(n<40)setTimeout(function(){boot(n+1);},250);return;}
     var l=fromLast(last());strip(l||{points:0,level:LEVELS[0][1]});if(!once)once=get(false);})(0);
   finishEmail();
+  /* 1.9: ?save=1 (the link in the Alerts welcome email) opens the points panel at "Save your points" */
+  if(/[?&]save=1(&|$)/.test(q))(function op(n){if(!document.getElementById('slbt')&&n<40){setTimeout(function(){op(n+1);},250);return;}
+    var go=function(){var s=document.querySelector('#slpts-m .sv, #slpts-m .ok');if(s)s.scrollIntoView({block:'center'});};
+    var l=fromLast(last());panel(l||{points:0,level:LEVELS[0][1]});setTimeout(go,300);ev('points_panel_open',{from:'save_link'});
+    get(false).then(function(x){if(x&&document.getElementById('slpts-m')){panel(x);setTimeout(go,300);}});})(0);
   ev('points_ready',{preview:!LIVE});
 })();
