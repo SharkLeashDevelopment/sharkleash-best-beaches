@@ -4,10 +4,10 @@
    1.3: the Local Expert badge (a lighthouse, web/local-expert.svg) the Beach Scout badge (binoculars, web/beach-scout.svg) and the Regular badge (a bent surf rod, web/regular.svg).
    1.4: a level strip above "How's your beach tonight?" (#slbt): badge, level, points, progress, this week / this month / since.
    Loaded on the Shark Conditions page as a Webflow registered script (jsDelivr, pinned to a commit, with an integrity hash).
-   Source of truth for points-embed.html. PREVIEW until LIVE is true: open the page once with ?points=1 (?points=0 to stop). */
+   Source of truth for points-embed.html. LIVE for everyone since Dec 15, 2026 (1.5). Set LIVE=false to go back to preview-only (?points=1). */
 (function(){
   var POINTS_URL='https://script.google.com/macros/s/AKfycbx8bkklh08F3kKbTcSJT3ZszwCBAUilCSQy65df3CHoWhB4EaUyP_kh-2gMHNfuO4dwTw/exec'; /* the SharkLeash Points web app's /exec URL */
-  var LIVE=false;                              /* true = everyone sees it; false = only phones opened with ?points=1 */
+  var LIVE=true;                               /* true = everyone sees it; false = only phones opened with ?points=1 */
   var TYPES=/^(session|clarity|grass|bait|rule|stamp)$/;
   if(window.__slPoints)return;window.__slPoints=1;
   var q=location.search,PV=false;
