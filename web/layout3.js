@@ -1,4 +1,10 @@
-/* SharkLeash conditions page: simpler layout, version 1.2 (Dec 15, 2026)
+/* SharkLeash conditions page: simpler layout, version 1.3 (Dec 15, 2026)
+   1.3: the laws map section gets shorter on phones. In the state rules panel, the top stays (state, drone rule, permit
+        line, Gear up button); the full rules list, official sources, last-verified date and coast-wide basics fold into
+        "📜 Full <state> rules: permit, gear, limits, sources". Under the map, the beach card keeps conditions, the sharks
+        you could hook and the bait running; the bait-catching rules, sharks out of season and the map key fold into
+        "More: bait rules, sharks out of season, map key". Both re-fold when the state or beach changes; one you opened
+        stays open. Everything stays on the page (search engines still read it).
    1.2: the "🔴 Night" button (red screen for night vision) reads "🔴 Red light", so it isn't mistaken for a time setting.
    1.1: Drop Assist starts at 2 lines (not 1) for anyone who hasn't picked a number yet, so the top-down spread
         picture shows. Someone who already picked 1, 3 or 4 keeps their choice.
@@ -58,6 +64,33 @@
     var fix=function(){if(/\bNight\b/.test(b.textContent))b.textContent=b.textContent.replace(/\bNight\b/,'Red light');
       if(!b.title)b.title='Turns the screen red to save your night vision';};
     fix();if('MutationObserver' in window)new MutationObserver(fix).observe(b,{childList:true,characterData:true,subtree:true});})(0);
+
+  /* 1.3: laws panel + map beach card folds */
+  var openRules=false,openInfo=false;
+  function rules(){var p=$('slm-panel');if(!p)return;var h2=p.querySelector('h2'),st=h2?h2.textContent.trim():'';
+    var parts=[p.querySelector(':scope > dl'),p.querySelector(':scope > .src'),p.querySelector(':scope > .meta'),p.querySelector(':scope > .uni')].filter(Boolean);
+    if(!parts.length)return;var d=$('sll3-rules');
+    if(d&&d.parentNode===p&&parts.every(function(x){return x.parentNode===d;}))return;
+    if(!d){d=fold('sll3-rules','');d.open=openRules;d.addEventListener('toggle',function(){openRules=d.open;});}
+    d.querySelector('summary').textContent='📜 Full '+(st?st.charAt(0)+st.slice(1).toLowerCase():'state')+' rules: permit, gear, limits, sources';
+    var first=parts.filter(function(x){return x.parentNode===p;})[0];p.insertBefore(d,first||null);
+    parts.forEach(function(x){d.appendChild(x);});
+    var cta=p.querySelector(':scope > .cta');if(cta)p.insertBefore(cta,d); /* "Gear up" stays visible, above the fold */}
+  function info(){var b=$('slsw-info');if(!b)return;
+    var parts=[].filter.call(b.children,function(c){var t=(c.textContent||'').trim();
+      return c.tagName==='SMALL'||/^(Catching bait in|Gone for the season|Not in yet)/.test(t);});
+    if(!parts.length)return;var d=$('sll3-info');
+    if(d&&d.parentNode===b&&parts.every(function(x){return x.parentNode===d;})&&b.lastElementChild===d)return;
+    if(!d){d=fold('sll3-info','More: bait rules, sharks out of season, map key');d.open=openInfo;d.addEventListener('toggle',function(){openInfo=d.open;});}
+    b.appendChild(d);parts.forEach(function(x){d.appendChild(x);});}
+  var lbusy=false;
+  function laws(){if(lbusy)return;lbusy=true;try{rules();info();}catch(e){}lbusy=false;}
+  (function lboot(n){var p=$('slm-panel'),b=$('slsw-info');if(!p&&!b){if(n<80)setTimeout(function(){lboot(n+1);},250);return;}
+    laws();var t=null,go=function(){clearTimeout(t);t=setTimeout(laws,80);};
+    if('MutationObserver' in window){[p,b].forEach(function(x){if(x)new MutationObserver(go).observe(x,{childList:true});});}
+    if(!b&&n<80)setTimeout(function(){lboot2(0);},500);})(0);
+  function lboot2(n){var b=$('slsw-info');if(!b){if(n<80)setTimeout(function(){lboot2(n+1);},250);return;}laws();
+    if('MutationObserver' in window)new MutationObserver(function(){setTimeout(laws,80);}).observe(b,{childList:true});}
 
   var busy=false;
   function all(){if(busy)return;busy=true;try{picker();more();}catch(e){}busy=false;}
