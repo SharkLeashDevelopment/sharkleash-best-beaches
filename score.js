@@ -56,6 +56,8 @@ const NOFLY_MPH=25,NOFLY_CAP=40; /* evening average wind at or over this: "too w
    Gusts of 35 mph+ also count as too windy to fly. */
 const ROUGH_FT=6,ROUGH_CAP=40,GUST_W=0.5,OBS_KM=40,OBS_BUOY=0.85,ONSHORE_MAX=14,TIDEWIND_MAX=5,NOFLY_GUST=35,DIRDEG={};
 ['N','NNE','NE','ENE','E','ESE','SE','SSE','S','SSW','SW','WSW','W','WNW','NW','NNW'].forEach((d,i)=>{DIRDEG[d]=i*22.5;});
+/* degrees (wind blowing FROM) -> 16-point label */
+function compass(deg){return DIRS[Math.round(((deg%360)+360)%360/22.5)%16];}
 /* how straight onshore the wind is: 1 head-on (blowing from the way the beach faces), 0 along the beach or offshore */
 function onshoreF(fromDeg,faces){if(fromDeg==null||isNaN(fromDeg)||faces==null)return 0;var d=Math.abs(fromDeg-faces)%360;if(d>180)d=360-d;return d>=90?0:Math.cos(d*Math.PI/180);}
 function effWind(avg,gust){return avg==null?null:gust!=null&&gust>avg?avg+GUST_W*(gust-avg):avg;}
@@ -124,7 +126,7 @@ async function ndbcWind(){try{var r=await fetch('https://www.ndbc.noaa.gov/data/
 /* use the measured wind for a window that starts within 8 hours (or is under way) when it is stronger than the forecast */
 function withObs(w,o){if(!w||!o||!w.start)return w;var t0=Date.parse(w.start),now=Date.now(),hrs=w.hrs||6;if(!(now>=t0-8*36e5&&now<t0+hrs*36e5))return w;
   var x=Object.assign({},w,{obs:{id:o.id,avg:Math.round(o.avg),gust:o.gust==null?null:Math.round(o.gust),dir:o.dir==null?null:Math.round(o.dir)}});
-  if(o.avg>w.avg){x.avg=Math.round(o.avg);x.dirDeg=o.dir==null?w.dirDeg:Math.round(o.dir);x.used='measured';}
+  if(o.avg>w.avg){x.avg=Math.round(o.avg);x.dirDeg=o.dir==null?w.dirDeg:Math.round(o.dir);if(x.dirDeg!=null)x.dir=compass(x.dirDeg);x.used='measured';}
   if(o.gust!=null&&(w.gust==null||o.gust>w.gust)){x.gust=Math.round(o.gust);x.used='measured';}
   return x;}
 async function ndbcLatest(){try{var r=await fetch('https://www.ndbc.noaa.gov/data/latest_obs/latest_obs.txt',{headers:{'User-Agent':UA['User-Agent']},signal:AbortSignal.timeout(45000)});if(!r.ok)throw new Error('HTTP '+r.status);
@@ -187,7 +189,8 @@ function win(P,h0,h1,fallback,i0,G){var now=Date.now();if(i0==null||i0<0)i0=-1;
   /* the window's main wind direction (vector average of the hours) for the onshore check */
   var vx=0,vy=0;W.forEach((p,k)=>{var d=DIRDEG[p.windDirection];if(d==null)return;vx+=sp[k]*Math.sin(d*Math.PI/180);vy+=sp[k]*Math.cos(d*Math.PI/180);});
   var dd=vx||vy?Math.round((Math.atan2(vx,vy)*180/Math.PI+360)%360):null;
-  return {avg:Math.round(avg),dir:W[0].windDirection,dirDeg:dd,gust:gust==null?null:Math.round(gust),front:n>=2&&before,start:W[0].startTime,hrs:fallback?undefined:W.length};}
+  /* Dec 15 2026: the printed direction is the same window average the score uses (was the first hour only, which disagreed with the score when the wind swung) */
+  return {avg:Math.round(avg),dir:dd!=null?compass(dd):W[0].windDirection,dir0:W[0].windDirection,dirDeg:dd,gust:gust==null?null:Math.round(gust),front:n>=2&&before,start:W[0].startTime,hrs:fallback?undefined:W.length};}
 function lv(code,s,MO,rk){var rows=SPM[rk]||[];for(var i=0;i<rows.length;i++)if(rows[i][0]===code){var P=rows[i][1];if(code==='bu'&&rk==='FL'&&s[1]<27.6)P='222333333222';return +P.charAt(MO);}return 0;}
 /* Dec 3 2026: wave period. Height alone missed how much power a swell carries. A long-period swell (over 9 s) breaks bigger and
    surges harder on the bottom than its height says, so it pulls sinkers and makes launching and landing harder: it is scored as if
