@@ -71,7 +71,7 @@
     if(!f.open)f.open=true;setTimeout(function(){var y=el.getBoundingClientRect().top+window.pageYOffset-90;window.scrollTo({top:y,behavior:'smooth'});},60);ev('home_fold_link',{target:id});return true;}
   document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[href*="#"]');if(!a)return;
     var h=a.getAttribute('href'),m=/^(?:\/|https?:\/\/(?:www\.)?sharkleashfishing\.com\/?)?#([\w-]+)$/.exec(h||'');if(!m)return;
-    if(location.pathname!=='/'&&location.pathname!=='')return;if(openFor(m[1])){e.preventDefault();try{history.replaceState(null,'','#'+m[1]);}catch(x){}}},true);
+    if(location.pathname!=='/'&&location.pathname!=='')return;if(openFor(m[1])){e.preventDefault();e.stopPropagation();try{history.replaceState(null,'','#'+m[1]);}catch(x){}}},true);
   function hashOpen(){var id=(location.hash||'').slice(1);if(id)openFor(id);}
   window.addEventListener('hashchange',hashOpen);
   function go(){try{run();}catch(e){}}
