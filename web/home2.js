@@ -9,10 +9,10 @@
    4. Reviews: the first review is already in the hero, so the proof badges repeat less; extra reviews fold.
    5. Videos: the first two stay; the rest fold into "More catch videos".
    6. Coastal Drop and apparel move to a "More from SharkLeash" spot near the bottom.
-   PREVIEW until LIVE is true: open the home page once with ?home=1 (?home=0 to stop).
+   LIVE for everyone since Dec 15, 2026 (1.1). Set LIVE=false to go back to preview-only (?home=1).
    Loaded on the home page as a Webflow registered script (jsDelivr, pinned to a commit, with an integrity hash). */
 (function(){
-  var LIVE=false;
+  var LIVE=true;
   if(window.__slHome2)return;window.__slHome2=1;
   var q=location.search,PV=false;
   try{if(/[?&]home=1(&|$)/.test(q))localStorage.setItem('sl_home2','1');if(/[?&]home=0(&|$)/.test(q))localStorage.removeItem('sl_home2');PV=localStorage.getItem('sl_home2')==='1';}catch(e){}
