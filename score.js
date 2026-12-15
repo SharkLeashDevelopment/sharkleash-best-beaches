@@ -325,7 +325,7 @@ if(require.main===module)(async function(){
     var sx=near(S,s[1],s[2],40,()=>true);if(bt&&sx&&Math.abs(bt.wt*9/5+32-sx.f)>6){bt=null;nSat++;}
     var wm=near(M,s[1],s[2],70,()=>true),wsrc=bw?'buoy':null;if(!bw&&wm)wsrc='model';
     var wp=bw&&bw.wp>0?bw.wp:wm&&wm.wp>0?wm.wp:null,wd=bw&&bw.wd!=null&&!isNaN(bw.wd)?bw.wd:wm&&wm.wd!=null&&!isNaN(wm.wd)?wm.wd:null;var wt=bt?bt.wt*9/5+32:(sx?sx.f:null),wv=bw?bw.wv*3.28084:wm?wm.wv*3.28084:null;var pv=PREV[s[0]]||{},wvOld=false,wtOld=false;if(wv==null&&pv.wv!=null){wv=pv.wv;wvOld=true;}if(wt==null&&pv.wt!=null){wt=pv.wt;wtOld=true;}var sc=score(s,W[i],wv,wt,DEEP[i],MO,REG[i],TD[i],BREP[s[0]],wvOld?null:wp,wvOld?null:wd,fc),stt=st(s);shadow('evening',s,W[i],sc,ww=>score(s,ww,wv,wt,DEEP[i],MO,REG[i],TD[i],BREP[s[0]],wvOld?null:wp,wvOld?null:wd,fc));
-    return {name:s[0],id:IDS[i],lat:s[1],lon:s[2],w:W[i],wv:wv==null?null:Math.round(wv*10)/10,wt:wt==null?null:Math.round(wt*10)/10,d10:DEEP[i].d10,dc:DEEP[i].c,wp:wp,wd:wd==null?undefined:Math.round(wd),wsrc:wsrc,tsrc:bt?'buoy '+(bt.id||''):sx?'satellite':wtOld?'last good reading':null,wvOld:wvOld||undefined,score:sc.tot,raw:sc.tot,parts:sc.b,sharks:sc.list,maybe:sc.maybe,release:sc.rel,bait:sc.bait,tide:TD[i]||undefined,baitRep:BREP[s[0]]?BREP[s[0]].counts:undefined,baitTr:BREP[s[0]]&&BREP[s[0]].trusted||undefined,baitW:BREP[s[0]]&&BREP[s[0]].w||undefined,
+    return {name:s[0],id:IDS[i],lat:s[1],lon:s[2],w:W[i],wv:wv==null?null:Math.round(wv*10)/10,wt:wt==null?null:Math.round(wt*10)/10,d10:DEEP[i].d10,dc:DEEP[i].c,wp:wp,wd:wd==null?undefined:Math.round(wd),wsrc:wsrc,tsrc:bt?'buoy '+(bt.id||''):sx?'satellite':wtOld?'last good reading':null,wvOld:wvOld||undefined,score:Math.min(100,sc.tot),raw:sc.tot,parts:sc.b,sharks:sc.list,maybe:sc.maybe,release:sc.rel,bait:sc.bait,tide:TD[i]||undefined,baitRep:BREP[s[0]]?BREP[s[0]].counts:undefined,baitTr:BREP[s[0]]&&BREP[s[0]].trusted||undefined,baitW:BREP[s[0]]&&BREP[s[0]].w||undefined,
       seasonal:SEAS[i]||undefined,flag:LBAN[i]?'shark fishing banned here ('+LBAN[i]+')':BAN[stt]?'drone drops banned in '+stt:PARK[s[0]]&&!PRIV[s[0]]?'no drones ('+PARK[s[0]]+')':'',note:!LBAN[i]&&!BAN[stt]&&PARK[s[0]]&&PRIV[s[0]]?'launch from private property only ('+PARK[s[0]]+')':''};});
   console.log('Water temp: '+nSkip+' beaches skipped a station behind or beside the beach; '+nSat+' buoy readings dropped for disagreeing with the satellite by more than 6F');
   /* water clarity outlook: rolling murk per beach, kept between runs in data/clarity-state.json */
@@ -347,7 +347,8 @@ if(require.main===module)(async function(){
   /* daily history: one row per beach per day in data/history/YYYY-MM.csv, from the last run before 5 PM Eastern (the run nearest tonight's window). A later run that day replaces that day's rows. */
   try{saveHistory(R);}catch(e){console.log('History skipped: '+e.message);}
   /* Dec 14 2026 (David): only a shark fishing ban keeps a beach out of the Top 5. No-drone beaches stay in with a "kayak or cast" note. */
-  /* the SharkLeash Drop Score shows out of 100; ties at 100 are ranked by the raw total (a front adds up to 5 on top) */
+  /* the SharkLeash Drop Score shows out of 100 (Dec 15 2026, David: never show more than 100, it confuses people).
+     score = min(100, total); raw = the full total, kept in best-beaches.json and the history CSV and used for ranking, so a front still breaks ties at the top */
   var top=R.filter(r=>!/shark fishing banned/i.test(r.flag||'')&&!r.redtide).sort((a,b)=>b.raw-a.raw).slice(0,5);
   /* "Did you know?" daily post (dyk.js): today's fact from sharkleash-data/did-you-know.json, drawn to data/post/dyk; the Top 5 images below show the same fact */
   try{var dk=await require('./dyk.js')('data/post/dyk');console.log('Did you know drawn: '+dk.day+' '+dk.state);}catch(e){console.log('Did you know skipped: '+e.message);}
@@ -368,7 +369,7 @@ async function mornings(R,AMW,MO,BREP){
     var had=Object.keys(TCACHE).length;try{TA[k]=await tideHi(st0,AMW[k].start,AMW[k].hrs);}catch(e){}if(Object.keys(TCACHE).length>had)await sleep(150);}}
   await Promise.all([tw(),tw(),tw(),tw()]);
   var A=R.map((r,i)=>{var w=AMW[i];if(!w)return null;var s=SPOTS[i],sc=score(s,w,r.wv,r.wt,DEEP[i],MO,REG[i],TA[i],BREP[s[0]],r.wvOld?null:r.wp,r.wvOld?null:r.wd,CLB[i]&&CLB[i].faces);shadow('morning',s,w,sc,ww=>score(s,ww,r.wv,r.wt,DEEP[i],MO,REG[i],TA[i],BREP[s[0]],r.wvOld?null:r.wp,r.wvOld?null:r.wd,CLB[i]&&CLB[i].faces));
-    return {name:r.name,id:r.id,lat:r.lat,lon:r.lon,w:w,wv:r.wv,wt:r.wt,d10:r.d10,dc:r.dc,score:sc.tot,raw:sc.tot,parts:sc.b,sharks:sc.list,maybe:sc.maybe,release:sc.rel,bait:sc.bait,
+    return {name:r.name,id:r.id,lat:r.lat,lon:r.lon,w:w,wv:r.wv,wt:r.wt,d10:r.d10,dc:r.dc,score:Math.min(100,sc.tot),raw:sc.tot,parts:sc.b,sharks:sc.list,maybe:sc.maybe,release:sc.rel,bait:sc.bait,
       tide:TA[i]||undefined,clarity:r.clarity,redtide:r.redtide,flag:r.flag,note:r.note};}).filter(Boolean);
   if(A.length<R.length/2){console.log('Morning scores skipped: only '+A.length+' beaches had a morning forecast');writeShadow({evening:R});return;}
   var first=A.find(a=>a.w&&a.w.start);

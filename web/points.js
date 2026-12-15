@@ -1,8 +1,9 @@
-/* SharkLeash Points, version 1.7 (Dec 15, 2026): points per phone after each report, no login.
+/* SharkLeash Points, version 1.8 (Dec 15, 2026): points per phone after each report, no login.
    1.1: tap the points chip (or the pop-up) for a details panel; the pop-up stays 10 s.
    1.2: the Shark Sage badge (a wizard in David's hammerhead shark hat, web/shark-sage.svg) for the top level.
    1.3: the Local Expert badge (a lighthouse, web/local-expert.svg) the Beach Scout badge (binoculars, web/beach-scout.svg) and the Regular badge (a bent surf rod, web/regular.svg).
    1.4: a level strip above "How's your beach tonight?" (#slbt): badge, level, points, progress, this week / this month / since.
+   1.8: no points chip under the beach name (the strip at the top already shows it).
    1.7: Google always asks which account; device codes as a backup (e.g. the iPhone home-screen app when Google sends you to Safari): get a code on a signed-in device, type it in the app.
    1.6.1: clearer sign-in wording (optional, nothing shown publicly, check spam).
    1.6: optional "Save your points" sign-in in the panel (Google or an emailed link, via Firebase Auth loaded only when used).
@@ -75,8 +76,9 @@
     document.body.appendChild(t);setTimeout(function(){if(t.parentNode)t.remove();},10000);
     t.addEventListener('click',function(){t.remove();panel(j);ev('points_panel_open',{from:'toast'});});ev('points_toast',{gain:gain==null?0:gain,points:j.points});chip(j);}
 
-  function chip(j){var out=document.getElementById('slmc-out'),old=document.getElementById('slpts-c');
-    if(!out||!j||!(j.points>0)){if(old)old.remove();return;}
+  /* 1.8: the chip under the beach name is gone: the level strip at the top shows the same thing (Dec 15, keep the page simple) */
+  function chip(j){var old=document.getElementById('slpts-c');if(old)old.remove();return;
+    var out=document.getElementById('slmc-out');if(!out||!j||!(j.points>0)){if(old)old.remove();return;}
     var w=out.querySelector('.where');if(!w)return;
     var h=ico(j.level,22)+' '+j.points+' pts · '+E(j.level)+'<i>ⓘ</i>';
     if(old){old.innerHTML=h;return;}

@@ -1,4 +1,6 @@
-/* SharkLeash morning trip reports, version 1.0 (Dec 15, 2026)
+/* SharkLeash trip box tweaks (morning trip reports), version 1.1 (Dec 15, 2026)
+   1.1: the trip box ("How'd it go?") moves up, right under "How's your beach tonight?" (#slbt), instead of near the
+        bottom of the page under every state's laws. Its whole Webflow embed block is moved, so nothing inside it changes.
    From 3 AM to noon, someone answering the trip box ("How'd it go?") is almost always reporting on LAST night.
    The report already lands on last night (nights run noon to noon), but the box said "tonight" and saved the
    conditions on screen right now: this morning's wind, surf and Drop Score next to a night trip.
@@ -56,6 +58,12 @@
     var w=document.createTreeWalker(node||box,NodeFilter.SHOW_TEXT,null),t,ch=[];
     while((t=w.nextNode()))if(/\btonight/i.test(t.nodeValue))ch.push(t);
     ch.forEach(function(x){x.nodeValue=x.nodeValue.replace(/\b(T|t)onight(['’]s)?/g,function(m,a,s){return (a==='T'?'Last night':'last night')+(s||'');});});}
-  (function boot(n){var box=document.getElementById('slhold');if(!box){if(n<60)setTimeout(function(){boot(n+1);},250);return;}
+  /* 1.1: move the trip box's embed block right under the "How's your beach tonight?" block */
+  function moveUp(){try{var h=document.getElementById('slhold'),bt=document.getElementById('slbt');if(!h||!bt||h.__moved)return;
+    var hw=h.parentElement&&h.parentElement.classList.contains('w-embed')?h.parentElement:h,bw=bt.parentElement&&bt.parentElement.classList.contains('w-embed')?bt.parentElement:bt;
+    if(hw.contains(bt)||bw.contains(h))return;bw.parentNode.insertBefore(hw,bw.nextSibling);h.__moved=1;}catch(e){}}
+  (function boot(n){var box=document.getElementById('slhold');
+    if((!box||!document.getElementById('slbt'))&&n<60){setTimeout(function(){boot(n+1);},250);return;}
+    if(!box)return;moveUp();
     fix(box);if('MutationObserver' in window)new MutationObserver(function(){fix(box);}).observe(box,{childList:true,subtree:true,characterData:true});})(0);
 })();
