@@ -9,7 +9,9 @@
    4. Reviews: the first review is already in the hero, so the proof badges repeat less; extra reviews fold.
    5. Videos: the first two stay; the rest fold into "More catch videos".
    6. Coastal Drop and apparel move to a "More from SharkLeash" spot near the bottom.
-   1.2: headline "The Shark Rig Built for Cleaner Drops and Smoother Landings" (David, Dec 15).
+   1.3: headline "The Shark Rig Built for Cleaner Drops and Smoother Releases" (David, Dec 15: barbless hooks, letting it go);
+        menu links (Specs, Why It Works) and any link into a folded section open the fold first.
+   1.2: headline "...Cleaner Drops and Smoother Landings".
    LIVE for everyone since Dec 15, 2026 (1.1). Set LIVE=false to go back to preview-only (?home=1).
    Loaded on the home page as a Webflow registered script (jsDelivr, pinned to a commit, with an integrity hash). */
 (function(){
@@ -40,7 +42,7 @@
     ch.forEach(function(x){x.nodeValue=x.nodeValue.replace(/\b85\+/g,'100+');});
     /* 1. hero */
     var h=$('.sl-hero__content');
-    if(h){var h1=$('h1',h);if(h1&&!h1.__s){h1.textContent='The Shark Rig Built for Cleaner Drops and Smoother Landings';h1.classList.add('slh2-h1');h1.__s=1;}
+    if(h){var h1=$('h1',h);if(h1&&!h1.__s){h1.textContent='The Shark Rig Built for Cleaner Drops and Smoother Releases';h1.classList.add('slh2-h1');h1.__s=1;}
       var pr=$('.sl-proof',h);if(pr&&!pr.__s){pr.innerHTML='<span>✓ 100+ sharks landed</span> <span>✓ No reported break-offs</span>';pr.__s=1;}
       var law=$('.sl-lawcard',h),buy=$('.sl-buy-card',h);if(law&&buy&&buy.nextElementSibling!==law)buy.parentNode.insertBefore(law,buy.nextSibling);}
     /* 3. one science section */
@@ -64,8 +66,16 @@
       if(lab.previousElementSibling!==fw)fw.parentNode.insertBefore(lab,fw.nextSibling);
       var after=lab;[cd,sh].filter(Boolean).map(wrap).forEach(function(p){if(after.nextElementSibling!==p)after.parentNode.insertBefore(p,after.nextSibling);after=p;});}
   }
+  /* 1.3: a link to a section inside a fold (menu Specs / Why It Works, or /#rig-specs from another page) opens it */
+  function openFor(id){var el=id&&document.getElementById(id),f=el&&el.closest('details.slh2-fold');if(!f)return false;
+    if(!f.open)f.open=true;setTimeout(function(){var y=el.getBoundingClientRect().top+window.pageYOffset-90;window.scrollTo({top:y,behavior:'smooth'});},60);ev('home_fold_link',{target:id});return true;}
+  document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[href*="#"]');if(!a)return;
+    var h=a.getAttribute('href'),m=/^(?:\/|https?:\/\/(?:www\.)?sharkleashfishing\.com\/?)?#([\w-]+)$/.exec(h||'');if(!m)return;
+    if(location.pathname!=='/'&&location.pathname!=='')return;if(openFor(m[1])){e.preventDefault();try{history.replaceState(null,'','#'+m[1]);}catch(x){}}},true);
+  function hashOpen(){var id=(location.hash||'').slice(1);if(id)openFor(id);}
+  window.addEventListener('hashchange',hashOpen);
   function go(){try{run();}catch(e){}}
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',go);else go();
-  setTimeout(go,1500);
+  setTimeout(function(){go();hashOpen();},1500);
   ev('home2_ready',{preview:!LIVE});
 })();
