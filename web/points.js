@@ -1,8 +1,9 @@
-/* SharkLeash Points, version 1.6 (Dec 15, 2026): points per phone after each report, no login.
+/* SharkLeash Points, version 1.7 (Dec 15, 2026): points per phone after each report, no login.
    1.1: tap the points chip (or the pop-up) for a details panel; the pop-up stays 10 s.
    1.2: the Shark Sage badge (a wizard in David's hammerhead shark hat, web/shark-sage.svg) for the top level.
    1.3: the Local Expert badge (a lighthouse, web/local-expert.svg) the Beach Scout badge (binoculars, web/beach-scout.svg) and the Regular badge (a bent surf rod, web/regular.svg).
    1.4: a level strip above "How's your beach tonight?" (#slbt): badge, level, points, progress, this week / this month / since.
+   1.7: Google always asks which account; device codes as a backup (e.g. the iPhone home-screen app when Google sends you to Safari): get a code on a signed-in device, type it in the app.
    1.6.1: clearer sign-in wording (optional, nothing shown publicly, check spam).
    1.6: optional "Save your points" sign-in in the panel (Google or an emailed link, via Firebase Auth loaded only when used).
         Signing in links this phone to the account in the Points script, so the account's points cover every phone it used.
@@ -136,20 +137,35 @@
   var FBV='10.14.1',fbP=null;
   function fb(){if(!fbP)fbP=Promise.all([import('https://www.gstatic.com/firebasejs/'+FBV+'/firebase-app.js'),import('https://www.gstatic.com/firebasejs/'+FBV+'/firebase-auth.js')])
       .then(function(m){var app=m[0].initializeApp(FB,'slpoints');return {A:m[1],auth:m[1].getAuth(app)};}).catch(function(e){fbP=null;throw e;});return fbP;}
+  var APP=(function(){try{return navigator.standalone===true||matchMedia('(display-mode: standalone)').matches;}catch(e){return false;}})();
+  var codeRow='<div class="bt"><input type="text" class="ci" placeholder="6-letter code" autocomplete="one-time-code" autocapitalize="characters" maxlength="7" aria-label="Code from your other device"><button type="button" class="cb">Link with code</button></div>';
   function saveBox(j){var acct=ls('sl_acct');
-    if(j.account)return '<div class="ok">✅ <b>Saved to your account</b>'+(acct?' ('+E(acct)+')':'')+'. Your points follow you to any phone'+(j.phones>1?' · counting '+j.phones+' phones':'')+'. On a new phone, open this panel and sign in the same way.</div>';
+    if(j.account)return '<div class="ok">✅ <b>Saved to your account</b>'+(acct?' ('+E(acct)+')':'')+'. Your points follow you'+(j.phones>1?' · counting '+j.phones+' devices':'')+'.'
+      +'<div class="sv" style="margin:10px 0 0"><p><b>Add another device</b> (like the SharkLeash app on your home screen): tap below, then type the code into the points panel on that device.</p>'
+      +'<div class="bt"><button type="button" class="gc">Get a code</button></div><div class="st" role="status"></div></div></div>';
     return '<div class="sv"><h4>💾 Save your points (optional)</h4><p>Sign in once and your points and level follow you to any phone or computer, even if you clear your browser. You only do it once on each device.</p>'
       +'<p class="pv">🔒 Your name, email and fishing spots are never shown to anyone. Your reports stay anonymous, and you can keep reporting without signing in.</p>'
       +'<div class="bt"><button type="button" class="gg">Continue with Google</button></div>'
       +'<div class="bt"><input type="email" class="ei" placeholder="or your email" autocomplete="email" inputmode="email" aria-label="Your email"><button type="button" class="em">Email me a link</button></div>'
       +'<p class="pv">No Google? Type your email and we’ll send a sign-in link from noreply@sharkleash.firebaseapp.com. Not there in a minute? Check spam or junk.</p>'
+      +'<p class="pv" style="margin-top:10px">'+(APP?'Using the home-screen app and Google sends you to Safari without coming back? Sign in on Safari or your computer instead, tap <b>Get a code</b> there, and type it here:':'Already signed in on another device? Get a code there and type it here:')+'</p>'+codeRow
       +'<div class="st" role="status"></div></div>';}
+  function post(b){return of.call(window,POINTS_URL,{method:'POST',body:JSON.stringify(b)}).then(function(r){return r.json();});}
   function wireSave(m){var box=m.querySelector('.sv');if(!box)return;var st=box.querySelector('.st');
     function say(t,er){st.textContent=t;st.className='st'+(er?' er':'');}
+    var gc=box.querySelector('.gc');if(gc)gc.addEventListener('click',function(){say('Getting a code…');
+      post({action:'code',device:dev()}).then(function(j){if(j&&j.ok){st.innerHTML='Your code: <b style="font-size:22px;letter-spacing:.18em;color:#ffb020">'+E(j.code)+'</b><br>Type it into the points panel on your other device within '+(j.minutes||10)+' minutes. Works once.';st.className='st';ev('points_code_made',{});}
+        else say(j&&j.error==='sign in on this device first'?'Sign in on this device first.':'Couldn’t get a code ('+(j&&j.error||'no signal')+'). Try again in a minute.',true);}).catch(function(){say('Couldn’t get a code. Check your signal and try again.',true);});});
+    var cb=box.querySelector('.cb');if(cb)cb.addEventListener('click',function(){var c=(box.querySelector('.ci').value||'').trim();
+      if(c.replace(/[^A-Za-z0-9]/g,'').length!==6){say('Type the 6-letter code from your other device.',true);return;}
+      say('Linking…');post({action:'redeem',code:c,device:dev()}).then(function(j){
+        if(j&&j.ok){ev('points_code_linked',{phones:j.phones||1});return get(true).then(function(x){if(x)panel(x);});}
+        say(j&&j.error?('That didn’t work: '+j.error+'.'):'That didn’t work. Try again.',true);ev('points_code_fail',{error:j&&j.error||''});}).catch(function(){say('Couldn’t link. Check your signal and try again.',true);});});
+    if(!box.querySelector('.gg'))return;
     var F=null;fb().then(function(f){F=f;}).catch(function(){}); /* load now, so the Google window opens right on the tap (phones block late pop-ups) */
     box.querySelector('.gg').addEventListener('click',function(){if(!F){say('Getting sign-in ready… tap again in a second.');fb().then(function(f){F=f;say('Ready. Tap Continue with Google.');}).catch(function(){say('Couldn’t load sign-in. Check your signal and try again.',true);});return;}
       say('Opening Google sign-in…');ev('points_signin_start',{method:'google'});
-      F.A.signInWithPopup(F.auth,new F.A.GoogleAuthProvider()).then(function(r){return linkUser(r.user,'google');})
+      F.A.signInWithPopup(F.auth,(function(){var g=new F.A.GoogleAuthProvider();g.setCustomParameters({prompt:'select_account'});return g;})()).then(function(r){return linkUser(r.user,'google');})
         .then(function(ok){if(!ok)say('Signed in, but saving didn’t go through. Try again in a minute.',true);})
         .catch(function(e){var c=e&&e.code||'';say(/popup-closed|cancelled/.test(c)?'Sign-in closed. Tap again when you’re ready.':/popup-blocked/.test(c)?'Your browser blocked the sign-in window. Allow pop-ups for this site, or use the email link.':'Couldn’t sign in right now. Check your signal and try again.',true);ev('points_signin_fail',{method:'google',code:c});});});
     box.querySelector('.em').addEventListener('click',function(){var em=(box.querySelector('.ei').value||'').trim();
