@@ -1,4 +1,6 @@
-/* SharkLeash "Your beach just hit 100!" megaphone, version 1.0 (Dec 15, 2026)
+/* SharkLeash "Your beach just hit 100!" megaphone, version 1.1 (Dec 15, 2026)
+   1.1: the megaphone is a drawn picture instead of the 📣 emoji. iPhones draw that emoji facing left, so the sound
+        waves came out of the handle end. The drawing faces right on every phone, with the waves out of the bell.
    When the beach someone opens on the Shark Conditions page has a Drop Score of 100 tonight, a big arcade-style
    megaphone pops up: "YOUR BEACH JUST HIT 100! Go fish." Tap anywhere (or the button) to close it.
    - Shows once per beach per night on this phone (localStorage sl_100 holds "beach|night"; nights run noon to noon).
@@ -20,11 +22,10 @@
     'background:rgba(8,12,16,.82);font-family:-apple-system,Segoe UI,Arial,sans-serif;animation:sl100in .25s ease-out}'+
     '#sl100 .bx{position:relative;max-width:360px;width:100%;text-align:center;background:#1d2328;border:3px solid #ffb020;'+
     'border-radius:18px;padding:26px 20px 22px;box-shadow:0 0 0 4px rgba(255,176,32,.18),0 0 40px rgba(255,176,32,.35);color:#eef2f5}'+
-    '#sl100 .mg{position:relative;display:inline-block;font-size:86px;line-height:1;margin:4px 0 8px;transform-origin:70% 60%;'+
+    '#sl100 .mg{display:block;width:150px;height:110px;margin:0 auto 8px;transform-origin:30% 60%;'+
     'animation:sl100shake .5s ease-in-out 0s 6}'+
-    '#sl100 .wv{position:absolute;left:-30px;top:50%;width:44px;height:44px;margin-top:-22px;border:4px solid #6ee7ff;border-left:0;'+
-    'border-top-color:transparent;border-bottom-color:transparent;border-radius:50%;opacity:0;animation:sl100wave 1s ease-out infinite}'+
-    '#sl100 .wv.b{animation-delay:.33s}#sl100 .wv.c{animation-delay:.66s}'+
+    '#sl100 .wv{fill:none;stroke:#6ee7ff;stroke-width:6;stroke-linecap:round;opacity:0;animation:sl100wave 1s ease-out infinite}'+
+    '#sl100 .wv.b{animation-delay:.2s}#sl100 .wv.c{animation-delay:.4s}'+
     '#sl100 h2{margin:0 0 6px;font-size:28px;line-height:1.1;font-weight:900;letter-spacing:.5px;color:#ffb020;'+
     'text-shadow:0 2px 0 #c8303a;text-transform:uppercase}'+
     '#sl100 .sc{display:inline-block;margin:6px 0 10px;padding:4px 14px;border-radius:999px;background:#7ee787;color:#0b1a0d;'+
@@ -36,7 +37,7 @@
     '#sl100 .x{display:block;margin-top:10px;font-size:13px;color:#8d969d}'+
     '@keyframes sl100in{from{opacity:0}to{opacity:1}}'+
     '@keyframes sl100shake{0%,100%{transform:rotate(0) scale(1)}25%{transform:rotate(-12deg) scale(1.08)}75%{transform:rotate(10deg) scale(1.08)}}'+
-    '@keyframes sl100wave{0%{opacity:0;transform:translateX(150px) scale(.6)}30%{opacity:1}100%{opacity:0;transform:translateX(200px) scale(1.5)}}'+
+    '@keyframes sl100wave{0%{opacity:0}25%{opacity:1}100%{opacity:0}}'+
     '@keyframes sl100pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}'+
     '@media (prefers-reduced-motion:reduce){#sl100,#sl100 .mg,#sl100 .sc{animation:none}#sl100 .wv{display:none}}';
 
@@ -50,7 +51,14 @@
     var name=String(c.beach||'your beach').replace(/,\s*[A-Z]{2}$/,'');curSpot=c.beachId||name;
     var o=document.createElement('div');o.id='sl100';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');
     o.setAttribute('aria-label','Your beach just hit 100');
-    o.innerHTML='<div class="bx"><div class="mg" aria-hidden="true"><span class="wv"></span><span class="wv b"></span><span class="wv c"></span>📣</div>'+
+    o.innerHTML='<div class="bx"><svg class="mg" viewBox="0 0 150 110" aria-hidden="true">'+
+      '<path d="M40 70 L46 92 Q47 96 51 96 L60 96 Q63 96 62 92 L57 70 Z" fill="#9fb3bd"/>'+
+      '<rect x="8" y="40" width="22" height="30" rx="5" fill="#c8303a"/>'+
+      '<path d="M28 40 L92 12 L92 98 L28 70 Z" fill="#f0483e"/>'+
+      '<path d="M28 46 L92 22 L92 32 L28 52 Z" fill="#ff8a3d" opacity=".7"/>'+
+      '<ellipse cx="92" cy="55" rx="11" ry="43" fill="#2b6f80" stroke="#b9e6f0" stroke-width="5"/>'+
+      '<path class="wv" d="M112 38 Q120 55 112 72"/><path class="wv b" d="M124 26 Q137 55 124 84"/>'+
+      '<path class="wv c" d="M136 14 Q154 55 136 96"/></svg>'+
       '<h2>Your beach just hit 100!</h2>'+
       '<div class="sc">Drop Score 100</div>'+
       '<p><b>'+esc(name)+'</b> is as good as it gets tonight. Rig up and go fish.</p>'+
