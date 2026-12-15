@@ -1,4 +1,7 @@
-/* SharkLeash trip box tweaks (morning trip reports), version 1.1 (Dec 15, 2026)
+/* SharkLeash trip box tweaks (morning trip reports), version 1.2 (Dec 15, 2026)
+   1.2: works with the new hosted trip box (web/hold.js): re-attaches when it fires "slhold:ready", and swaps in last
+        night's conditions for its first report of the night too (it always sends night_of, so it's marked src:'box').
+        Updates to a report already sent are left alone: the Sheet keeps the first report's conditions.
    1.1: the trip box ("How'd it go?") moves up, right under "How's your beach tonight?" (#slbt), instead of near the
         bottom of the page under every state's laws. Its whole Webflow embed block is moved, so nothing inside it changes.
    From 3 AM to noon, someone answering the trip box ("How'd it go?") is almost always reporting on LAST night.
@@ -43,7 +46,7 @@
   window.fetch=function(u,o){
     try{if(morning()&&typeof u==='string'&&u.indexOf('script.google.com/macros/s/')>=0&&o&&o.method==='POST'&&typeof o.body==='string'){
       var b=JSON.parse(o.body);
-      if(b&&b.type==='session'&&!b.night_of&&b.f){
+      if(b&&b.type==='session'&&b.f&&!b.update&&(!b.night_of||b.src==='box')){
         var c=window.SLMC_LAST||{},id=c.beach===b.beach?c.beachId:null,k=lastNight(b.beach,id),f=b.f;
         ['drop_score','water_f','waves_ft','wind','wind_dir'].forEach(function(x){f[x]=k&&k[x]!=null&&k[x]!==''?k[x]:'none';});
         f.clarity=k&&k.src==='phone'&&k.clarity?k.clarity:'none';
@@ -62,8 +65,12 @@
   function moveUp(){try{var h=document.getElementById('slhold'),bt=document.getElementById('slbt');if(!h||!bt||h.__moved)return;
     var hw=h.parentElement&&h.parentElement.classList.contains('w-embed')?h.parentElement:h,bw=bt.parentElement&&bt.parentElement.classList.contains('w-embed')?bt.parentElement:bt;
     if(hw.contains(bt)||bw.contains(h))return;bw.parentNode.insertBefore(hw,bw.nextSibling);h.__moved=1;}catch(e){}}
+  var mo=null;
+  function attach(box){if(!box)return;moveUp();fix(box);
+    if('MutationObserver' in window){if(mo)mo.disconnect();mo=new MutationObserver(function(){fix(box);});mo.observe(box,{childList:true,subtree:true,characterData:true});}}
+  /* 1.2: the hosted trip box replaces the old one; attach to the new one */
+  window.addEventListener('slhold:ready',function(){attach(document.getElementById('slhold'));});
   (function boot(n){var box=document.getElementById('slhold');
     if((!box||!document.getElementById('slbt'))&&n<60){setTimeout(function(){boot(n+1);},250);return;}
-    if(!box)return;moveUp();
-    fix(box);if('MutationObserver' in window)new MutationObserver(function(){fix(box);}).observe(box,{childList:true,subtree:true,characterData:true});})(0);
+    attach(box);})(0);
 })();
