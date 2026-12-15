@@ -1,4 +1,7 @@
-/* SharkLeash "Your beach just hit 100!" megaphone, version 1.1 (Dec 15, 2026)
+/* SharkLeash "Your beach just hit 100!" megaphone, version 1.2 (Dec 15, 2026)
+   1.2: the Top 5 cards and the See-all table (#slbb, its own Webflow embed) printed the uncapped tie-break number
+        (Naples 105). They now show 100 max like the rest of the app; the order still uses the full number, so a
+        front or high tide still breaks ties at the top. Their intro line no longer says scores can go past 100.
    1.1: the megaphone is a drawn picture instead of the 📣 emoji. iPhones draw that emoji facing left, so the sound
         waves came out of the handle end. The drawing faces right on every phone, with the waves out of the bell.
    When the beach someone opens on the Shark Conditions page has a Drop Score of 100 tonight, a big arcade-style
@@ -81,4 +84,16 @@
   }
   window.addEventListener('slmc:conditions',function(){setTimeout(check,900);});
   if(window.SLMC_LAST)setTimeout(check,900);
+  /* 1.2: Top 5 (#slbb) shows 100 max */
+  function cap100(){var root=document.getElementById('slbb');if(!root)return;
+    var sub=root.querySelector('.sub');if(sub&&sub.innerHTML.indexOf('can push it past 100')>=0)
+      sub.innerHTML=sub.innerHTML.replace('a front coming or a high tide in the window can push it past 100.','a front coming or a high tide in the window breaks ties at the top.');
+    var fix=function(n){if(n&&n.nodeType===3){var m=/^(\s*)(\d{3,})(\s*)$/.exec(n.nodeValue);if(m&&+m[2]>100)n.nodeValue=m[1]+'100'+m[3];}};
+    root.querySelectorAll('.sc').forEach(function(e){fix(e.firstChild);});
+    root.querySelectorAll('#slbb-all tbody tr td:nth-child(2) b').forEach(function(e){fix(e.firstChild);});
+    var t=document.getElementById('slbb-post');if(t&&/\((1\d\d)\)/.test(t.value))t.value=t.value.replace(/\((\d{3})\):/g,function(a,n){return +n>100?'(100):':a;});}
+  var capT=null;function capSoon(){clearTimeout(capT);capT=setTimeout(cap100,60);}
+  function capWatch(){var r=document.getElementById('slbb');if(!r){if(document.readyState!=='complete')setTimeout(capWatch,600);return;}
+    cap100();if(window.MutationObserver)new MutationObserver(capSoon).observe(r,{childList:true,subtree:true,characterData:true});}
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',capWatch);else capWatch();
 })();
