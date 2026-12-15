@@ -54,6 +54,9 @@ const NOFLY_MPH=25,NOFLY_CAP=40; /* evening average wind at or over this: "too w
    4) Wind against the tide: an incoming tide with wind blowing off the land behind you builds the waves up (David, Dec 13: e.g. Hatteras or Virginia Beach facing east,
       wind from the west on a rising tide). Every beach, not tied to inlets. Up to -5 when the tide is coming in with wind off the land the whole window.
    Gusts of 35 mph+ also count as too windy to fly. */
+const DIRFIX_DEG=30,DIRFIX_MPH=5,DIRFIX_HRS=2,SHADOW=[];
+/* shadow log: what the score would have been with the measured-direction fix */
+function shadow(win,s,w,sc,rescore){if(!w||!w.dirFix)return;try{var s2=rescore(Object.assign({},w,{dirDeg:w.dirFix.dirDeg}));SHADOW.push({win:win,name:s[0],live:sc.tot,shadow:s2.tot,f:w.dirFix,liveDeg:w.dirDeg,obs:w.obs});}catch(e){}}
 const ROUGH_FT=6,ROUGH_CAP=40,GUST_W=0.5,OBS_KM=40,OBS_BUOY=0.85,ONSHORE_MAX=14,TIDEWIND_MAX=5,NOFLY_GUST=35,DIRDEG={};
 ['N','NNE','NE','ENE','E','ESE','SE','SSE','S','SSW','SW','WSW','W','WNW','NW','NNW'].forEach((d,i)=>{DIRDEG[d]=i*22.5;});
 /* degrees (wind blowing FROM) -> 16-point label */
@@ -126,6 +129,13 @@ async function ndbcWind(){try{var r=await fetch('https://www.ndbc.noaa.gov/data/
 /* use the measured wind for a window that starts within 8 hours (or is under way) when it is stronger than the forecast */
 function withObs(w,o){if(!w||!o||!w.start)return w;var t0=Date.parse(w.start),now=Date.now(),hrs=w.hrs||6;if(!(now>=t0-8*36e5&&now<t0+hrs*36e5))return w;
   var x=Object.assign({},w,{obs:{id:o.id,avg:Math.round(o.avg),gust:o.gust==null?null:Math.round(o.gust),dir:o.dir==null?null:Math.round(o.dir)}});
+  /* Dec 15 2026: the forecast direction can be plainly wrong right now (Venice: forecast SSW, station E). When a station reading of 5 mph or more
+     is over 30 degrees off the forecast, the window hours within 2 hours of now would use the measured direction; later hours keep the forecast (fronts swing the wind).
+     SHADOW MODE: this only proposes the direction (w.dirFix). Scores and posts still use the forecast; the difference is logged to data/shadow/dirfix-YYYY-MM.csv for review. */
+  var H=w.hours;if(o.dir!=null&&o.avg>=DIRFIX_MPH&&H&&H.length){var near=H.filter(h=>h.d!=null&&h.t<now+DIRFIX_HRS*36e5&&h.t+36e5>now);
+    if(near.length){var fd=near[0].d,dif=Math.abs(o.dir-fd)%360;if(dif>180)dif=360-dif;
+      if(dif>DIRFIX_DEG){var vx=0,vy=0;H.forEach(h=>{var d=near.indexOf(h)>=0?o.dir:h.d;if(d==null)return;vx+=h.sp*Math.sin(d*Math.PI/180);vy+=h.sp*Math.cos(d*Math.PI/180);});
+        if((vx||vy)&&!(o.avg>w.avg)){var nd=Math.round((Math.atan2(vx,vy)*180/Math.PI+360)%360);x.dirFix={shadow:true,hrs:near.length,measured:Math.round(o.dir),forecast:Math.round(fd),dirDeg:nd,dir:compass(nd)};}}}}
   if(o.avg>w.avg){x.avg=Math.round(o.avg);x.dirDeg=o.dir==null?w.dirDeg:Math.round(o.dir);if(x.dirDeg!=null)x.dir=compass(x.dirDeg);x.used='measured';}
   if(o.gust!=null&&(w.gust==null||o.gust>w.gust)){x.gust=Math.round(o.gust);x.used='measured';}
   return x;}
@@ -190,7 +200,9 @@ function win(P,h0,h1,fallback,i0,G){var now=Date.now();if(i0==null||i0<0)i0=-1;
   var vx=0,vy=0;W.forEach((p,k)=>{var d=DIRDEG[p.windDirection];if(d==null)return;vx+=sp[k]*Math.sin(d*Math.PI/180);vy+=sp[k]*Math.cos(d*Math.PI/180);});
   var dd=vx||vy?Math.round((Math.atan2(vx,vy)*180/Math.PI+360)%360):null;
   /* Dec 15 2026: the printed direction is the same window average the score uses (was the first hour only, which disagreed with the score when the wind swung) */
-  return {avg:Math.round(avg),dir:dd!=null?compass(dd):W[0].windDirection,dir0:W[0].windDirection,dirDeg:dd,gust:gust==null?null:Math.round(gust),front:n>=2&&before,start:W[0].startTime,hrs:fallback?undefined:W.length};}
+  var out={avg:Math.round(avg),dir:dd!=null?compass(dd):W[0].windDirection,dir0:W[0].windDirection,dirDeg:dd,gust:gust==null?null:Math.round(gust),front:n>=2&&before,start:W[0].startTime,hrs:fallback?undefined:W.length};
+  Object.defineProperty(out,'hours',{value:W.map((p,k)=>({t:Date.parse(p.startTime),sp:sp[k],d:DIRDEG[p.windDirection]})),enumerable:false});
+  return out;}
 function lv(code,s,MO,rk){var rows=SPM[rk]||[];for(var i=0;i<rows.length;i++)if(rows[i][0]===code){var P=rows[i][1];if(code==='bu'&&rk==='FL'&&s[1]<27.6)P='222333333222';return +P.charAt(MO);}return 0;}
 /* Dec 3 2026: wave period. Height alone missed how much power a swell carries. A long-period swell (over 9 s) breaks bigger and
    surges harder on the bottom than its height says, so it pulls sinkers and makes launching and landing harder: it is scored as if
@@ -271,6 +283,16 @@ function pastMigrate(){if(!fs.existsSync('data/past'))return;var files=0,nights=
     var s=SPOTS[i],rk=REG[i];Object.keys(p.days).forEach(d=>{if(pastConv(p.days[d],d,s,rk))nights++;});
     p.formula='2026-12-04';p.fix1204=1;fs.writeFileSync(pf,JSON.stringify(p));files++;});
   if(files)console.log('Past files re-scored on the Dec 4 formula: '+files+' beaches, '+nights+' nights');}
+/* shadow log rows: one per beach the measured-direction fix would have changed, plus a TOP5 row per window when the top five would differ */
+var SHADOW_DONE=false;
+function writeShadow(L){SHADOW_DONE=true;try{if(!SHADOW.length)return;var run=new Date().toISOString(),q=v=>v==null?'':/[",\n]/.test(String(v))?'"'+String(v).replace(/"/g,'""')+'"':String(v);
+  var rows=SHADOW.map(x=>[run,x.win,x.name,x.live,x.shadow,x.shadow-x.live,x.f.forecast,x.f.measured,x.obs&&x.obs.avg,x.obs&&x.obs.id,x.liveDeg,x.f.dirDeg,x.f.hrs,''].map(q).join(','));
+  ['morning','evening'].forEach(k=>{var B=(L[k]||[]).filter(r=>r&&!/shark fishing banned/i.test(r.flag||'')&&!r.redtide),sh={};SHADOW.filter(x=>x.win===k).forEach(x=>sh[x.name]=x.shadow);
+    var a=B.slice().sort((p,r)=>(r.raw!=null?r.raw:r.score)-(p.raw!=null?p.raw:p.score)).slice(0,5).map(r=>r.name),b=B.slice().sort((p,r)=>(sh[r.name]!=null?sh[r.name]:(r.raw!=null?r.raw:r.score))-(sh[p.name]!=null?sh[p.name]:(p.raw!=null?p.raw:p.score))).slice(0,5).map(r=>r.name);
+    if(a.join('|')!==b.join('|'))rows.push([run,k,'TOP5','','','','','','','','','','','live: '+a.join('; ')+' | with fix: '+b.join('; ')].map(q).join(','));});
+  fs.mkdirSync('data/shadow',{recursive:true});var f='data/shadow/dirfix-'+run.slice(0,7)+'.csv';
+  if(!fs.existsSync(f))fs.writeFileSync(f,'run_utc,window,beach,score_live,score_with_fix,change,forecast_deg,measured_deg,measured_mph,station,live_dir_deg,fix_dir_deg,hours_replaced,top5\n');
+  fs.appendFileSync(f,rows.join('\n')+'\n');console.log('Wind direction fix (shadow): '+SHADOW.length+' beach-windows where the fix applies; logged to '+f);}catch(e){console.log('Shadow log skipped: '+e.message);}}
 /* run the live job only when started directly (node score.js); the history backfill require()s this file just for score() */
 if(require.main===module)(async function(){
   await loadShared();
@@ -302,7 +324,7 @@ if(require.main===module)(async function(){
     if(!bt&&near(B,s[1],s[2],40,p=>p.wt!=null&&!isNaN(p.wt)))nSkip++;
     var sx=near(S,s[1],s[2],40,()=>true);if(bt&&sx&&Math.abs(bt.wt*9/5+32-sx.f)>6){bt=null;nSat++;}
     var wm=near(M,s[1],s[2],70,()=>true),wsrc=bw?'buoy':null;if(!bw&&wm)wsrc='model';
-    var wp=bw&&bw.wp>0?bw.wp:wm&&wm.wp>0?wm.wp:null,wd=bw&&bw.wd!=null&&!isNaN(bw.wd)?bw.wd:wm&&wm.wd!=null&&!isNaN(wm.wd)?wm.wd:null;var wt=bt?bt.wt*9/5+32:(sx?sx.f:null),wv=bw?bw.wv*3.28084:wm?wm.wv*3.28084:null;var pv=PREV[s[0]]||{},wvOld=false,wtOld=false;if(wv==null&&pv.wv!=null){wv=pv.wv;wvOld=true;}if(wt==null&&pv.wt!=null){wt=pv.wt;wtOld=true;}var sc=score(s,W[i],wv,wt,DEEP[i],MO,REG[i],TD[i],BREP[s[0]],wvOld?null:wp,wvOld?null:wd,fc),stt=st(s);
+    var wp=bw&&bw.wp>0?bw.wp:wm&&wm.wp>0?wm.wp:null,wd=bw&&bw.wd!=null&&!isNaN(bw.wd)?bw.wd:wm&&wm.wd!=null&&!isNaN(wm.wd)?wm.wd:null;var wt=bt?bt.wt*9/5+32:(sx?sx.f:null),wv=bw?bw.wv*3.28084:wm?wm.wv*3.28084:null;var pv=PREV[s[0]]||{},wvOld=false,wtOld=false;if(wv==null&&pv.wv!=null){wv=pv.wv;wvOld=true;}if(wt==null&&pv.wt!=null){wt=pv.wt;wtOld=true;}var sc=score(s,W[i],wv,wt,DEEP[i],MO,REG[i],TD[i],BREP[s[0]],wvOld?null:wp,wvOld?null:wd,fc),stt=st(s);shadow('evening',s,W[i],sc,ww=>score(s,ww,wv,wt,DEEP[i],MO,REG[i],TD[i],BREP[s[0]],wvOld?null:wp,wvOld?null:wd,fc));
     return {name:s[0],id:IDS[i],lat:s[1],lon:s[2],w:W[i],wv:wv==null?null:Math.round(wv*10)/10,wt:wt==null?null:Math.round(wt*10)/10,d10:DEEP[i].d10,dc:DEEP[i].c,wp:wp,wd:wd==null?undefined:Math.round(wd),wsrc:wsrc,tsrc:bt?'buoy '+(bt.id||''):sx?'satellite':wtOld?'last good reading':null,wvOld:wvOld||undefined,score:sc.tot,raw:sc.tot,parts:sc.b,sharks:sc.list,maybe:sc.maybe,release:sc.rel,bait:sc.bait,tide:TD[i]||undefined,baitRep:BREP[s[0]]?BREP[s[0]].counts:undefined,baitTr:BREP[s[0]]&&BREP[s[0]].trusted||undefined,baitW:BREP[s[0]]&&BREP[s[0]].w||undefined,
       seasonal:SEAS[i]||undefined,flag:LBAN[i]?'shark fishing banned here ('+LBAN[i]+')':BAN[stt]?'drone drops banned in '+stt:PARK[s[0]]&&!PRIV[s[0]]?'no drones ('+PARK[s[0]]+')':'',note:!LBAN[i]&&!BAN[stt]&&PARK[s[0]]&&PRIV[s[0]]?'launch from private property only ('+PARK[s[0]]+')':''};});
   console.log('Water temp: '+nSkip+' beaches skipped a station behind or beside the beach; '+nSat+' buoy readings dropped for disagreeing with the satellite by more than 6F');
@@ -335,6 +357,7 @@ if(require.main===module)(async function(){
   console.log('Top 5:');top.forEach((r,i)=>console.log((i+1)+'. '+r.name+' '+r.score));console.log('Forecast failures: '+fails);
   /* morning runs only: score this morning's 5-11 AM window. Wrapped so a problem here never touches the evening results above. */
   if(AM_RUN){try{await mornings(R,AMW,MO,BREP);}catch(e){console.log('Morning scores skipped: '+e.message);}}
+  if(!SHADOW_DONE)writeShadow({evening:R});
 })();
 
 /* Morning Drop Score: same formula as the evening, fed the 5-11 AM wind, front and high tide; surf, water temp, sharks, bait and deep water are shared.
@@ -344,15 +367,16 @@ async function mornings(R,AMW,MO,BREP){
   async function tw(){while(j<SPOTS.length){var k=j++,s=SPOTS[k];if(!AMW[k])continue;var st0=near(TST,s[1],s[2],30,()=>true)||near(TSTX,s[1],s[2],30,()=>true)||near(TST.concat(TSTX),s[1],s[2],60,()=>true);if(!st0)continue;
     var had=Object.keys(TCACHE).length;try{TA[k]=await tideHi(st0,AMW[k].start,AMW[k].hrs);}catch(e){}if(Object.keys(TCACHE).length>had)await sleep(150);}}
   await Promise.all([tw(),tw(),tw(),tw()]);
-  var A=R.map((r,i)=>{var w=AMW[i];if(!w)return null;var s=SPOTS[i],sc=score(s,w,r.wv,r.wt,DEEP[i],MO,REG[i],TA[i],BREP[s[0]],r.wvOld?null:r.wp,r.wvOld?null:r.wd,CLB[i]&&CLB[i].faces);
+  var A=R.map((r,i)=>{var w=AMW[i];if(!w)return null;var s=SPOTS[i],sc=score(s,w,r.wv,r.wt,DEEP[i],MO,REG[i],TA[i],BREP[s[0]],r.wvOld?null:r.wp,r.wvOld?null:r.wd,CLB[i]&&CLB[i].faces);shadow('morning',s,w,sc,ww=>score(s,ww,r.wv,r.wt,DEEP[i],MO,REG[i],TA[i],BREP[s[0]],r.wvOld?null:r.wp,r.wvOld?null:r.wd,CLB[i]&&CLB[i].faces));
     return {name:r.name,id:r.id,lat:r.lat,lon:r.lon,w:w,wv:r.wv,wt:r.wt,d10:r.d10,dc:r.dc,score:sc.tot,raw:sc.tot,parts:sc.b,sharks:sc.list,maybe:sc.maybe,release:sc.rel,bait:sc.bait,
       tide:TA[i]||undefined,clarity:r.clarity,redtide:r.redtide,flag:r.flag,note:r.note};}).filter(Boolean);
-  if(A.length<R.length/2){console.log('Morning scores skipped: only '+A.length+' beaches had a morning forecast');return;}
+  if(A.length<R.length/2){console.log('Morning scores skipped: only '+A.length+' beaches had a morning forecast');writeShadow({evening:R});return;}
   var first=A.find(a=>a.w&&a.w.start);
   fs.writeFileSync('data/best-mornings.json',JSON.stringify({updated:new Date().toISOString(),window:'5-11 AM',month:MO,windowStart:first?first.w.start:null,beaches:A}));
   var top=A.filter(r=>!/shark fishing banned/i.test(r.flag||'')&&!r.redtide).sort((a,b)=>b.raw-a.raw).slice(0,5);
   try{require('./images.js')(top,'data/post/am',{am:true});console.log('Morning post images drawn');}catch(e){console.log('Morning post images skipped: '+e.message);}
-  console.log('Morning Top 5 (5-11 AM):');top.forEach((r,i)=>console.log((i+1)+'. '+r.name+' '+r.score));}
+  console.log('Morning Top 5 (5-11 AM):');top.forEach((r,i)=>console.log((i+1)+'. '+r.name+' '+r.score));
+  writeShadow({morning:A,evening:R});}
 
 /* daily history: one row per beach per day in data/history/YYYY-MM.csv.
    Noon-5 PM Eastern: each run saves (a later run that day replaces that day's rows; the last one is nearest tonight's window).
