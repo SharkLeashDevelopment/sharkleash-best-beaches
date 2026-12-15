@@ -1,0 +1,54 @@
+/* SharkLeash conditions page: simpler layout, version 1.0 (Dec 15, 2026)
+   Works next to the existing layout embed (v2, SL_LAYOUT), which still orders the results.
+   1. One pinned bar: the "Updated · Get SharkLeash · Night · Refresh" bar (#slrf) no longer follows you down the page.
+      It stays at the top where it sits; the site menu is the only thing pinned.
+   2. One beach picker: the second picker inside the conditions (List / Map tabs, state and beach dropdowns) folds into
+      "Change beach (list or map)". The big "Check where I am / Pick a beach" box at the top is the picker; tapping
+      "Pick a beach" opens the fold. My beaches stays visible.
+   3. "More for this beach": the extras under the results (beach mode, past years, share and copy buttons, the data
+      sources note) fold into one tap-to-open section. Reports (water, grass, bait), the rules and the alerts stay out.
+   Loaded on the Shark Conditions page as a Webflow registered script (jsDelivr, pinned to a commit, with an integrity hash). */
+(function(){
+  if(window.__slLayout3)return;window.__slLayout3=1;
+  var $=function(i){return document.getElementById(i);};
+  function ev(n,p){try{if(window.gtag)gtag('event',n,p||{});}catch(e){}}
+  var SUM='cursor:pointer;padding:13px 16px;margin:10px 0;border-radius:14px;border:1px solid rgba(110,231,255,.4);background:rgba(110,231,255,.07);color:#fff;font:800 15px -apple-system,Segoe UI,Arial,sans-serif;list-style-position:inside';
+  function fold(id,label){var d=$(id);if(d)return d;d=document.createElement('details');d.id=id;var s=document.createElement('summary');s.textContent=label;s.style.cssText=SUM;d.appendChild(s);
+    d.addEventListener('toggle',function(){if(d.open)ev('layout_fold_open',{fold:id});});return d;}
+
+  /* 1. the second pinned bar stays put */
+  if(!$('sll3-css')){var c=document.createElement('style');c.id='sll3-css';
+    c.textContent='#slrf.fl{position:static!important;top:auto!important;left:auto!important;right:auto!important;transform:none!important;box-shadow:none!important;width:auto!important}';
+    document.head.appendChild(c);}
+
+  /* 2. one beach picker */
+  function picker(){var mc=$('slmc'),ctl=mc&&mc.querySelector('.ctl');if(!ctl)return;
+    var d=fold('sll3-pick','🔎 Change beach (list or map)');
+    var parts=[mc.querySelector('.sltabs'),ctl,$('slmc-mapslot')].filter(Boolean);
+    if(!d.parentNode)parts[0].parentNode.insertBefore(d,parts[0]);
+    parts.forEach(function(p){if(p.parentNode!==d)d.appendChild(p);});
+    /* first visit with no beach loaded yet: open */
+    if(!(window.SLMC_LAST&&window.SLMC_LAST.beach)&&!d.__seen){d.open=true;}d.__seen=1;}
+  /* "Pick a beach" (top box), and anything that scrolls to the picker, opens it */
+  document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('button,a');if(!b)return;
+    if(/pick a beach|change beach|pick a state/i.test(b.textContent||'')){var d=$('sll3-pick');if(d&&!d.contains(b))d.open=true;}},true);
+
+  /* 3. More for this beach */
+  var MORE=['slbm-top','sllay-past','slshare','sl-tt-copy','sl-grp-copy','slbmb'];
+  function more(){var out=$('slmc-out'),mc=$('slmc');if(!out||!mc)return;
+    var items=MORE.map($).filter(Boolean),foot=mc.querySelector(':scope > p.foot');if(foot)items.push(foot);
+    if(!items.length)return;
+    var d=fold('sll3-more','➕ More for this beach: past years, share, beach mode');
+    /* the fold sits right after the results block */
+    if(d.parentNode!==mc||d.previousElementSibling!==out)mc.insertBefore(d,out.nextSibling);
+    items.forEach(function(e){if(e.parentNode!==d)d.appendChild(e);});}
+
+  var busy=false;
+  function all(){if(busy)return;busy=true;try{picker();more();}catch(e){}busy=false;}
+  window.addEventListener('slmc:conditions',function(){setTimeout(all,100);setTimeout(all,1700);setTimeout(all,4200);});
+  (function boot(n){if(!$('slmc')||!$('slmc-out')){if(n<80)setTimeout(function(){boot(n+1);},250);return;}
+    all();setTimeout(all,1700);setTimeout(all,4200);
+    /* the older layout embed re-appends some of these to the results on each refresh: fold them back */
+    if('MutationObserver' in window){var t=null;new MutationObserver(function(){clearTimeout(t);t=setTimeout(all,120);}).observe($('slmc-out'),{childList:true});}
+    ev('layout3_ready',{});})(0);
+})();
