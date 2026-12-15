@@ -18,7 +18,8 @@
 
   /* 1. the second pinned bar stays put */
   if(!$('sll3-css')){var c=document.createElement('style');c.id='sll3-css';
-    c.textContent='#slrf.fl{position:static!important;top:auto!important;left:auto!important;right:auto!important;transform:none!important;box-shadow:none!important;width:auto!important}';
+    c.textContent='#slrf.fl{position:static!important;top:auto!important;left:auto!important;right:auto!important;transform:none!important;box-shadow:none!important;width:auto!important}'
+      +'#slrf.fl #slrf-up{display:none!important}'; /* its back-to-top button only makes sense while the bar floats */
     document.head.appendChild(c);}
 
   /* 2. one beach picker */
