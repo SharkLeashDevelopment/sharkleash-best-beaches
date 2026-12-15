@@ -9,6 +9,8 @@
    4. Reviews: the first review is already in the hero, so the proof badges repeat less; extra reviews fold.
    5. Videos: the first two stay; the rest fold into "More catch videos".
    6. Coastal Drop and apparel move to a "More from SharkLeash" spot near the bottom.
+   1.5: headline "...Cleaner Drops and Smoother Releases" again (David: "I like releases"); the line under it says the barbless hook
+        "comes out fast" so release isn't said twice.
    1.4: headline back to "...Cleaner Drops and Smoother Landings"; the line under it names the barbless circle hook
         "for a quick, clean release" (David, Dec 15: mention the barbless hook in the line under the headline).
    1.3: headline "The Shark Rig Built for Cleaner Drops and Smoother Releases" (David, Dec 15: barbless hooks, letting it go);
@@ -44,9 +46,9 @@
     ch.forEach(function(x){x.nodeValue=x.nodeValue.replace(/\b85\+/g,'100+');});
     /* 1. hero */
     var h=$('.sl-hero__content');
-    if(h){var h1=$('h1',h);if(h1&&!h1.__s){h1.textContent='The Shark Rig Built for Cleaner Drops and Smoother Landings';h1.classList.add('slh2-h1');h1.__s=1;}
+    if(h){var h1=$('h1',h);if(h1&&!h1.__s){h1.textContent='The Shark Rig Built for Cleaner Drops and Smoother Releases';h1.classList.add('slh2-h1');h1.__s=1;}
       /* 1.4: the line under the headline names the barbless hook (David, Dec 15) */
-      var sub=$('.sl-subhead',h);if(sub&&!sub.__s){sub.textContent='A ready-to-fish shark rig for beach, kayak and drone drops: red loop handle, 550 lb red mono leader, a replaceable bite section, and a barbless circle hook for a quick, clean release.';sub.__s=1;}
+      var sub=$('.sl-subhead',h);if(sub&&!sub.__s){sub.textContent='A ready-to-fish shark rig for beach, kayak and drone drops: red loop handle, 550 lb red mono leader, a replaceable bite section, and a barbless circle hook that comes out fast.';sub.__s=1;}
       var pr=$('.sl-proof',h);if(pr&&!pr.__s){pr.innerHTML='<span>✓ 100+ sharks landed</span> <span>✓ No reported break-offs</span>';pr.__s=1;}
       var law=$('.sl-lawcard',h),buy=$('.sl-buy-card',h);if(law&&buy&&buy.nextElementSibling!==law)buy.parentNode.insertBefore(law,buy.nextSibling);}
     /* 3. one science section */
