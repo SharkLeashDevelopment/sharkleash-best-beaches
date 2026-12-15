@@ -3,6 +3,7 @@
    1.2: the Shark Sage badge (a wizard in David's hammerhead shark hat, web/shark-sage.svg) for the top level.
    1.3: the Local Expert badge (a lighthouse, web/local-expert.svg) the Beach Scout badge (binoculars, web/beach-scout.svg) and the Regular badge (a bent surf rod, web/regular.svg).
    1.4: a level strip above "How's your beach tonight?" (#slbt): badge, level, points, progress, this week / this month / since.
+   1.6.1: clearer sign-in wording (optional, nothing shown publicly, check spam).
    1.6: optional "Save your points" sign-in in the panel (Google or an emailed link, via Firebase Auth loaded only when used).
         Signing in links this phone to the account in the Points script, so the account's points cover every phone it used.
    Loaded on the Shark Conditions page as a Webflow registered script (jsDelivr, pinned to a commit, with an integrity hash).
@@ -137,9 +138,11 @@
       .then(function(m){var app=m[0].initializeApp(FB,'slpoints');return {A:m[1],auth:m[1].getAuth(app)};}).catch(function(e){fbP=null;throw e;});return fbP;}
   function saveBox(j){var acct=ls('sl_acct');
     if(j.account)return '<div class="ok">✅ <b>Saved to your account</b>'+(acct?' ('+E(acct)+')':'')+'. Your points follow you to any phone'+(j.phones>1?' · counting '+j.phones+' phones':'')+'. On a new phone, open this panel and sign in the same way.</div>';
-    return '<div class="sv"><h4>💾 Save your points</h4><p>Sign in so your points and level follow you to a new phone and survive clearing your browser. Optional. Reporting stays anonymous and one tap.</p>'
+    return '<div class="sv"><h4>💾 Save your points (optional)</h4><p>Sign in once and your points and level follow you to any phone or computer, even if you clear your browser. You only do it once on each device.</p>'
+      +'<p class="pv">🔒 Your name, email and fishing spots are never shown to anyone. Your reports stay anonymous, and you can keep reporting without signing in.</p>'
       +'<div class="bt"><button type="button" class="gg">Continue with Google</button></div>'
       +'<div class="bt"><input type="email" class="ei" placeholder="or your email" autocomplete="email" inputmode="email" aria-label="Your email"><button type="button" class="em">Email me a link</button></div>'
+      +'<p class="pv">No Google? Type your email and we’ll send a sign-in link from noreply@sharkleash.firebaseapp.com. Not there in a minute? Check spam or junk.</p>'
       +'<div class="st" role="status"></div></div>';}
   function wireSave(m){var box=m.querySelector('.sv');if(!box)return;var st=box.querySelector('.st');
     function say(t,er){st.textContent=t;st.className='st'+(er?' er':'');}
@@ -153,7 +156,7 @@
       if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)){say('Type your email first.',true);return;}
       say('Sending…');ev('points_signin_start',{method:'email'});
       fb().then(function(f){return f.A.sendSignInLinkToEmail(f.auth,em,{url:location.origin+location.pathname+'?slsignin=1',handleCodeInApp:true});})
-        .then(function(){ls('sl_signin_email',em);say('Check your email for a sign-in link (from noreply@sharkleash.firebaseapp.com; look in spam too). Open it on this phone and your points are saved.');ev('points_signin_sent',{});})
+        .then(function(){ls('sl_signin_email',em);say('Sent! Open the email from noreply@sharkleash.firebaseapp.com on this same device and tap the link. Not in your inbox? Check spam or junk.');ev('points_signin_sent',{});})
         .catch(function(e){say('Couldn’t send the link. Check the address and try again.',true);ev('points_signin_fail',{method:'email',code:e&&e.code||''});});});}
   function maskE(e){var m=/^(.)[^@]*(@.+)$/.exec(e||'');return m?m[1]+'•••'+m[2]:'';}
   function linkUser(u,how){return u.getIdToken().then(function(t){
