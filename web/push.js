@@ -70,6 +70,7 @@
   if (ls('sl_push_on') === '1') FM.getToken().then(function (r) { send(r.token); }).catch(function () {});
 
   // the card
+  var opened = false;
   function card() {
     if (document.getElementById('slpush')) return;
     var anchor = document.getElementById('slbt'); // "How's your beach tonight?"
@@ -79,7 +80,7 @@
     var el = document.createElement('div');
     el.id = 'slpush';
     el.style.cssText = 'margin:10px 0;padding:12px 14px;border-radius:10px;background:#ecfeff;border:1px solid #a5f3fc;font:15px/1.4 -apple-system,Segoe UI,Roboto,sans-serif;color:#0f172a';
-    el.innerHTML = on
+    var full = on
       ? '<b>🔔 Alerts on for ' + esc(b0) + '.</b> You\'ll get a notification the night it hits <b>' + minScore() + '+</b>. <a href="#" id="slpush-off" style="color:#0e7490">Turn off</a>'
       : b0 ? '<b>🔔 Get a free alert when ' + esc(b0) + ' hits ' + minScore() + '+ tonight.</b> <button id="slpush-on" style="margin-left:6px;padding:6px 12px;border:0;border-radius:8px;background:#0e7490;color:#fff;font-weight:600">Turn on</button>'
       : '<b>🔔 Free Drop Score alerts on this phone.</b> Pick your beach first, then turn this on.';
@@ -88,8 +89,15 @@
       return '<button data-slmin="' + m + '" style="margin:0 4px;padding:5px 12px;border-radius:8px;font-weight:600;border:1px solid #0e7490;' +
         (sel ? 'background:#0e7490;color:#fff' : 'background:#fff;color:#0e7490') + '">' + m + '+</button>';
     }).join('') + '</div>';
-    if (b0) el.insertAdjacentHTML('beforeend', pick);
+    if (b0) full += pick;
+    // collapsed by default: one line that opens the card
+    var head = on ? '🔔 <b>Alerts on</b> · ' + esc(b0) + ' · ' + minScore() + '+' : '🔔 <b>Free Drop Score alerts</b>';
+    el.style.padding = '8px 14px';
+    el.innerHTML = '<div id="slpush-head" role="button" style="cursor:pointer;display:flex;justify-content:space-between;align-items:center">' +
+      '<span>' + head + '</span><span style="color:#0e7490;font-weight:700">' + (opened ? '▴' : '▾') + '</span></div>' +
+      (opened ? '<div style="margin-top:8px">' + full + '</div>' : '');
     anchor.parentNode.insertBefore(el, anchor.nextSibling);
+    el.querySelector('#slpush-head').onclick = function () { opened = !opened; ev('push_card', { open: opened }); redraw(); };
     Array.prototype.forEach.call(el.querySelectorAll('[data-slmin]'), function (x) {
       x.onclick = function () { setMin(+x.getAttribute('data-slmin')).then(redraw); };
     });
