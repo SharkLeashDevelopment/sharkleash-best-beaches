@@ -84,4 +84,13 @@
   function redraw() { var el = document.getElementById('slpush'); if (el) el.remove(); card(); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', card); else card();
   setTimeout(card, 2500); // the beach picker builds late
+  // follow the beach on screen: when alerts are off and the angler picks another beach,
+  // the card switches to it
+  var shown = null;
+  setInterval(function () {
+    if (ls('sl_push_on') === '1') return;
+    var b = cur() || favs()[0] || '';
+    if (shown === null) { shown = b; return; }
+    if (b !== shown) { shown = b; redraw(); }
+  }, 1000);
 })();
