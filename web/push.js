@@ -47,6 +47,13 @@
     }).then(function (r) { ev('push_on', { beach: beach(), min: minScore() }); return send(r.token); });
   }
 
+  function setMin(m) {
+    ls('sl_push_min', String(m));
+    ev('push_min', { min: m });
+    if (ls('sl_push_on') !== '1') return Promise.resolve();
+    return FM.getToken().then(function (r) { return send(r.token); }).catch(function () {});
+  }
+
   function disable() {
     ls('sl_push_on', '0');
     ev('push_off');
@@ -76,7 +83,16 @@
       ? '<b>🔔 Alerts on for ' + esc(b0) + '.</b> You\'ll get a notification the night it hits <b>' + minScore() + '+</b>. <a href="#" id="slpush-off" style="color:#0e7490">Turn off</a>'
       : b0 ? '<b>🔔 Get a free alert when ' + esc(b0) + ' hits ' + minScore() + '+ tonight.</b> <button id="slpush-on" style="margin-left:6px;padding:6px 12px;border:0;border-radius:8px;background:#0e7490;color:#fff;font-weight:600">Turn on</button>'
       : '<b>🔔 Free Drop Score alerts on this phone.</b> Pick your beach first, then turn this on.';
+    var mm = minScore(), pick = '<div style="margin-top:8px">Alert me at: ' + [70, 80, 90].map(function (m) {
+      var sel = m === mm;
+      return '<button data-slmin="' + m + '" style="margin:0 4px;padding:5px 12px;border-radius:8px;font-weight:600;border:1px solid #0e7490;' +
+        (sel ? 'background:#0e7490;color:#fff' : 'background:#fff;color:#0e7490') + '">' + m + '+</button>';
+    }).join('') + '</div>';
+    if (b0) el.insertAdjacentHTML('beforeend', pick);
     anchor.parentNode.insertBefore(el, anchor.nextSibling);
+    Array.prototype.forEach.call(el.querySelectorAll('[data-slmin]'), function (x) {
+      x.onclick = function () { setMin(+x.getAttribute('data-slmin')).then(redraw); };
+    });
     var b = document.getElementById('slpush-on'), o = document.getElementById('slpush-off');
     if (b) b.onclick = function () { b.disabled = true; enable().then(redraw, function () { b.disabled = false; el.insertAdjacentHTML('beforeend', '<div style="margin-top:6px;color:#b91c1c">Notifications are off for SharkLeash. Turn them on in your phone\'s Settings, then try again.</div>'); }); };
     if (o) o.onclick = function (e) { e.preventDefault(); disable().then(redraw); };
