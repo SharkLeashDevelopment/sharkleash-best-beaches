@@ -147,7 +147,7 @@
      have Alerts (the Alerts page saves sl_alerts_t). Links to /alerts with this beach picked. */
   function alertsOffer(){if(ls('sl_alerts_t'))return '';var c=window.SLMC_LAST||{},b=c.beachId||'',nm=String(c.beach||'').replace(/,\s*[A-Z]{2}$/,'');
     return '<div class="sv" style="margin:10px 0 0"><p><b>🔔 Want us to watch '+(nm?E(nm):'your beach')+' for you?</b> SharkLeash Alerts emails you when it hits the Drop Score you pick, '
-      +'plus a heads-up when shark rules change nearby. $4.99/month, cancel anytime. Your points stay saved either way.</p>'
+      +'plus a heads-up when shark rules change nearby. $5.99/month, cancel anytime. Your points stay saved either way.</p>'
       +'<div class="bt"><a class="al" href="/alerts?'+(b?'b='+encodeURIComponent(b)+'&':'')+'utm_source=points&utm_medium=app&utm_campaign=after_signin" '
       +'style="display:inline-block;padding:10px 14px;border-radius:12px;background:linear-gradient(135deg,#ff2b2b,#ff6a00);color:#fff;font-weight:800;text-decoration:none">See Alerts →</a></div></div>';}
   document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('#slpts-m a.al');if(a)ev('alerts_offer_click',{from:'points_saved'});},true);
