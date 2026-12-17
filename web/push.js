@@ -30,7 +30,8 @@
 
   function send(token) {
     var body = { action: 'push_register', token: token, platform: CAP.getPlatform(), device: dev(), beach: beach(), min: minScore(), on: ls('sl_push_on') === '1' };
-    var sig = JSON.stringify([body.token, body.beach, body.min, body.on]);
+    if (ls('sl_alerts_t')) body.t = ls('sl_alerts_t');
+    var sig = JSON.stringify([body.token, body.beach, body.min, body.on, body.t || '']);
     if (sig === ls('sl_push_sent')) return Promise.resolve();
     return fetch(PUSH_API, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify(body) })
       .then(function (r) { return r.json(); })
@@ -69,6 +70,22 @@
   });
   if (ls('sl_push_on') === '1') FM.getToken().then(function (r) { send(r.token); }).catch(function () {});
 
+  // email Alerts subscribers who linked this phone: the phone follows their subscription (one set of settings)
+  var API_GET = PUSH_API + '?action=get&t=', subInfo = null, subFor = '';
+  function prettyBeach(id) { var m = String(id || '').match(/^(.*)-([a-z]{2})$/); return m ? m[1].replace(/-/g, ' ').replace(/\b\w/g, function (c) { return c.toUpperCase(); }) + ', ' + m[2].toUpperCase() : ''; }
+  function areaLine(p) { var h = prettyBeach(p.homeBeach); return p.scopeType === 'state' ? 'all of ' + h.slice(-2) : p.scopeType === 'radius' ? h + ' + ' + p.radiusMi + ' mi' : h; }
+  function loadSub() {
+    var t = ls('sl_alerts_t'); if (!t) { subInfo = null; return; }
+    if (subFor === t) return; subFor = t;
+    fetch(API_GET + encodeURIComponent(t)).then(function (r) { return r.json(); }).then(function (j) {
+      subInfo = j && j.ok && /^(active|comp)$/.test(j.status) && j.prefs && j.prefs.scoreOn ? j.prefs : null; redraw();
+    }).catch(function () {});
+  }
+  window.addEventListener('sl:alerts-linked', function () {
+    loadSub(); if (ls('sl_push_on') === '1') FM.getToken().then(function (r) { send(r.token); }).catch(function () {});
+  });
+  loadSub();
+
   // the card
   var opened = false;
   function card() {
@@ -90,8 +107,16 @@
         (sel ? 'background:#0e7490;color:#fff' : 'background:#fff;color:#0e7490') + '">' + m + '+</button>';
     }).join('') + '</div>';
     if (b0) full += pick;
+    if (subInfo) { // linked: no separate beach or score here; it uses the email Alerts settings
+      b0 = areaLine(subInfo);
+      full = (on ? '<b>🔔 Phone alerts on.</b> ' : '<b>🔔 Get your email alerts on this phone too.</b> ') +
+        'Same area and score as your email alerts: <b>' + esc(b0) + ' · ' + subInfo.threshold + '+</b>. ' +
+        '<a href="/alerts?src=app" style="color:#0e7490">Change them</a> and both follow.<div style="margin-top:8px">' +
+        (on ? '<a href="#" id="slpush-off" style="color:#0e7490">Turn off phone alerts</a>' : '<button id="slpush-on" style="padding:6px 12px;border:0;border-radius:8px;background:#0e7490;color:#fff;font-weight:600">Turn on</button>') + '</div>';
+    }
     // collapsed by default: one line that opens the card
-    var head = on ? '🔔 <b>Alerts on</b> · ' + esc(b0) + ' · ' + minScore() + '+' : '🔔 <b>Free Drop Score alerts</b>';
+    var head = subInfo ? (on ? '🔔 <b>Alerts on</b> · ' + esc(b0) + ' · ' + subInfo.threshold + '+' : '🔔 <b>Phone alerts for your area</b>')
+      : on ? '🔔 <b>Alerts on</b> · ' + esc(b0) + ' · ' + minScore() + '+' : '🔔 <b>Free Drop Score alerts</b>';
     el.style.padding = '8px 14px';
     el.innerHTML = '<div id="slpush-head" role="button" style="cursor:pointer;display:flex;justify-content:space-between;align-items:center">' +
       '<span>' + head + '</span><span style="color:#0e7490;font-weight:700">' + (opened ? '▴' : '▾') + '</span></div>' +
@@ -112,7 +137,7 @@
   // the card switches to it
   var shown = null;
   setInterval(function () {
-    if (ls('sl_push_on') === '1') return;
+    if (ls('sl_push_on') === '1' || subInfo) return;
     var b = cur() || favs()[0] || '';
     if (shown === null) { shown = b; return; }
     if (b !== shown) { shown = b; redraw(); }

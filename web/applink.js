@@ -22,6 +22,7 @@
     var a = document.getElementById('slaln');
     if (a) { a.className = 'mine'; a.href = MANAGE + '?src=nudge'; a.innerHTML = '🔔 Your SharkLeash alerts <span class="ar">›</span>'; }
     var w = document.getElementById('sllink'); if (w) w.remove();
+    try { window.dispatchEvent(new Event('sl:alerts-linked')); } catch (e) {} // phone alerts switch to the email settings
   }
   function add() {
     if (ls('sl_alerts_t')) return;
