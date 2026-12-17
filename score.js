@@ -6,8 +6,10 @@ const fs = require('fs');
 var SPX={sk:{n:'Silky',t:[70,88]},bn:{n:'Blacknose',t:[70,88]},sb:{n:'Sandbar',t:[58,82]},st:{n:'Sand tiger',t:[55,76]},du:{n:'Dusky',t:[62,80]},bt:{n:'Blacktip',t:[68,86]},sp:{n:'Spinner',t:[68,86]},
   sn:{n:'Atlantic sharpnose',t:[66,88]},bo:{n:'Bonnethead',t:[68,90]},ft:{n:'Finetooth',t:[70,88]},bu:{n:'Bull',t:[70,92]},le:{n:'Lemon',t:[70,90]},
   ti:{n:'Tiger',t:[72,90]},nu:{n:'Nurse',t:[72,90]},sh:{n:'Scalloped hammerhead',t:[72,88]},gh:{n:'Great hammerhead',t:[72,88]},
-  sm:{n:'Smooth dogfish',t:[50,72]},sd:{n:'Spiny dogfish',t:[40,64]}};
-var PROT_ALL=['sb','st','du'],PROT_ST={FL:['le','ti','sh','gh']};
+  sm:{n:'Smooth dogfish',t:[50,72]},sd:{n:'Spiny dogfish',t:[40,64]},
+  /* Dec 17 2026 (David): white sharks, shown and counted wherever they can bite a line */
+  wh:{n:'White shark',t:[54,75]}};
+var PROT_ALL=['sb','st','du','wh'],PROT_ST={FL:['le','ti','sh','gh']};
 // Beaches, depth, species tables and drone-ban states come from the shared data file (edit them there, not here):
 const DATA_URL='https://raw.githubusercontent.com/SharkLeashDevelopment/sharkleash-data/main/shark-data.json';
 var SPOTS=[],IDS=[],SPM={},DEEP=[],BAN={},REG=[],LBAN=[],PBAN=[],SEAS=[],CLB=[],BAIT={},BAITN={};
@@ -74,7 +76,8 @@ function gridAt(vals,t){if(!vals)return null;for(var i=0;i<vals.length;i++){var 
 /* Dec 7 2026: dusky added as a target (anglers target them and they run well past 4 ft). Tiger gets a preferred water temp (PREF):
    full points from 75 to 84 F, sliding to half points at the edges of its 72-90 range (tagging: most time at 73-79 F off Western Australia,
    79-86 F off Brazil). TARGETS_1204 and OLDF keep the Dec 4 formula available for converting history. */
-const TARGETS=['bt','sp','bu','ti','le','gh','sh','sb','st','nu','du'],TARGETS_1204=['bt','sp','bu','ti','le','gh','sh','sb','st','nu'],NOTARGET_CAP=50;
+/* Dec 17 2026 (David): the score is the chance of catching a shark, any shark that can bite a shark rig, protected or not. White sharks count too. */
+const TARGETS=['bt','sp','bu','ti','le','gh','sh','sb','st','nu','du','wh'],TARGETS_1204=['bt','sp','bu','ti','le','gh','sh','sb','st','nu'],NOTARGET_CAP=50;
 const PREF={ti:[75,84]};var OLDF=false;
 function prefF(code,wt,t){var p=PREF[code];if(OLDF||!p||wt==null||(wt>=p[0]&&wt<=p[1]))return 1;
   return wt<p[0]?1-0.5*Math.min(1,(p[0]-wt)/Math.max(1,p[0]-t[0])):1-0.5*Math.min(1,(wt-p[1])/Math.max(1,t[1]-p[1]));}
@@ -254,7 +257,7 @@ function score(s,w,wv,wt,dp,MO,rk,tide,brep,wp,wd,faces){var b={};rk=rk||st(s);
 const OLD_CAL={"ME":{"st":"000000111000"},"NH":{"st":"000000111000"},"MA":{"sb":"000012332100","st":"000001332100"},"RI":{"sb":"000001332100","st":"000001221000"},"CT":{"sb":"000001221000","st":"000001221000"},"NY":{"sb":"000012333100","st":"000012332100","bt":"000000012100"},"NJ":{"sb":"000012333210","st":"000012333210","bt":"000000012100","sp":"000000012100"},"DE":{"st":"000123333210","sb":"000123333210"},"MD":{"sb":"000013333210","st":"000123332100","bt":"000000112100"},"VA":{"sb":"000123333210","st":"000122221100","bt":"000001221100","sh":"000001221000"},"NC":{"bt":"000123333210","st":"112211000111","sp":"000012222100","bu":"000001222100","ti":"000001111100"},"SC":{"bt":"001233333210","sb":"000122332100","sp":"000122222100","bu":"000012222100","sh":"000012221000","st":"111100000011"},"GA":{"bt":"001233333210","sb":"000112221100","bu":"000012222100","sp":"000122222100","st":"111000000011","sh":"000012221000"},"FL":{"le":"332100000123","sp":"332100000123","sb":"221100000012","gh":"112210000000","sh":"000122221000"},"FL-PAN":{"bt":"001233333210","sp":"000123333210","bu":"001233333210","ti":"000112222210","le":"000011111000","gh":"000111111000","sh":"000011111000","sb":"000011111000","nu":"000001111000"},"FL-SW":{"sh":"000111111000"},"AL":{"bt":"001233333210","sp":"000123333210","bu":"001233333210","ti":"000112222210","le":"000001111000","gh":"000011111000","sh":"000011111000","sb":"000011111000","nu":"000001110000"},"MS":{"bt":"000123333210","sp":"000012222210","bu":"001233333210","ti":"000001111100","gh":"000001110000","sh":"000012221000","sb":"000001110000"},"LA":{"bt":"001233333210","sp":"000123333210","bu":"012333333221","ti":"000012222100","gh":"000011111000","sh":"000122332100","sb":"000011111000"},"TX":{"bt":"001233333210","sp":"001233332100","bu":"011233333221","ti":"000112333210","le":"000011111000","gh":"000112222100","sh":"000122331000","sb":"221110001122"}};
 function oldLv(code,s,MO,rk){var o=OLD_CAL[rk];if(o&&o[code])return +o[code].charAt(MO);return lv(code,s,MO,rk);}
 function oldParts(s,wt,MO,rk){rk=rk||st(s);var t=wt==null?8:(wt>=66&&wt<=82)?20:Math.max(0,Math.round(20-2*(wt<66?66-wt:wt-82))),sum=0;
-  (SPM[rk]||[]).forEach(r=>{var l=oldLv(r[0],s,MO,rk),sp=SPX[r[0]];if(!l||!sp)return;if(wt!=null&&(wt<sp.t[0]||wt>sp.t[1]))return;sum+=l===3?3:l===2?2:0.5;});
+  (SPM[rk]||[]).forEach(r=>{var l=oldLv(r[0],s,MO,rk),sp=r[0]==='wh'?null:SPX[r[0]];if(!l||!sp)return;if(wt!=null&&(wt<sp.t[0]||wt>sp.t[1]))return;sum+=l===3?3:l===2?2:0.5;});
   var bt=BAIT[rk]||BAIT[st(s)],bsum=0;if(!bt)return t+Math.round(25*Math.min(1,sum/10));
   bt.forEach(r=>{var l=+r[1].charAt(MO);if(l)bsum+=l===3?3:l===2?2:0.5;});return t+Math.round(15*Math.min(1,sum/10))+Math.round(10*Math.min(1,bsum/8)*t/20);}
 function pastConv(v,d,s,rk){if(!v||v[0]==null)return false;var MO=+d.slice(5,7)-1,wt=v[4];
