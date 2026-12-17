@@ -8,7 +8,7 @@
   var tries = 0, picked = false, sel = null;
   function chips() { return Array.prototype.slice.call(document.querySelectorAll('#slm-chips button')); }
   function current() { var b = chips().filter(function (x) { return x.getAttribute('aria-pressed') === 'true'; })[0]; return b ? b.textContent.trim() : ''; }
-  function syncSel() { if (sel) { var c = current(); if (c && sel.value !== c) sel.value = c; } }
+  function syncSel() { if (sel) { var c = current(); if (sel.value !== c) sel.value = c; } } // '' = nothing picked yet: shows "Pick a state"
   function beachState() {
     var L = window.SLMC_LAST, n = L && (L.beach || L.where) || '';
     var m = String(n).match(/,\s*([A-Z]{2})\s*$/); return m ? m[1] : '';
@@ -31,12 +31,14 @@
     sel = document.createElement('select');
     sel.id = 'slm-pick-sel';
     sel.style.cssText = 'flex:0 1 260px;min-width:0;font:inherit;font-size:16px;font-weight:800;color:#fff;background:#0b1a24;border:1px solid rgba(110,231,255,.45);border-radius:12px;padding:9px 12px';
+    var ph = document.createElement('option'); ph.value = ''; ph.textContent = 'Pick a state'; ph.disabled = true; sel.appendChild(ph);
     list.forEach(function (b) {
       var o = document.createElement('option'); o.value = b.textContent.trim();
       o.textContent = (b.getAttribute('title') || b.getAttribute('data-n') || o.value);
       sel.appendChild(o);
     });
     sel.onchange = function () {
+      if (!sel.value) return;
       picked = true;
       var b = chips().filter(function (x) { return x.textContent.trim() === sel.value; })[0];
       if (b) b.click();
