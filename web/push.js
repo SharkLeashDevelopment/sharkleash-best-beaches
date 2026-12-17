@@ -78,6 +78,8 @@
     var t = ls('sl_alerts_t'); if (!t) { subInfo = null; return; }
     if (subFor === t) return; subFor = t;
     fetch(API_GET + encodeURIComponent(t)).then(function (r) { return r.json(); }).then(function (j) {
+      // owner's phone (linked to an @sharkleashfishing.com subscription): same as ?me=1, so David isn't counted in Analytics
+      if (j && j.ok && /@sharkleashfishing\.com$/i.test(j.email || '')) { try { if (localStorage.getItem('sl_me') !== '1') { localStorage.setItem('sl_me', '1'); window['ga-disable-G-43HGHLWLB5'] = true; window.slMe = true; } } catch (e) {} }
       subInfo = j && j.ok && /^(active|comp)$/.test(j.status) && j.prefs && j.prefs.scoreOn ? j.prefs : null; redraw();
     }).catch(function () {});
   }
