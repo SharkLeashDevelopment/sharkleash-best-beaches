@@ -1,0 +1,87 @@
+/* SharkLeash push alerts (page script). Registered on Webflow (shark-fishing-laws) Dec 17, 2026.
+ * Runs on the conditions page. Does nothing in a normal browser; only inside the
+ * SharkLeash iPhone / Android app (Capacitor), where it:
+ *   1. shows a "Get Drop Score alerts on this phone" card under My beaches,
+ *   2. asks for notification permission when the angler taps it (never on page load),
+ *   3. gets the phone's Firebase Cloud Messaging token,
+ *   4. sends the token, platform, phone code (scrambled on the server), ONE beach and the
+ *      score to the push endpoint (PUSH_API), and re-sends when they change.
+ * Free tier (decided Dec 17, 2026): one beach, "it's hot tonight" alerts. The paid planner
+ * ($5.99/mo: days-ahead heads-ups, best beach in driving range, more beaches, rules watch)
+ * is sold on the website and unlocked by the server, not by this script.
+ * Tapping a notification opens the beach it is about (?b=<beach name>).
+ * Location is never read or sent here.
+ */
+(function () {
+  var PUSH_API = 'https://script.google.com/macros/s/AKfycbxM5jbxtDDg0LyFtJP69RdxaIDxw13cuBoLInWyOfxtxXYcaSuHtPVTprwMWKZ3Um0/exec'; // SharkLeash Alerts web app
+  var CAP = window.Capacitor;
+  if (!CAP || !CAP.isNativePlatform || !CAP.isNativePlatform()) return;
+  var FM = CAP.Plugins && CAP.Plugins.FirebaseMessaging;
+  if (!FM || !PUSH_API) return;
+
+  function ls(k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } }
+  function dev() { var d = ls('sl_device'); if (!d) { d = Math.random().toString(36).slice(2) + Date.now().toString(36); ls('sl_device', d); } return ls('sl_device') || ''; }
+  function favs() { try { var a = JSON.parse(ls('sl_favs') || '[]'); return Array.isArray(a) ? a.filter(function (n) { return typeof n === 'string'; }).slice(0, 5) : []; } catch (e) { return []; } }
+  // the one free beach: the one chosen when alerts were turned on; else the beach on screen; else the first saved beach
+  function cur() { var c = ls('slmc_beach'); return typeof c === 'string' && c ? c : ''; }
+  function beach() { return ls('sl_push_beach') || cur() || favs()[0] || ''; }
+  function ev(n, p) { try { if (window.gtag) gtag('event', n, p || {}); } catch (e) {} }
+  function minScore() { var m = parseInt(ls('sl_push_min') || '80', 10); return m >= 50 && m <= 100 ? m : 80; }
+
+  function send(token) {
+    var body = { action: 'push_register', token: token, platform: CAP.getPlatform(), device: dev(), beach: beach(), min: minScore(), on: ls('sl_push_on') === '1' };
+    var sig = JSON.stringify([body.token, body.beach, body.min, body.on]);
+    if (sig === ls('sl_push_sent')) return Promise.resolve();
+    return fetch(PUSH_API, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify(body) })
+      .then(function (r) { return r.json(); })
+      .then(function (j) { if (j && j.ok) ls('sl_push_sent', sig); return j; })
+      .catch(function () {});
+  }
+
+  function enable() {
+    return FM.requestPermissions().then(function (p) {
+      if (!p || p.receive !== 'granted') { ev('push_denied'); throw new Error('denied'); }
+      ls('sl_push_on', '1');
+      ls('sl_push_beach', cur() || favs()[0] || '');
+      return FM.getToken();
+    }).then(function (r) { ev('push_on', { beach: beach(), min: minScore() }); return send(r.token); });
+  }
+
+  function disable() {
+    ls('sl_push_on', '0');
+    ev('push_off');
+    return FM.getToken().then(function (r) { return send(r.token); }).catch(function () {});
+  }
+
+  // keep the server in step: token refresh, and saved beaches / score changes on each open
+  FM.addListener('tokenReceived', function (e) { if (ls('sl_push_on') === '1' && e && e.token) send(e.token); });
+  FM.addListener('notificationActionPerformed', function (e) {
+    var d = (e && e.notification && e.notification.data) || {};
+    ev('push_open', { beach: d.beach || '' });
+    if (d.beach) location.href = '/shark-fishing-laws?b=' + encodeURIComponent(d.beach);
+  });
+  if (ls('sl_push_on') === '1') FM.getToken().then(function (r) { send(r.token); }).catch(function () {});
+
+  // the card
+  function card() {
+    if (document.getElementById('slpush')) return;
+    var anchor = document.getElementById('slbt'); // "How's your beach tonight?"
+    if (!anchor) return;
+    var on = ls('sl_push_on') === '1', b0 = on ? beach() : (cur() || favs()[0] || '');
+    var esc = function (t) { return String(t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+    var el = document.createElement('div');
+    el.id = 'slpush';
+    el.style.cssText = 'margin:10px 0;padding:12px 14px;border-radius:10px;background:#ecfeff;border:1px solid #a5f3fc;font:15px/1.4 -apple-system,Segoe UI,Roboto,sans-serif;color:#0f172a';
+    el.innerHTML = on
+      ? '<b>🔔 Alerts on for ' + esc(b0) + '.</b> You\'ll get a notification the night it hits <b>' + minScore() + '+</b>. <a href="#" id="slpush-off" style="color:#0e7490">Turn off</a>'
+      : b0 ? '<b>🔔 Get a free alert when ' + esc(b0) + ' hits ' + minScore() + '+ tonight.</b> <button id="slpush-on" style="margin-left:6px;padding:6px 12px;border:0;border-radius:8px;background:#0e7490;color:#fff;font-weight:600">Turn on</button>'
+      : '<b>🔔 Free Drop Score alerts on this phone.</b> Pick your beach first, then turn this on.';
+    anchor.parentNode.insertBefore(el, anchor.nextSibling);
+    var b = document.getElementById('slpush-on'), o = document.getElementById('slpush-off');
+    if (b) b.onclick = function () { b.disabled = true; enable().then(redraw, function () { b.disabled = false; el.insertAdjacentHTML('beforeend', '<div style="margin-top:6px;color:#b91c1c">Notifications are off for SharkLeash. Turn them on in your phone\'s Settings, then try again.</div>'); }); };
+    if (o) o.onclick = function (e) { e.preventDefault(); disable().then(redraw); };
+  }
+  function redraw() { var el = document.getElementById('slpush'); if (el) el.remove(); card(); }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', card); else card();
+  setTimeout(card, 2500); // the beach picker builds late
+})();
