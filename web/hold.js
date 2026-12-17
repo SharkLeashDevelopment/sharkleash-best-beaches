@@ -165,7 +165,8 @@ function send(leaving,quiet){
   var mine=SHOWN===beach&&!quiet;
   function done(msg,note){if(mine)showDone(t,msg,note);}
   fetch(REPORT_URL,{method:'POST',keepalive:!!leaving,headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body)}).then(function(r){return r.json();})
-    .then(function(j){if(j.ok)done(isUp?'Updated. Thanks!':'Thanks! Logged. Tight lines.',why(beach));
+    .then(function(j){if(j.queued)done('Thanks! Weak signal, so it’s saved on your phone and will send when you have signal.',why(beach)); /* offline outbox (offline.js) */
+      else if(j.ok)done(isUp?'Updated. Thanks!':'Thanks! Logged. Tight lines.',why(beach));
       else if(j.error==='already reported')done('Thanks! This beach already has a report from this phone tonight.');
       else done('Thanks! (Couldn’t save it this time. Try again later.)');})
     .catch(function(){try{var q=JSON.parse(localStorage.getItem('sl_q')||'[]');q.push({id:Date.now()+'_h',at:Date.now(),body:body});localStorage.setItem('sl_q',JSON.stringify(q));}catch(e){}
