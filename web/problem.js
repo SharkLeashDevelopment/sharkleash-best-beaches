@@ -1,4 +1,5 @@
-/* SharkLeash "Something off?" button, version 1.2 (Dec 18, 2026)
+/* SharkLeash "Something off?" button, version 1.3 (Dec 18, 2026)
+   1.3: the box opens the moment it's tapped and the screenshot fills in when ready (on the iPhone the tap looked dead).
    1.2: off-screen parts are hidden in the copy instead of removed (1.1 removed them, which shifted the page: dark picture).
    1.1: on David's iPhone the screenshot took over 10 s and was dropped. Now only what's on screen is copied (everything
    scrolled out of view is skipped), html2canvas is fetched as soon as the button appears, images get 2 s, and the
@@ -41,7 +42,7 @@
     '#slpb-sheet .m.err{color:#ffb020}';
   document.head.appendChild(css);
 
-  var btn = null, sheet = null, SHOT = '', CTX = null, WHY = '';
+  var btn = null, sheet = null, SHOT = '', CTX = null, WHY = '', SNAP = null;
 
   /* sits just left of the orange Report button and shows / hides with it */
   function place() {
@@ -99,9 +100,7 @@
   }
   /* a picture of the screen as it is, buttons hidden. Gives up after 10 s so the note can still go. */
   function snap() {
-    var qb = document.getElementById('slqr-btn'), hid = [btn, qb].filter(Boolean), was = hid.map(function (e) { return e.style.visibility; });
-    hid.forEach(function (e) { e.style.visibility = 'hidden'; });
-    var restore = function () { hid.forEach(function (e, i) { e.style.visibility = was[i]; }); };
+    var restore = function () {};
     var job = loadH2C().then(function (h2c) {
       var sc = Math.min(window.devicePixelRatio || 1, MAX_W / innerWidth, 1.5), H = innerHeight;
       /* 1.2: elements scrolled out of view are hidden in the copy (not removed, so the page layout and scroll spot
@@ -145,36 +144,47 @@
     }
     var b = CTX.beach ? String(CTX.beach).replace(/,\s*[A-Z]{2}$/, '') : '';
     sheet.innerHTML = '<div class="t">🚩 Something off?</div>' +
-      (SHOT ? '<div class="shot"><img alt="Screenshot of your screen" src="' + SHOT + '"><div>We\u2019ll send this screenshot so we can see what you saw.<br><button type="button" data-a="rm">Don\u2019t send the picture</button></div></div>'
-            : '<div class="k">Couldn\u2019t grab a picture of the screen, but your note will still reach us.</div>') +
+      '<div id="slpb-shot"></div>' +
       '<textarea maxlength="1000" placeholder="What looks wrong? (for example: wind says 8 mph but it\u2019s blowing hard)"></textarea>' +
       '<div class="k">Also sent: ' + (b ? 'the beach (' + esc(b) + '), its Drop Score, ' : '') + 'the time and your phone type. Never your location.</div>' +
       '<div class="m" aria-live="polite"></div>' +
       '<button type="button" class="go" data-a="send">Send</button><button type="button" class="x" data-a="x">Cancel</button>';
     sheet.style.display = '';
     place();
+    shotArea();
     var ta = sheet.querySelector('textarea');
     setTimeout(function () { try { ta.focus(); } catch (e) {} }, 50);
     sheet.onclick = function (e) {
       var t = e.target.closest('[data-a]'); if (!t) return;
       var a = t.getAttribute('data-a');
       if (a === 'x') { closeSheet(); ev('problem_cancel'); }
-      else if (a === 'rm') { SHOT = ''; WHY = 'removed'; var s = sheet.querySelector('.shot'); if (s) s.outerHTML = '<div class="k">Picture removed. Only your note goes.</div>'; }
+      else if (a === 'rm') { SHOT = ''; WHY = 'removed'; SNAP = null; shotArea(); }
       else if (a === 'send') send(ta.value.trim(), t);
     };
   }
-  function closeSheet() { if (sheet) sheet.style.display = 'none'; SHOT = ''; place(); }
+  function closeSheet() { if (sheet) sheet.style.display = 'none'; SHOT = ''; SNAP = null; place(); }
 
+  /* the picture area of the sheet: taking it, the preview, removed, or couldn't */
+  function shotArea() {
+    var el = sheet && sheet.querySelector('#slpb-shot'); if (!el) return;
+    el.innerHTML = SNAP ? '<div class="shot"><div>\ud83d\udcf8 Taking a screenshot of your screen\u2026</div></div>'
+      : SHOT ? '<div class="shot"><img alt="Screenshot of your screen" src="' + SHOT + '"><div>We\u2019ll send this screenshot so we can see what you saw.<br><button type="button" data-a="rm">Don\u2019t send the picture</button></div></div>'
+      : WHY === 'removed' ? '<div class="k">Picture removed. Only your note goes.</div>'
+      : '<div class="k">Couldn\u2019t grab a picture of the screen, but your note will still reach us.</div>';
+  }
+
+  /* 1.3: the box opens right away (it is left out of the picture) and the screenshot fills in when it's ready */
   function start() {
-    if (btn.disabled) return;
-    btn.disabled = true; var lbl = btn.innerHTML; btn.innerHTML = '<span aria-hidden="true">📸</span>Taking the screenshot…';
-    CTX = context();
+    CTX = context(); SHOT = ''; WHY = '';
     ev('problem_open', { beach: CTX.beach || 'none' });
-    snap().then(function (u) { SHOT = u; btn.disabled = false; btn.innerHTML = lbl; openSheet(); });
+    var p = SNAP = snap();
+    openSheet();
+    p.then(function (u) { if (SNAP !== p) return; SNAP = null; SHOT = u; shotArea(); });
   }
 
   function send(note, go) {
     var m = sheet.querySelector('.m');
+    if (SNAP) { m.className = 'm'; m.textContent = 'Finishing the screenshot\u2026'; go.disabled = true; SNAP.then(function () { go.disabled = false; setTimeout(function () { send(note, go); }, 0); }); return; }
     if (!note && !SHOT) { m.className = 'm err'; m.textContent = 'Type a quick note about what looks wrong.'; return; }
     go.disabled = true; m.className = 'm'; m.textContent = 'Sending…';
     CTX.screen = (CTX.screen || '') + ' · pic ' + (SHOT ? WHY : (WHY === 'removed' ? 'removed' : WHY || 'none'));
