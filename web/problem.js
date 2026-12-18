@@ -1,0 +1,165 @@
+/* SharkLeash "Something off?" button, version 1.0 (Dec 18, 2026)
+   David: "right beside the report button, maybe there's another button. It screen captures it and gives you a place
+   to put text in." A small flag button sits just left of the orange Report button (home screen / store app only, same
+   as Report). Tapping it:
+     1. takes a picture of what's on the screen right now (html2canvas, loaded only when tapped),
+     2. opens a sheet with that picture, a box for what looks wrong, and Send,
+     3. sends the note, the picture and the beach + Drop Score on screen to the reports Apps Script (type "problem").
+   The server saves the picture to a Google Drive folder, adds a row to the "problem" tab and emails David.
+   Location is never read or sent: only the beach name that's picked. The angler can remove the picture before sending.
+   Needs the reports Apps Script with Problems.gs (Dec 18 2026). If the picture can't be taken, the note still sends. */
+(function () {
+  if (window.__slProblem) return; window.__slProblem = 1;
+  var REPORT_URL = 'https://script.google.com/macros/s/AKfycbzO-9-krA8DIvmFRk1N-uIw6rYV1O75beHxxIi9IRthrOnoGBBSci6MONJU9apbPecACA/exec';
+  var H2C = 'https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js';
+  var H2C_SRI = 'sha384-ZZ1pncU3bQe8y31yfZdMFdSpttDoPmOZg2wguVK9almUodir1PghgT0eY7Mrty8H';
+  var MAX_W = 720, Q = 0.6;
+  function ev(n, p) { try { if (window.gtag) gtag('event', n, p || {}); } catch (e) {} }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function device() { var d = null; try { d = localStorage.getItem('sl_device'); if (!d) { d = Math.random().toString(36).slice(2) + Date.now().toString(36); localStorage.setItem('sl_device', d); } } catch (e) {} return d || ('x' + Math.random().toString(36).slice(2)); }
+
+  var css = document.createElement('style');
+  css.textContent =
+    '#slpb-btn{position:fixed;bottom:calc(16px + env(safe-area-inset-bottom));z-index:9998;display:flex;align-items:center;gap:5px;border:1px solid rgba(255,255,255,.25);border-radius:999px;padding:9px 12px;font:700 13px -apple-system,Segoe UI,Arial,sans-serif;color:#fff;background:rgba(6,25,35,.92);box-shadow:0 8px 24px rgba(0,0,0,.5);cursor:pointer;transition:opacity .2s,transform .2s}' +
+    '#slpb-btn.away{opacity:0;transform:translateY(12px);pointer-events:none}' +
+    '#slpb-sheet{position:fixed;left:0;right:0;bottom:0;z-index:10000;max-height:88vh;overflow:auto;background:#061923;border-top:1px solid rgba(110,231,255,.35);border-radius:20px 20px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom));box-shadow:0 -10px 40px rgba(0,0,0,.6);font-family:-apple-system,Segoe UI,Arial,sans-serif;color:#fff}' +
+    '#slpb-sheet .t{font-size:12px;font-weight:900;letter-spacing:.12em;text-transform:uppercase;color:#6ee7ff;margin:0 0 10px}' +
+    '#slpb-sheet .shot{display:flex;gap:12px;align-items:flex-start;margin:0 0 12px}' +
+    '#slpb-sheet .shot img{width:84px;border-radius:8px;border:1px solid rgba(255,255,255,.25)}' +
+    '#slpb-sheet .shot div{font-size:13px;color:rgba(255,255,255,.75);line-height:1.4}' +
+    '#slpb-sheet .shot button{margin-top:6px;background:none;border:none;color:#6ee7ff;font:700 13px -apple-system,Segoe UI,Arial,sans-serif;padding:0;cursor:pointer}' +
+    '#slpb-sheet textarea{display:block;width:100%;box-sizing:border-box;min-height:90px;border-radius:12px;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.06);color:#fff;font:500 16px -apple-system,Segoe UI,Arial,sans-serif;padding:12px;margin:0 0 8px;resize:vertical}' +
+    '#slpb-sheet .k{font-size:12px;color:rgba(255,255,255,.55);margin:0 0 12px;line-height:1.4}' +
+    '#slpb-sheet .go{display:block;width:100%;padding:14px;border-radius:14px;border:none;background:linear-gradient(135deg,#ff2b2b,#ff6a00);color:#fff;font:800 16px -apple-system,Segoe UI,Arial,sans-serif;cursor:pointer;margin:0 0 6px}' +
+    '#slpb-sheet .go:disabled{opacity:.5}' +
+    '#slpb-sheet .x{display:block;width:100%;padding:10px;background:none;border:none;color:rgba(255,255,255,.6);font:700 15px -apple-system,Segoe UI,Arial,sans-serif;cursor:pointer}' +
+    '#slpb-sheet .m{font-size:14px;font-weight:700;margin:0 0 10px;min-height:1em;color:#2ecc71}' +
+    '#slpb-sheet .m.err{color:#ffb020}';
+  document.head.appendChild(css);
+
+  var btn = null, sheet = null, SHOT = '', CTX = null;
+
+  /* sits just left of the orange Report button and shows / hides with it */
+  function place() {
+    var qb = document.getElementById('slqr-btn');
+    if (!btn || !qb) return;
+    var open = sheet && sheet.style.display !== 'none';
+    btn.style.display = qb.style.display === 'none' || open ? 'none' : '';
+    btn.classList.toggle('away', qb.classList.contains('away'));
+    var r = parseFloat(getComputedStyle(qb).right) || 16;
+    btn.style.right = (r + qb.offsetWidth + 8) + 'px';
+  }
+  function make() {
+    var qb = document.getElementById('slqr-btn');
+    if (!qb || btn) return !!btn;
+    btn = document.createElement('button'); btn.id = 'slpb-btn'; btn.type = 'button';
+    btn.setAttribute('aria-label', 'Something off? Send us a screenshot');
+    btn.innerHTML = '<span aria-hidden="true">🚩</span>Something off?';
+    document.body.appendChild(btn);
+    btn.onclick = start;
+    new MutationObserver(place).observe(qb, { attributes: true, attributeFilter: ['style', 'class'] });
+    window.addEventListener('resize', place);
+    place();
+    return true;
+  }
+
+  /* what was on screen: the beach and its numbers, and which part of the page */
+  function context() {
+    var L = window.SLMC_LAST || {}, c = { beach: L.beach || '', ds: L.ds == null ? '' : L.ds, cl: L.cl || '', state: L.state || '' };
+    try {
+      var el = document.elementFromPoint(innerWidth / 2, innerHeight / 2), part = '';
+      while (el && el !== document.body) { if (el.id && !/^w-/.test(el.id)) { part = el.id; break; } el = el.parentElement; }
+      c.screen = part;
+    } catch (e) { c.screen = ''; }
+    c.page = location.pathname;
+    c.vp = innerWidth + 'x' + innerHeight;
+    var ua = navigator.userAgent;
+    c.os = /iPhone|iPad|iPod/.test(ua) ? 'iOS' : /Android/.test(ua) ? 'Android' : 'other';
+    c.app = !!window.SL_APP;
+    c.at = new Date().toString().slice(0, 33);
+    return c;
+  }
+
+  function loadH2C() {
+    return new Promise(function (ok, no) {
+      if (window.html2canvas) return ok(window.html2canvas);
+      var s = document.createElement('script'); s.src = H2C; s.integrity = H2C_SRI; s.crossOrigin = 'anonymous';
+      s.onload = function () { window.html2canvas ? ok(window.html2canvas) : no(new Error('no html2canvas')); };
+      s.onerror = function () { no(new Error('load failed')); };
+      document.head.appendChild(s);
+    });
+  }
+  /* a picture of the screen as it is, buttons hidden. Gives up after 10 s so the note can still go. */
+  function snap() {
+    var qb = document.getElementById('slqr-btn'), hid = [btn, qb].filter(Boolean), was = hid.map(function (e) { return e.style.visibility; });
+    hid.forEach(function (e) { e.style.visibility = 'hidden'; });
+    var restore = function () { hid.forEach(function (e, i) { e.style.visibility = was[i]; }); };
+    var job = loadH2C().then(function (h2c) {
+      var sc = Math.min(window.devicePixelRatio || 1, MAX_W / innerWidth, 2);
+      return h2c(document.body, { x: scrollX, y: scrollY, width: innerWidth, height: innerHeight, windowWidth: innerWidth, windowHeight: innerHeight,
+        scale: sc, useCORS: true, logging: false, backgroundColor: '#04121a',
+        ignoreElements: function (e) { return e.id === 'slpb-btn' || e.id === 'slqr-btn' || e.id === 'slpb-sheet'; } });
+    }).then(function (cv) { return cv.toDataURL('image/jpeg', Q); });
+    var timer = new Promise(function (ok) { setTimeout(function () { ok(''); }, 10000); });
+    return Promise.race([job, timer]).then(function (u) { restore(); return /^data:image\/jpeg;base64,/.test(u || '') ? u : ''; },
+      function () { restore(); return ''; });
+  }
+
+  function openSheet() {
+    if (!sheet) {
+      sheet = document.createElement('div'); sheet.id = 'slpb-sheet'; sheet.setAttribute('role', 'dialog'); sheet.setAttribute('aria-label', 'Something off?');
+      document.body.appendChild(sheet);
+    }
+    var b = CTX.beach ? String(CTX.beach).replace(/,\s*[A-Z]{2}$/, '') : '';
+    sheet.innerHTML = '<div class="t">🚩 Something off?</div>' +
+      (SHOT ? '<div class="shot"><img alt="Screenshot of your screen" src="' + SHOT + '"><div>We\u2019ll send this screenshot so we can see what you saw.<br><button type="button" data-a="rm">Don\u2019t send the picture</button></div></div>'
+            : '<div class="k">Couldn\u2019t grab a picture of the screen, but your note will still reach us.</div>') +
+      '<textarea maxlength="1000" placeholder="What looks wrong? (for example: wind says 8 mph but it\u2019s blowing hard)"></textarea>' +
+      '<div class="k">Also sent: ' + (b ? 'the beach (' + esc(b) + '), its Drop Score, ' : '') + 'the time and your phone type. Never your location.</div>' +
+      '<div class="m" aria-live="polite"></div>' +
+      '<button type="button" class="go" data-a="send">Send</button><button type="button" class="x" data-a="x">Cancel</button>';
+    sheet.style.display = '';
+    place();
+    var ta = sheet.querySelector('textarea');
+    setTimeout(function () { try { ta.focus(); } catch (e) {} }, 50);
+    sheet.onclick = function (e) {
+      var t = e.target.closest('[data-a]'); if (!t) return;
+      var a = t.getAttribute('data-a');
+      if (a === 'x') { closeSheet(); ev('problem_cancel'); }
+      else if (a === 'rm') { SHOT = ''; var s = sheet.querySelector('.shot'); if (s) s.outerHTML = '<div class="k">Picture removed. Only your note goes.</div>'; }
+      else if (a === 'send') send(ta.value.trim(), t);
+    };
+  }
+  function closeSheet() { if (sheet) sheet.style.display = 'none'; SHOT = ''; place(); }
+
+  function start() {
+    if (btn.disabled) return;
+    btn.disabled = true; var lbl = btn.innerHTML; btn.innerHTML = '<span aria-hidden="true">📸</span>One sec…';
+    CTX = context();
+    ev('problem_open', { beach: CTX.beach || 'none' });
+    snap().then(function (u) { SHOT = u; btn.disabled = false; btn.innerHTML = lbl; openSheet(); });
+  }
+
+  function send(note, go) {
+    var m = sheet.querySelector('.m');
+    if (!note && !SHOT) { m.className = 'm err'; m.textContent = 'Type a quick note about what looks wrong.'; return; }
+    go.disabled = true; m.className = 'm'; m.textContent = 'Sending…';
+    var body = { type: 'problem', device: device(), app: !!window.SL_APP, note: note.slice(0, 1000), ctx: CTX, shot: SHOT };
+    ev('problem_send', { beach: CTX.beach || 'none', picture: SHOT ? 1 : 0 });
+    fetch(REPORT_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body) })
+      .then(function (r) { return r.json(); })
+      .then(function (j) {
+        if (j.queued) { m.textContent = 'No signal. It\u2019s saved on your phone and will send on its own.'; }
+        else if (j.ok) { m.textContent = 'Got it. Thanks! We\u2019ll take a look.'; }
+        else if (j.error === 'already reported') { m.className = 'm err'; m.textContent = 'You\u2019ve sent a few already this hour. Try again a little later.'; go.disabled = false; return; }
+        else { m.className = 'm err'; m.textContent = 'Couldn\u2019t send that. Try again in a minute.'; go.disabled = false; return; }
+        setTimeout(closeSheet, 1800);
+      })
+      .catch(function () { m.className = 'm err'; m.textContent = 'Couldn\u2019t send that. Try again in a minute.'; go.disabled = false; });
+  }
+
+  /* the Report button is made by hold.js (app only) and shown once a beach is picked; wait for it */
+  if (!make()) {
+    var tries = 0, iv = setInterval(function () { if (make() || ++tries > 120) clearInterval(iv); }, 1000);
+  }
+})();
