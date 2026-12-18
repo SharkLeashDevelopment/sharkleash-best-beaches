@@ -1,4 +1,5 @@
-/* SharkLeash "Something off?" button, version 1.4 (Dec 18, 2026)
+/* SharkLeash "Something off?" button, version 1.4.1 (Dec 18, 2026)
+   1.4.1: the keyboard waits until the note box is tapped (it used to pop up and cover the box).
    1.4: the web-page screenshot timed out (20 s) inside the iPhone app, so iPhones skip it and the box is note-only.
    If the app has a native screenshot plugin (planned for app update 1: Capacitor.Plugins.Screenshot), that is used
    instead, on any phone. Desktop and Android keep the web screenshot.
@@ -179,7 +180,7 @@
     place();
     shotArea();
     var ta = sheet.querySelector('textarea');
-    setTimeout(function () { try { ta.focus(); } catch (e) {} }, 50);
+    /* 1.4.1 (David): no auto-focus, so the phone keyboard only comes up when the note box is tapped */
     sheet.onclick = function (e) {
       var t = e.target.closest('[data-a]'); if (!t) return;
       var a = t.getAttribute('data-a');
