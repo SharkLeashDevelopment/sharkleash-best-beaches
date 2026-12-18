@@ -33,11 +33,12 @@ function draw(top, W, H, am, dyk) {
   top.forEach((r, i) => {
     const Y = y + i * rowH; rr(x, 'rgba(255,255,255,.07)', 60, Y, W - 120, rowH - 22, 28);
     x.fillStyle = '#ff4b2b'; x.font = 'bold ' + (tall ? 96 : 78) + 'px ' + FONT; x.fillText(String(i + 1), 90, Y + (rowH - 22) / 2 + (tall ? 34 : 28));
-    x.fillStyle = '#fff'; fit(x, r.name, W - 420, tall ? 52 : 44); x.fillText(r.name, 200, Y + (tall ? 78 : 62));
+    const hasX = !!(r.flag || r.note || (r.w && r.w.front)), o = hasX ? (tall ? [62, 108, 142] : [46, 82, 108]) : [tall ? 78 : 62, tall ? 132 : 106, tall ? 178 : 131];
+    x.fillStyle = '#fff'; fit(x, r.name, W - 420, tall ? 52 : 44); x.fillText(r.name, 200, Y + o[0]);
     const d = (r.w ? r.w.dir + ' ' + r.w.avg + ' mph' : '') + (r.wv != null ? ' · ' + (Math.round(r.wv * 2) / 2) + ' ft' : '') + (r.wt != null ? ' · ' + Math.round(r.wt) + '°F' : '');
-    x.fillStyle = 'rgba(255,255,255,.8)'; fit(x, d, W - 420, tall ? 38 : 32); x.fillText(d, 200, Y + (tall ? 132 : 106));
+    x.fillStyle = 'rgba(255,255,255,.8)'; fit(x, d, W - 420, tall ? 38 : 32); x.fillText(d, 200, Y + o[1]);
     const extra = [r.flag ? '🚫 no drones: kayak or cast' : '', r.note ? '🏠 private property launch only' : '', r.w && r.w.front ? '⚡ front coming' : ''].filter(Boolean).join('  ·  ');
-    if (extra) { x.fillStyle = '#ffb020'; fit(x, extra, W - 420, tall ? 32 : 24); x.fillText(extra, 200, Y + (tall ? 178 : 131)); }
+    if (extra) { x.fillStyle = '#ffb020'; fit(x, extra, W - 470, tall ? 32 : 24); x.fillText(extra, 200, Y + o[2]); }
     x.fillStyle = '#6ee7ff'; x.font = 'bold ' + (tall ? 70 : 58) + 'px ' + FONT;
     const sc = String(r.score), sw = x.measureText(sc).width; x.fillText(sc, W - 100 - sw, Y + (rowH - 22) / 2 + (tall ? 24 : 20));
     x.fillStyle = 'rgba(255,255,255,.5)'; x.font = 'bold ' + (tall ? 24 : 20) + 'px ' + FONT;
