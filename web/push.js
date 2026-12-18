@@ -71,17 +71,21 @@
   if (ls('sl_push_on') === '1') FM.getToken().then(function (r) { send(r.token); }).catch(function () {});
 
   // email Alerts subscribers who linked this phone: the phone follows their subscription (one set of settings)
-  var API_GET = PUSH_API + '?action=get&t=', subInfo = null, subFor = '';
+  var API_GET = PUSH_API + '?action=get&t=', subInfo = null, subFor = '', subWait = false;
+  // remember the linked area on this phone, so the card never flashes the beach on screen first (fix Dec 18, 2026)
+  function subCache(p) { try { if (p === undefined) { var c = JSON.parse(ls('sl_alerts_prefs') || 'null'); return c && c.homeBeach ? c : null; } if (p) localStorage.setItem('sl_alerts_prefs', JSON.stringify(p)); else localStorage.removeItem('sl_alerts_prefs'); } catch (e) { return null; } }
   function prettyBeach(id) { var m = String(id || '').match(/^(.*)-([a-z]{2})$/); return m ? m[1].replace(/-/g, ' ').replace(/\b\w/g, function (c) { return c.toUpperCase(); }) + ', ' + m[2].toUpperCase() : ''; }
   function areaLine(p) { var h = prettyBeach(p.homeBeach); return p.scopeType === 'state' ? 'all of ' + h.slice(-2) : p.scopeType === 'radius' ? h + ' + ' + p.radiusMi + ' mi' : h; }
   function loadSub() {
-    var t = ls('sl_alerts_t'); if (!t) { subInfo = null; return; }
+    var t = ls('sl_alerts_t'); if (!t) { subInfo = null; subCache(null); return; }
     if (subFor === t) return; subFor = t;
+    if (!subInfo) subInfo = subCache();
+    subWait = !subInfo; // linked but nothing remembered yet: hold the card until the settings arrive
     fetch(API_GET + encodeURIComponent(t)).then(function (r) { return r.json(); }).then(function (j) {
       // owner's phone (linked to an @sharkleashfishing.com subscription): same as ?me=1, so David isn't counted in Analytics
       if (j && j.ok && /@sharkleashfishing\.com$/i.test(j.email || '')) { try { if (localStorage.getItem('sl_me') !== '1') { localStorage.setItem('sl_me', '1'); window['ga-disable-G-43HGHLWLB5'] = true; window.slMe = true; } } catch (e) {} }
-      subInfo = j && j.ok && /^(active|comp)$/.test(j.status) && j.prefs && j.prefs.scoreOn ? j.prefs : null; redraw();
-    }).catch(function () {});
+      subInfo = j && j.ok && /^(active|comp)$/.test(j.status) && j.prefs && j.prefs.scoreOn ? j.prefs : null; subCache(subInfo); subWait = false; redraw();
+    }).catch(function () { subWait = false; redraw(); });
   }
   window.addEventListener('sl:alerts-linked', function () {
     loadSub(); if (ls('sl_push_on') === '1') FM.getToken().then(function (r) { send(r.token); }).catch(function () {});
@@ -91,7 +95,7 @@
   // the card
   var opened = false;
   function card() {
-    if (document.getElementById('slpush')) return;
+    if (document.getElementById('slpush') || subWait) return;
     var anchor = document.getElementById('slbt'); // "How's your beach tonight?"
     if (!anchor) return;
     var on = ls('sl_push_on') === '1', b0 = on ? beach() : (cur() || favs()[0] || '');
