@@ -40,7 +40,7 @@
     '#slpb-sheet .m.err{color:#ffb020}';
   document.head.appendChild(css);
 
-  var btn = null, sheet = null, SHOT = '', CTX = null;
+  var btn = null, sheet = null, SHOT = '', CTX = null, WHY = '';
 
   /* sits just left of the orange Report button and shows / hides with it */
   function place() {
@@ -115,9 +115,12 @@
       return h2c(document.body, { x: scrollX, y: scrollY, width: innerWidth, height: H, windowWidth: innerWidth, windowHeight: H,
         scale: sc, useCORS: true, logging: false, backgroundColor: '#04121a', imageTimeout: 2000, ignoreElements: skip });
     }).then(function (cv) { return cv.toDataURL('image/jpeg', Q); });
-    var timer = new Promise(function (ok) { setTimeout(function () { ok(''); }, WAIT_MS); });
-    return Promise.race([job, timer]).then(function (u) { restore(); return /^data:image\/jpeg;base64,/.test(u || '') ? u : ''; },
-      function () { restore(); return ''; });
+    var t0 = Date.now();
+    var timer = new Promise(function (ok) { setTimeout(function () { WHY = 'timeout'; ok(''); }, WAIT_MS); });
+    WHY = '';
+    return Promise.race([job, timer]).then(function (u) { restore(); var good = /^data:image\/jpeg;base64,/.test(u || '');
+        if (!good && !WHY) WHY = 'empty'; if (good) WHY = 'ok ' + Math.round((Date.now() - t0) / 100) / 10 + 's'; return good ? u : ''; },
+      function (e) { restore(); WHY = 'err ' + String(e && e.message || e).slice(0, 30); return ''; });
   }
 
   function openSheet() {
@@ -141,7 +144,7 @@
       var t = e.target.closest('[data-a]'); if (!t) return;
       var a = t.getAttribute('data-a');
       if (a === 'x') { closeSheet(); ev('problem_cancel'); }
-      else if (a === 'rm') { SHOT = ''; var s = sheet.querySelector('.shot'); if (s) s.outerHTML = '<div class="k">Picture removed. Only your note goes.</div>'; }
+      else if (a === 'rm') { SHOT = ''; WHY = 'removed'; var s = sheet.querySelector('.shot'); if (s) s.outerHTML = '<div class="k">Picture removed. Only your note goes.</div>'; }
       else if (a === 'send') send(ta.value.trim(), t);
     };
   }
@@ -159,6 +162,7 @@
     var m = sheet.querySelector('.m');
     if (!note && !SHOT) { m.className = 'm err'; m.textContent = 'Type a quick note about what looks wrong.'; return; }
     go.disabled = true; m.className = 'm'; m.textContent = 'Sending…';
+    CTX.screen = (CTX.screen || '') + ' · pic ' + (SHOT ? WHY : (WHY === 'removed' ? 'removed' : WHY || 'none'));
     var body = { type: 'problem', device: device(), app: !!window.SL_APP, note: note.slice(0, 1000), ctx: CTX, shot: SHOT };
     ev('problem_send', { beach: CTX.beach || 'none', picture: SHOT ? 1 : 0 });
     fetch(REPORT_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body) })
