@@ -26,7 +26,18 @@
   function cur() { var c = ls('slmc_beach'); return typeof c === 'string' && c ? c : ''; }
   function beach() { return ls('sl_push_beach') || cur() || favs()[0] || ''; }
   function ev(n, p) { try { if (window.gtag) gtag('event', n, p || {}); } catch (e) {} }
-  function minScore() { var m = parseInt(ls('sl_push_min') || '80', 10); return m >= 50 && m <= 100 ? m : 80; }
+  // suggested score per beach and month (push-suggest.json: the score this beach tops on about 3 nights a month this time of year, 5 years of history). Added Dec 18, 2026.
+  var SUG = null;
+  fetch('https://raw.githubusercontent.com/SharkLeashDevelopment/sharkleash-data/main/push-suggest.json').then(function (r) { return r.ok ? r.json() : null; })
+    .then(function (j) {
+      SUG = j && j.b ? j : null; if (!SUG) return; redraw();
+      if (ls('sl_push_on') === '1' && !manual()) FM.getToken().then(function (r) { send(r.token); }).catch(function () {}); // Auto: server follows this month's suggestion
+    }).catch(function () {});
+  function slug(n) { return String(n || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''); }
+  function sugFor(name) { var r = SUG && SUG.b[slug(name)], t = r && r[new Date().getMonth()]; return t >= 50 && t <= 100 ? t : 0; }
+  function sugNights(name) { var r = SUG && SUG.n && SUG.n[slug(name)]; return r ? r[new Date().getMonth()] || 0 : 0; }
+  function manual() { var m = parseInt(ls('sl_push_min') || '', 10); return m >= 50 && m <= 100; } // picked a number; otherwise Auto
+  function minScore() { var m = parseInt(ls('sl_push_min') || '', 10); if (m >= 50 && m <= 100) return m; var t = sugFor(beach()); return t || 80; }
 
   function send(token) {
     var body = { action: 'push_register', token: token, platform: CAP.getPlatform(), device: dev(), beach: beach(), min: minScore(), on: ls('sl_push_on') === '1' };
@@ -49,7 +60,7 @@
   }
 
   function setMin(m) {
-    ls('sl_push_min', String(m));
+    if (m) ls('sl_push_min', String(m)); else { try { localStorage.removeItem('sl_push_min'); } catch (e) {} } // 0 = Auto
     ev('push_min', { min: m });
     if (ls('sl_push_on') !== '1') return Promise.resolve();
     return FM.getToken().then(function (r) { return send(r.token); }).catch(function () {});
@@ -107,11 +118,15 @@
       ? '<b>🔔 Alerts on for ' + esc(b0) + '.</b> You\'ll get a notification the night it hits <b>' + minScore() + '+</b>. <a href="#" id="slpush-off" style="color:#0e7490">Turn off</a>'
       : b0 ? '<b>🔔 Get a free alert when ' + esc(b0) + ' hits ' + minScore() + '+ tonight.</b> <button id="slpush-on" style="margin-left:6px;padding:6px 12px;border:0;border-radius:8px;background:#0e7490;color:#fff;font-weight:600">Turn on</button>'
       : '<b>🔔 Free Drop Score alerts on this phone.</b> Pick your beach first, then turn this on.';
-    var mm = minScore(), pick = '<div style="margin-top:8px">Alert me at: ' + [70, 80, 90].map(function (m) {
-      var sel = m === mm;
-      return '<button data-slmin="' + m + '" style="margin:0 4px;padding:5px 12px;border-radius:8px;font-weight:600;border:1px solid #0e7490;' +
-        (sel ? 'background:#0e7490;color:#fff' : 'background:#fff;color:#0e7490') + '">' + m + '+</button>';
-    }).join('') + '</div>';
+    var mm = minScore(), sg = sugFor(b0), auto = !manual() && !!sg, nn = sugNights(b0);
+    var opts = sg ? (sg >= 100 ? [90, 95, 100] : [Math.max(50, sg - 10), sg, sg + 5]) : [70, 80, 90];
+    if (!auto && opts.indexOf(mm) < 0) opts = opts.concat([mm]).sort(function (a, z) { return a - z; });
+    var btn = function (val, label, sel) { return '<button data-slmin="' + val + '" style="margin:3px 4px 0 0;padding:5px 12px;border-radius:8px;font-weight:600;border:1px solid #0e7490;' +
+        (sel ? 'background:#0e7490;color:#fff' : 'background:#fff;color:#0e7490') + '">' + label + '</button>'; };
+    var pick = '<div style="margin-top:8px">Alert me at: ' + (sg ? btn(0, 'Auto (' + sg + '+)', auto) : '') +
+      opts.map(function (m) { return btn(m, m + '+', !auto && m === mm); }).join('') + '</div>' +
+      (sg ? '<div style="margin-top:6px;font-size:13px;color:#475569">Auto picks the score ' + esc(b0) + ' hits on its best nights this time of year' +
+        (nn >= 1 ? ', about ' + Math.round(nn) + ' nights a month' : '') + (sg >= 100 ? ' (100 is the top score)' : '') + ', and adjusts each month.</div>' : '');
     if (b0) full += pick;
     if (subInfo) { // linked: no separate beach or score here; it uses the email Alerts settings
       b0 = areaLine(subInfo);
@@ -130,7 +145,7 @@
     anchor.parentNode.insertBefore(el, anchor.nextSibling);
     el.querySelector('#slpush-head').onclick = function () { opened = !opened; ev('push_card', { open: opened }); redraw(); };
     Array.prototype.forEach.call(el.querySelectorAll('[data-slmin]'), function (x) {
-      x.onclick = function () { setMin(+x.getAttribute('data-slmin')).then(redraw); };
+      x.onclick = function () { setMin(+x.getAttribute('data-slmin')).then(redraw); redraw(); };
     });
     var b = document.getElementById('slpush-on'), o = document.getElementById('slpush-off');
     if (b) b.onclick = function () { b.disabled = true; enable().then(redraw, function () { b.disabled = false; el.insertAdjacentHTML('beforeend', '<div style="margin-top:6px;color:#b91c1c">Notifications are off for SharkLeash. Turn them on in your phone\'s Settings, then try again.</div>'); }); };
