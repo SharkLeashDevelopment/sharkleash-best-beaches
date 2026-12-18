@@ -1,4 +1,5 @@
-/* SharkLeash "Something off?" button, version 1.1 (Dec 18, 2026)
+/* SharkLeash "Something off?" button, version 1.2 (Dec 18, 2026)
+   1.2: off-screen parts are hidden in the copy instead of removed (1.1 removed them, which shifted the page: dark picture).
    1.1: on David's iPhone the screenshot took over 10 s and was dropped. Now only what's on screen is copied (everything
    scrolled out of view is skipped), html2canvas is fetched as soon as the button appears, images get 2 s, and the
    picture waits up to 20 s with a "Taking the screenshot" note.
@@ -103,17 +104,31 @@
     var restore = function () { hid.forEach(function (e, i) { e.style.visibility = was[i]; }); };
     var job = loadH2C().then(function (h2c) {
       var sc = Math.min(window.devicePixelRatio || 1, MAX_W / innerWidth, 1.5), H = innerHeight;
-      /* skip everything scrolled out of view: the copy is the slow part on a phone */
-      var skip = function (e) {
-        if (e.id === 'slpb-btn' || e.id === 'slqr-btn' || e.id === 'slpb-sheet' || e.id === 'slqr-sheet') return true;
-        if (e.nodeType !== 1 || e === document.body || e === document.documentElement || !e.getBoundingClientRect) return false;
-        var t = e.tagName; if (t === 'SCRIPT' || t === 'STYLE' || t === 'LINK' || t === 'META' || t === 'NOSCRIPT') return false;
-        var r = e.getBoundingClientRect();
-        if (!r.width && !r.height) return false;
-        return r.bottom < -40 || r.top > H + 40;
-      };
+      /* 1.2: elements scrolled out of view are hidden in the copy (not removed, so the page layout and scroll spot
+         stay the same; removing them in 1.1 shifted the page and gave a dark picture on the iPhone). Hidden parts
+         aren't painted and their pictures aren't loaded, which is what made the phone slow. */
+      var marked = [];
+      try {
+        var all = document.body.getElementsByTagName('*');
+        for (var i = 0; i < all.length; i++) {
+          var e = all[i], pe = e.parentElement;
+          if (pe && pe.hasAttribute('data-slpb-off')) { continue; }
+          if (/^(SCRIPT|STYLE|LINK|META|NOSCRIPT)$/.test(e.tagName)) continue;
+          var r = e.getBoundingClientRect();
+          if ((r.width || r.height) && (r.bottom < -40 || r.top > H + 40) && getComputedStyle(e).position !== 'fixed') { e.setAttribute('data-slpb-off', ''); marked.push(e); }
+        }
+      } catch (x) {}
+      var unmark = function () { marked.forEach(function (e) { e.removeAttribute('data-slpb-off'); }); };
       return h2c(document.body, { x: scrollX, y: scrollY, width: innerWidth, height: H, windowWidth: innerWidth, windowHeight: H,
-        scale: sc, useCORS: true, logging: false, backgroundColor: '#04121a', imageTimeout: 2000, ignoreElements: skip });
+        scale: sc, useCORS: true, logging: false, backgroundColor: '#04121a', imageTimeout: 2000,
+        ignoreElements: function (e) { return e.id === 'slpb-btn' || e.id === 'slqr-btn' || e.id === 'slpb-sheet' || e.id === 'slqr-sheet'; },
+        onclone: function (doc) {
+          Array.prototype.forEach.call(doc.querySelectorAll('[data-slpb-off]'), function (e) {
+            e.style.setProperty('visibility', 'hidden', 'important'); e.style.setProperty('background-image', 'none', 'important');
+            Array.prototype.forEach.call(e.querySelectorAll('img,video,iframe,canvas'), function (m) { if (m.tagName === 'IMG') m.removeAttribute('src'); m.removeAttribute('srcset'); });
+            if (e.tagName === 'IMG') { e.removeAttribute('src'); e.removeAttribute('srcset'); }
+          });
+        } }).then(function (cv) { unmark(); return cv; }, function (err) { unmark(); throw err; });
     }).then(function (cv) { return cv.toDataURL('image/jpeg', Q); });
     var t0 = Date.now();
     var timer = new Promise(function (ok) { setTimeout(function () { WHY = 'timeout'; ok(''); }, WAIT_MS); });
