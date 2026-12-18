@@ -1,4 +1,7 @@
-/* SharkLeash "Something off?" button, version 1.3 (Dec 18, 2026)
+/* SharkLeash "Something off?" button, version 1.4 (Dec 18, 2026)
+   1.4: the web-page screenshot timed out (20 s) inside the iPhone app, so iPhones skip it and the box is note-only.
+   If the app has a native screenshot plugin (planned for app update 1: Capacitor.Plugins.Screenshot), that is used
+   instead, on any phone. Desktop and Android keep the web screenshot.
    1.3: the box opens the moment it's tapped and the screenshot fills in when ready (on the iPhone the tap looked dead).
    1.2: off-screen parts are hidden in the copy instead of removed (1.1 removed them, which shifted the page: dark picture).
    1.1: on David's iPhone the screenshot took over 10 s and was dropped. Now only what's on screen is copied (everything
@@ -63,7 +66,7 @@
     document.body.appendChild(btn);
     btn.onclick = start;
     /* fetch the screenshot tool now, so the tap only has to take the picture */
-    setTimeout(function () { loadH2C().catch(function () {}); }, 3000);
+    if (!IOS_APP && !nativeShot()) setTimeout(function () { loadH2C().catch(function () {}); }, 3000);
     new MutationObserver(place).observe(qb, { attributes: true, attributeFilter: ['style', 'class'] });
     window.addEventListener('resize', place);
     place();
@@ -99,7 +102,30 @@
     });
   }
   /* a picture of the screen as it is, buttons hidden. Gives up after 10 s so the note can still go. */
+  var IOS_APP = !!window.SL_APP && /iPhone|iPad|iPod/.test(navigator.userAgent);
+  function nativeShot() {
+    try { var P = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Screenshot; return P && typeof P.take === 'function' ? P : null; } catch (e) { return null; }
+  }
+  /* the phone takes the picture itself (app update 1), shrunk to the same size and quality as the web one */
+  function snapNative(P) {
+    var t0 = Date.now();
+    return P.take().then(function (r) {
+      var src = r && (r.base64 ? (/^data:/.test(r.base64) ? r.base64 : 'data:image/png;base64,' + r.base64) : r.url || r.uri || '');
+      if (!src) throw new Error('no image');
+      return new Promise(function (ok, no) {
+        var im = new Image(); im.onload = function () {
+          var k = Math.min(1, MAX_W / im.naturalWidth), c = document.createElement('canvas');
+          c.width = Math.round(im.naturalWidth * k); c.height = Math.round(im.naturalHeight * k);
+          c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
+          WHY = 'ok native ' + Math.round((Date.now() - t0) / 100) / 10 + 's'; ok(c.toDataURL('image/jpeg', Q));
+        }; im.onerror = function () { no(new Error('bad image')); }; im.src = src;
+      });
+    }).catch(function (e) { WHY = 'native err ' + String(e && e.message || e).slice(0, 25); return ''; });
+  }
   function snap() {
+    var P = nativeShot();
+    if (P) return snapNative(P);
+    if (IOS_APP) { WHY = 'off on iPhone'; return Promise.resolve(''); }
     var restore = function () {};
     var job = loadH2C().then(function (h2c) {
       var sc = Math.min(window.devicePixelRatio || 1, MAX_W / innerWidth, 1.5), H = innerHeight;
@@ -170,6 +196,7 @@
     el.innerHTML = SNAP ? '<div class="shot"><div>\ud83d\udcf8 Taking a screenshot of your screen\u2026</div></div>'
       : SHOT ? '<div class="shot"><img alt="Screenshot of your screen" src="' + SHOT + '"><div>We\u2019ll send this screenshot so we can see what you saw.<br><button type="button" data-a="rm">Don\u2019t send the picture</button></div></div>'
       : WHY === 'removed' ? '<div class="k">Picture removed. Only your note goes.</div>'
+      : WHY === 'off on iPhone' ? '<div class="k">Tell us what looks wrong and we\u2019ll see the beach and score you\u2019re on.</div>'
       : '<div class="k">Couldn\u2019t grab a picture of the screen, but your note will still reach us.</div>';
   }
 
