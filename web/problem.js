@@ -1,4 +1,7 @@
-/* SharkLeash "Something off?" button, version 1.0 (Dec 18, 2026)
+/* SharkLeash "Something off?" button, version 1.1 (Dec 18, 2026)
+   1.1: on David's iPhone the screenshot took over 10 s and was dropped. Now only what's on screen is copied (everything
+   scrolled out of view is skipped), html2canvas is fetched as soon as the button appears, images get 2 s, and the
+   picture waits up to 20 s with a "Taking the screenshot" note.
    David: "right beside the report button, maybe there's another button. It screen captures it and gives you a place
    to put text in." A small flag button sits just left of the orange Report button (home screen / store app only, same
    as Report). Tapping it:
@@ -13,7 +16,7 @@
   var REPORT_URL = 'https://script.google.com/macros/s/AKfycbzO-9-krA8DIvmFRk1N-uIw6rYV1O75beHxxIi9IRthrOnoGBBSci6MONJU9apbPecACA/exec';
   var H2C = 'https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js';
   var H2C_SRI = 'sha384-ZZ1pncU3bQe8y31yfZdMFdSpttDoPmOZg2wguVK9almUodir1PghgT0eY7Mrty8H';
-  var MAX_W = 720, Q = 0.6;
+  var MAX_W = 720, Q = 0.6, WAIT_MS = 20000;
   function ev(n, p) { try { if (window.gtag) gtag('event', n, p || {}); } catch (e) {} }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function device() { var d = null; try { d = localStorage.getItem('sl_device'); if (!d) { d = Math.random().toString(36).slice(2) + Date.now().toString(36); localStorage.setItem('sl_device', d); } } catch (e) {} return d || ('x' + Math.random().toString(36).slice(2)); }
@@ -57,6 +60,8 @@
     btn.innerHTML = '<span aria-hidden="true">🚩</span>Something off?';
     document.body.appendChild(btn);
     btn.onclick = start;
+    /* fetch the screenshot tool now, so the tap only has to take the picture */
+    setTimeout(function () { loadH2C().catch(function () {}); }, 3000);
     new MutationObserver(place).observe(qb, { attributes: true, attributeFilter: ['style', 'class'] });
     window.addEventListener('resize', place);
     place();
@@ -80,12 +85,14 @@
     return c;
   }
 
+  var H2P = null;
   function loadH2C() {
-    return new Promise(function (ok, no) {
+    if (H2P) return H2P;
+    return H2P = new Promise(function (ok, no) {
       if (window.html2canvas) return ok(window.html2canvas);
       var s = document.createElement('script'); s.src = H2C; s.integrity = H2C_SRI; s.crossOrigin = 'anonymous';
       s.onload = function () { window.html2canvas ? ok(window.html2canvas) : no(new Error('no html2canvas')); };
-      s.onerror = function () { no(new Error('load failed')); };
+      s.onerror = function () { H2P = null; no(new Error('load failed')); };
       document.head.appendChild(s);
     });
   }
@@ -95,12 +102,20 @@
     hid.forEach(function (e) { e.style.visibility = 'hidden'; });
     var restore = function () { hid.forEach(function (e, i) { e.style.visibility = was[i]; }); };
     var job = loadH2C().then(function (h2c) {
-      var sc = Math.min(window.devicePixelRatio || 1, MAX_W / innerWidth, 2);
-      return h2c(document.body, { x: scrollX, y: scrollY, width: innerWidth, height: innerHeight, windowWidth: innerWidth, windowHeight: innerHeight,
-        scale: sc, useCORS: true, logging: false, backgroundColor: '#04121a',
-        ignoreElements: function (e) { return e.id === 'slpb-btn' || e.id === 'slqr-btn' || e.id === 'slpb-sheet'; } });
+      var sc = Math.min(window.devicePixelRatio || 1, MAX_W / innerWidth, 1.5), H = innerHeight;
+      /* skip everything scrolled out of view: the copy is the slow part on a phone */
+      var skip = function (e) {
+        if (e.id === 'slpb-btn' || e.id === 'slqr-btn' || e.id === 'slpb-sheet' || e.id === 'slqr-sheet') return true;
+        if (e.nodeType !== 1 || e === document.body || e === document.documentElement || !e.getBoundingClientRect) return false;
+        var t = e.tagName; if (t === 'SCRIPT' || t === 'STYLE' || t === 'LINK' || t === 'META' || t === 'NOSCRIPT') return false;
+        var r = e.getBoundingClientRect();
+        if (!r.width && !r.height) return false;
+        return r.bottom < -40 || r.top > H + 40;
+      };
+      return h2c(document.body, { x: scrollX, y: scrollY, width: innerWidth, height: H, windowWidth: innerWidth, windowHeight: H,
+        scale: sc, useCORS: true, logging: false, backgroundColor: '#04121a', imageTimeout: 2000, ignoreElements: skip });
     }).then(function (cv) { return cv.toDataURL('image/jpeg', Q); });
-    var timer = new Promise(function (ok) { setTimeout(function () { ok(''); }, 10000); });
+    var timer = new Promise(function (ok) { setTimeout(function () { ok(''); }, WAIT_MS); });
     return Promise.race([job, timer]).then(function (u) { restore(); return /^data:image\/jpeg;base64,/.test(u || '') ? u : ''; },
       function () { restore(); return ''; });
   }
@@ -134,7 +149,7 @@
 
   function start() {
     if (btn.disabled) return;
-    btn.disabled = true; var lbl = btn.innerHTML; btn.innerHTML = '<span aria-hidden="true">📸</span>One sec…';
+    btn.disabled = true; var lbl = btn.innerHTML; btn.innerHTML = '<span aria-hidden="true">📸</span>Taking the screenshot…';
     CTX = context();
     ev('problem_open', { beach: CTX.beach || 'none' });
     snap().then(function (u) { SHOT = u; btn.disabled = false; btn.innerHTML = lbl; openSheet(); });
