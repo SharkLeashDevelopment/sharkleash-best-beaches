@@ -37,7 +37,7 @@
      of the phone's call screen. The drag rings when the card opens (always in the app; on the web only after a tap).
      Answer plays it if it was blocked (that tap counts), then shows the details. Decline closes. */
   var PH='<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#fff" d="M6.6 10.8c1.4 2.8 3.8 5.1 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1C10.6 21 3 13.4 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1L6.6 10.8z"/></svg>';
-  var CSS='#sl100{position:fixed;inset:0;z-index:10000;display:flex;flex-direction:column;align-items:center;justify-content:space-between;'+
+  var CSS='#sl100{position:fixed;inset:0;z-index:2147483000;display:flex;flex-direction:column;align-items:center;justify-content:space-between;'+
     'padding:max(9vh,48px) 24px max(7vh,40px);text-align:center;color:#fff;font-family:-apple-system,Segoe UI,Arial,sans-serif;'+
     'background:linear-gradient(180deg,#04111a 0%,#0a2636 55%,#0f3d52 100%);animation:sl100in .25s ease-out}'+
     '#sl100 .top{display:flex;flex-direction:column;align-items:center;gap:6px}'+
@@ -55,9 +55,10 @@
     '#sl100 .bt i svg{width:34px;height:34px}'+
     '#sl100 .no i{background:#e5484d}#sl100 .no i svg{transform:rotate(135deg)}'+
     '#sl100 .ok i{background:#30a46c;animation:sl100bob 1.1s ease-in-out infinite}'+
-    '#sl100 .go{appearance:none;border:0;border-radius:14px;background:#ffb020;color:#1d2328;font:inherit;font-weight:900;font-size:19px;'+
+    '#sl100 .bt button:focus{outline:none}#sl100 .bt button:focus-visible{outline:2px solid #6ee7ff;outline-offset:4px}'+
+    '#sl100 .bt .go{appearance:none;border:0;border-radius:14px;background:#ffb020;color:#1d2328;font:inherit;font-weight:900;font-size:19px;'+
     'padding:15px 22px;width:100%;max-width:340px;cursor:pointer;box-shadow:0 4px 0 #b56f00}'+
-    '#sl100 .end{appearance:none;border:0;background:none;color:#ff8a8e;font:inherit;font-size:15px;margin-top:14px;cursor:pointer}'+
+    '#sl100 .bt .end{appearance:none;border:0;background:none;color:#ff8a8e;font:inherit;font-size:15px;margin-top:14px;cursor:pointer}'+
     '@keyframes sl100in{from{opacity:0}to{opacity:1}}'+
     '@keyframes sl100ring{0%{transform:scale(1);opacity:.9}100%{transform:scale(1.55);opacity:0}}'+
     '@keyframes sl100bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}'+
