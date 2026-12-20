@@ -1,4 +1,6 @@
-/* SharkLeash "Your beach just hit 100!" megaphone, version 1.4 (Dec 20, 2026)
+/* SharkLeash "Your beach just hit 100!" megaphone, version 1.4.1 (Dec 20, 2026)
+   1.4.1: in the app (sound allowed without a tap) the card could already be playing when the first tap came;
+        that tap re-muted and restarted it. The first-tap step now leaves a playing sound alone.
    1.4: 1.3's sound was silent on David's iPhone: phones only play sound started by a tap, and the card opens on
         its own after the beach loads. Now the visitor's first tap on the page (Pick a beach, Check my beach...)
         quietly readies the sound, muted, and the card then plays that same readied sound.
@@ -82,7 +84,8 @@
   /* 1.3: the reel drag. The file sits next to this script on jsDelivr (same pinned commit). */
   var SND=null,SRC=(function(){try{var s=document.currentScript&&document.currentScript.src;return s?s.replace(/hundred\.js(\?.*)?$/,'sl_drag.mp3'):'';}catch(e){return '';}})();
   var READY=false;
-  function ready(){if(READY||!SRC)return;READY=true; /* runs inside the visitor's first tap, so the phone allows this sound later */
+  function ready(){if(READY||!SRC)return;READY=true;
+    if(document.getElementById('sl100')||(SND&&!SND.paused))return; /* already playing (app): leave it alone */ /* runs inside the visitor's first tap, so the phone allows this sound later */
     try{SND=SND||new Audio(SRC);SND.preload='auto';SND.muted=true;var p=SND.play();
       var done=function(){try{if(!document.getElementById('sl100')){SND.pause();SND.currentTime=0;}SND.muted=false;}catch(e){}};
       if(p&&p.then)p.then(done,function(){READY=false;try{SND.muted=false;}catch(e){}});else done();}catch(e){READY=false;}}
