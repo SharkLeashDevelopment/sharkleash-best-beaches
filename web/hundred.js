@@ -1,4 +1,7 @@
-/* SharkLeash "Your beach just hit 100!" megaphone, version 1.3 (Dec 20, 2026)
+/* SharkLeash "Your beach just hit 100!" megaphone, version 1.4 (Dec 20, 2026)
+   1.4: 1.3's sound was silent on David's iPhone: phones only play sound started by a tap, and the card opens on
+        its own after the beach loads. Now the visitor's first tap on the page (Pick a beach, Check my beach...)
+        quietly readies the sound, muted, and the card then plays that same readied sound.
    1.3: the card plays a screaming reel drag (David's own recording, web/sl_drag.mp3, same commit as this file).
         It stops when the card closes. If the browser blocks sound (no recent tap), the card shows silently.
    1.2: the Top 5 cards and the See-all table (#slbb, its own Webflow embed) printed the uncapped tie-break number
@@ -78,9 +81,15 @@
 
   /* 1.3: the reel drag. The file sits next to this script on jsDelivr (same pinned commit). */
   var SND=null,SRC=(function(){try{var s=document.currentScript&&document.currentScript.src;return s?s.replace(/hundred\.js(\?.*)?$/,'sl_drag.mp3'):'';}catch(e){return '';}})();
-  function drag(){if(!SRC)return;try{SND=new Audio(SRC);SND.volume=0.9;var p=SND.play();
-    if(p&&p.then)p.then(function(){ev('hundred_sound',{played:true});},function(){SND=null;ev('hundred_sound',{played:false});});}catch(e){SND=null;}}
-  function hush(){try{if(SND){SND.pause();SND.currentTime=0;}}catch(e){}SND=null;}
+  var READY=false;
+  function ready(){if(READY||!SRC)return;READY=true; /* runs inside the visitor's first tap, so the phone allows this sound later */
+    try{SND=SND||new Audio(SRC);SND.preload='auto';SND.muted=true;var p=SND.play();
+      var done=function(){try{if(!document.getElementById('sl100')){SND.pause();SND.currentTime=0;}SND.muted=false;}catch(e){}};
+      if(p&&p.then)p.then(done,function(){READY=false;try{SND.muted=false;}catch(e){}});else done();}catch(e){READY=false;}}
+  ['touchend','click','keydown'].forEach(function(t){document.addEventListener(t,ready,true);});
+  function drag(){if(!SRC)return;try{SND=SND||new Audio(SRC);SND.muted=false;SND.volume=0.9;try{SND.currentTime=0;}catch(e){}var p=SND.play();
+    if(p&&p.then)p.then(function(){ev('hundred_sound',{played:true,ready:READY});},function(){ev('hundred_sound',{played:false,ready:READY});});}catch(e){}}
+  function hush(){try{if(SND){SND.pause();SND.currentTime=0;}}catch(e){}}
 
   function check(){
     var c=window.SLMC_LAST;if(!c||!c.beach||c.fromMapSync)return;
