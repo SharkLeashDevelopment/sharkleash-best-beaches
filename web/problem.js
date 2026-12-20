@@ -1,4 +1,5 @@
-/* SharkLeash "Something off?" button, version 1.5 (Dec 19, 2026)
+/* SharkLeash "Something off?" button, version 1.5.1 (Dec 19, 2026)
+   1.5.1: the native screenshot can't hang the box (150 ms redraw wait, 8 s limit).
    1.5: in the app (update 1 and later) the phone takes the screenshot itself; the floating buttons and the box are kept out of it.
    1.4.1: the keyboard waits until the note box is tapped (it used to pop up and cover the box).
    1.4: the web-page screenshot timed out (20 s) inside the iPhone app, so iPhones skip it and the box is note-only.
@@ -213,7 +214,10 @@
       var hid = [btn, document.getElementById('slqr-btn')].filter(Boolean);
       hid.forEach(function (e) { e.style.visibility = 'hidden'; });
       var np = SNAP = new Promise(function (ok) {
-        requestAnimationFrame(function () { requestAnimationFrame(function () { snapNative(NP).then(ok); }); });
+        /* 1.5.1: wait for the redraw, but never longer than 150 ms (frames can pause), and give up on the picture after 8 s */
+        var go = false, run = function () { if (go) return; go = true;
+          Promise.race([snapNative(NP), new Promise(function (r) { setTimeout(function () { WHY = 'native timeout'; r(''); }, 8000); })]).then(ok); };
+        requestAnimationFrame(function () { requestAnimationFrame(run); }); setTimeout(run, 150);
       });
       var opened = false, show = function () { if (opened) return; opened = true; hid.forEach(function (e) { e.style.visibility = ''; }); openSheet(); };
       setTimeout(show, 1500);
