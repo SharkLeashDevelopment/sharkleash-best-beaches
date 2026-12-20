@@ -1,4 +1,7 @@
-/* SharkLeash "Your beach just hit 100!" megaphone, version 1.4.1 (Dec 20, 2026)
+/* SharkLeash "Your beach just hit 100!" megaphone, version 1.5 (Dec 20, 2026)
+   1.5: replay for testing. Tap the "Drop Score tonight: 100" line 5 times fast and the card shows again, sound and
+        all, skipping only the once-per-night rule. Works only when that beach really is at 100 (nothing faked).
+        Works in the app and on the web. GA: hundred_shown gets replay:true.
    1.4.1: in the app (sound allowed without a tap) the card could already be playing when the first tap came;
         that tap re-muted and restarted it. The first-tap step now leaves a playing sound alone.
    1.4: 1.3's sound was silent on David's iPhone: phones only play sound started by a tap, and the card opens on
@@ -77,7 +80,7 @@
     document.addEventListener('keydown',onKey);
     document.body.appendChild(o);
     try{o.querySelector('button').focus({preventScroll:true});}catch(e){}
-    ev('hundred_shown',{spot:curSpot});
+    ev('hundred_shown',{spot:curSpot,replay:!!c.replay});
     drag();
   }
 
@@ -93,6 +96,17 @@
   function drag(){if(!SRC)return;try{SND=SND||new Audio(SRC);SND.muted=false;SND.volume=0.9;try{SND.currentTime=0;}catch(e){}var p=SND.play();
     if(p&&p.then)p.then(function(){ev('hundred_sound',{played:true,ready:READY});},function(){ev('hundred_sound',{played:false,ready:READY});});}catch(e){}}
   function hush(){try{if(SND){SND.pause();SND.currentTime=0;}}catch(e){}}
+
+  /* 1.5: 5 fast taps on the "Drop Score tonight" line replay the card (real 100s only) */
+  var taps=[];
+  document.addEventListener('click',function(e){
+    var t=e.target&&e.target.closest&&e.target.closest('.sldsl');if(!t)return;
+    var now=Date.now();taps=taps.filter(function(x){return now-x<3000;});taps.push(now);
+    if(taps.length<5)return;taps=[];
+    var c=window.SLMC_LAST;if(!c||!c.beach||!(typeof c.ds==='number'&&c.ds>=100))return;
+    close(curSpot,'replay');
+    var r={};for(var k in c)r[k]=c[k];r.replay=true;show(r);
+  });
 
   function check(){
     var c=window.SLMC_LAST;if(!c||!c.beach||c.fromMapSync)return;
