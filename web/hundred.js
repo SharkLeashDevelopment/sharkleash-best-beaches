@@ -1,4 +1,6 @@
-/* SharkLeash "Your beach just hit 100!" megaphone, version 1.5 (Dec 20, 2026)
+/* SharkLeash "Your beach just hit 100!" megaphone, version 1.6 (Dec 20, 2026)
+   1.6: "Sharks are calling": the card looks like an incoming call (Answer / Decline). Answer plays the drag if the
+        browser held it back, then shows the details. GA: hundred_answer {spot, rang}; hundred_close how=decline/end/button.
    1.5: replay for testing. Tap the "Drop Score tonight: 100" line 5 times fast and the card shows again, sound and
         all, skipping only the once-per-night rule. Works only when that beach really is at 100 (nothing faked).
         Works in the app and on the web. GA: hundred_shown gets replay:true.
@@ -31,30 +33,38 @@
   function set(k,v){try{localStorage.setItem(k,v);}catch(e){}}
   function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
 
-  var CSS='#sl100{position:fixed;inset:0;z-index:10000;display:flex;align-items:center;justify-content:center;padding:20px;'+
-    'background:rgba(8,12,16,.82);font-family:-apple-system,Segoe UI,Arial,sans-serif;animation:sl100in .25s ease-out}'+
-    '#sl100 .bx{position:relative;max-width:360px;width:100%;text-align:center;background:#1d2328;border:3px solid #ffb020;'+
-    'border-radius:18px;padding:26px 20px 22px;box-shadow:0 0 0 4px rgba(255,176,32,.18),0 0 40px rgba(255,176,32,.35);color:#eef2f5}'+
-    '#sl100 .mg{display:block;width:150px;height:110px;margin:0 auto 8px;transform-origin:30% 60%;'+
-    'animation:sl100shake .5s ease-in-out 0s 6}'+
-    '#sl100 .wv{fill:none;stroke:#6ee7ff;stroke-width:6;stroke-linecap:round;opacity:0;animation:sl100wave 1s ease-out infinite}'+
-    '#sl100 .wv.b{animation-delay:.2s}#sl100 .wv.c{animation-delay:.4s}'+
-    '#sl100 h2{margin:0 0 6px;font-size:28px;line-height:1.1;font-weight:900;letter-spacing:.5px;color:#ffb020;'+
-    'text-shadow:0 2px 0 #c8303a;text-transform:uppercase}'+
-    '#sl100 .sc{display:inline-block;margin:6px 0 10px;padding:4px 14px;border-radius:999px;background:#7ee787;color:#0b1a0d;'+
-    'font-weight:900;font-size:20px;animation:sl100pulse 1s ease-in-out infinite}'+
-    '#sl100 p{margin:0 0 16px;font-size:16px;line-height:1.4;color:#d8dde2}#sl100 p b{color:#fff}'+
-    '#sl100 button{appearance:none;font:inherit;border:0;border-radius:12px;background:#ffb020;color:#1d2328;font-weight:900;font-size:18px;'+
-    'padding:13px 22px;width:100%;cursor:pointer;box-shadow:0 4px 0 #b56f00}'+
-    '#sl100 button:active{transform:translateY(2px);box-shadow:0 2px 0 #b56f00}'+
-    '#sl100 .x{display:block;margin-top:10px;font-size:13px;color:#8d969d}'+
+  /* 1.6 (Dec 20, 2026, David): the card looks like an incoming call, "Sharks are calling". Our own design, not a copy
+     of the phone's call screen. The drag rings when the card opens (always in the app; on the web only after a tap).
+     Answer plays it if it was blocked (that tap counts), then shows the details. Decline closes. */
+  var PH='<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#fff" d="M6.6 10.8c1.4 2.8 3.8 5.1 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1C10.6 21 3 13.4 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1L6.6 10.8z"/></svg>';
+  var CSS='#sl100{position:fixed;inset:0;z-index:10000;display:flex;flex-direction:column;align-items:center;justify-content:space-between;'+
+    'padding:max(9vh,48px) 24px max(7vh,40px);text-align:center;color:#fff;font-family:-apple-system,Segoe UI,Arial,sans-serif;'+
+    'background:linear-gradient(180deg,#04111a 0%,#0a2636 55%,#0f3d52 100%);animation:sl100in .25s ease-out}'+
+    '#sl100 .top{display:flex;flex-direction:column;align-items:center;gap:6px}'+
+    '#sl100 .lb{font-size:13px;letter-spacing:3px;text-transform:uppercase;color:rgba(110,231,255,.75);font-weight:700}'+
+    '#sl100 h2{margin:6px 0 0;font-size:34px;line-height:1.1;font-weight:800;letter-spacing:.2px}'+
+    '#sl100 .sb{font-size:18px;color:#c9d6de;max-width:320px;line-height:1.35}'+
+    '#sl100 .sc{display:inline-block;margin-top:8px;padding:5px 14px;border-radius:999px;background:#ffb020;color:#1d2328;font-weight:900;font-size:17px}'+
+    '#sl100 .av{position:relative;width:132px;height:132px;border-radius:50%;display:flex;align-items:center;justify-content:center;'+
+    'font-size:70px;background:radial-gradient(circle at 35% 30%,#1d5a73,#0b2a3a);box-shadow:0 0 0 3px rgba(110,231,255,.35)}'+
+    '#sl100 .av:before,#sl100 .av:after{content:"";position:absolute;inset:-3px;border-radius:50%;border:3px solid rgba(110,231,255,.55);animation:sl100ring 1.8s ease-out infinite}'+
+    '#sl100 .av:after{animation-delay:.9s}'+
+    '#sl100 .bt{display:flex;justify-content:space-around;width:100%;max-width:340px}'+
+    '#sl100 .bt button{appearance:none;border:0;background:none;color:#fff;font:inherit;font-size:15px;display:flex;flex-direction:column;align-items:center;gap:8px;cursor:pointer;padding:0}'+
+    '#sl100 .bt i{width:74px;height:74px;border-radius:50%;display:flex;align-items:center;justify-content:center;box-shadow:0 6px 18px rgba(0,0,0,.35)}'+
+    '#sl100 .bt i svg{width:34px;height:34px}'+
+    '#sl100 .no i{background:#e5484d}#sl100 .no i svg{transform:rotate(135deg)}'+
+    '#sl100 .ok i{background:#30a46c;animation:sl100bob 1.1s ease-in-out infinite}'+
+    '#sl100 .go{appearance:none;border:0;border-radius:14px;background:#ffb020;color:#1d2328;font:inherit;font-weight:900;font-size:19px;'+
+    'padding:15px 22px;width:100%;max-width:340px;cursor:pointer;box-shadow:0 4px 0 #b56f00}'+
+    '#sl100 .end{appearance:none;border:0;background:none;color:#ff8a8e;font:inherit;font-size:15px;margin-top:14px;cursor:pointer}'+
     '@keyframes sl100in{from{opacity:0}to{opacity:1}}'+
-    '@keyframes sl100shake{0%,100%{transform:rotate(0) scale(1)}25%{transform:rotate(-12deg) scale(1.08)}75%{transform:rotate(10deg) scale(1.08)}}'+
-    '@keyframes sl100wave{0%{opacity:0}25%{opacity:1}100%{opacity:0}}'+
-    '@keyframes sl100pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}'+
-    '@media (prefers-reduced-motion:reduce){#sl100,#sl100 .mg,#sl100 .sc{animation:none}#sl100 .wv{display:none}}';
+    '@keyframes sl100ring{0%{transform:scale(1);opacity:.9}100%{transform:scale(1.55);opacity:0}}'+
+    '@keyframes sl100bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}'+
+    '@media (prefers-reduced-motion:reduce){#sl100,#sl100 .ok i,#sl100 .av:before,#sl100 .av:after{animation:none}}';
 
   function close(spot,how){var o=document.getElementById('sl100');if(!o)return;o.parentNode.removeChild(o);hush();
+    try{if(navigator.vibrate)navigator.vibrate(0);}catch(e){}
     document.removeEventListener('keydown',onKey);ev('hundred_close',{spot:spot,how:how});}
   var curSpot='';function onKey(e){if(e.key==='Escape')close(curSpot,'esc');}
 
@@ -63,30 +73,37 @@
     if(!document.getElementById('sl100-css')){var s=document.createElement('style');s.id='sl100-css';s.textContent=CSS;document.head.appendChild(s);}
     var name=String(c.beach||'your beach').replace(/,\s*[A-Z]{2}$/,'');curSpot=c.beachId||name;
     var o=document.createElement('div');o.id='sl100';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');
-    o.setAttribute('aria-label','Your beach just hit 100');
-    o.innerHTML='<div class="bx"><svg class="mg" viewBox="0 0 150 110" aria-hidden="true">'+
-      '<path d="M40 70 L46 92 Q47 96 51 96 L60 96 Q63 96 62 92 L57 70 Z" fill="#9fb3bd"/>'+
-      '<rect x="8" y="40" width="22" height="30" rx="5" fill="#c8303a"/>'+
-      '<path d="M28 40 L92 12 L92 98 L28 70 Z" fill="#f0483e"/>'+
-      '<path d="M28 46 L92 22 L92 32 L28 52 Z" fill="#ff8a3d" opacity=".7"/>'+
-      '<ellipse cx="92" cy="55" rx="11" ry="43" fill="#2b6f80" stroke="#b9e6f0" stroke-width="5"/>'+
-      '<path class="wv" d="M112 38 Q120 55 112 72"/><path class="wv b" d="M124 26 Q137 55 124 84"/>'+
-      '<path class="wv c" d="M136 14 Q154 55 136 96"/></svg>'+
-      '<h2>Your beach just hit 100!</h2>'+
-      '<div class="sc">Drop Score 100</div>'+
-      '<p><b>'+esc(name)+'</b> is as good as it gets tonight. Rig up and go fish.</p>'+
-      '<button type="button">Let’s go 🦈</button><span class="x">Tap anywhere to close</span></div>';
-    o.addEventListener('click',function(e){close(curSpot,e.target.tagName==='BUTTON'?'button':'tap');});
+    o.setAttribute('aria-label','Sharks are calling: '+name+' hit 100');
+    o.innerHTML='<div class="top"><div class="lb">SharkLeash · incoming</div><h2>Sharks are calling</h2>'+
+      '<div class="sb">'+esc(name)+' hit 100 tonight</div><span class="sc">Drop Score 100</span></div>'+
+      '<div class="av" aria-hidden="true">🦈</div>'+
+      '<div class="bt"><button type="button" class="no"><i>'+PH+'</i>Decline</button>'+
+      '<button type="button" class="ok"><i>'+PH+'</i>Answer</button></div>';
+    o.querySelector('.no').addEventListener('click',function(){close(curSpot,'decline');});
+    o.querySelector('.ok').addEventListener('click',function(){
+      if(!ON)drag(); /* blocked until now (web): this tap lets it play */
+      var t0=Date.now(),lb=o.querySelector('.lb');
+      lb.textContent='SharkLeash · 0:00';var tm=setInterval(function(){if(!o.isConnected){clearInterval(tm);return;}
+        var n=Math.floor((Date.now()-t0)/1000);lb.textContent='SharkLeash · '+Math.floor(n/60)+':'+pad(n%60);},1000);
+      o.querySelector('h2').textContent=name;
+      o.querySelector('.sb').textContent='As good as it gets tonight. Rig up and go fish.';
+      var bt=o.querySelector('.bt');bt.outerHTML='<div class="bt" style="flex-direction:column;align-items:center">'+
+        '<button type="button" class="go">Let’s go 🦈</button><button type="button" class="end">End call</button></div>';
+      o.querySelector('.go').addEventListener('click',function(){close(curSpot,'button');});
+      o.querySelector('.end').addEventListener('click',function(){close(curSpot,'end');});
+      ev('hundred_answer',{spot:curSpot,rang:ON});
+    });
     document.addEventListener('keydown',onKey);
     document.body.appendChild(o);
-    try{o.querySelector('button').focus({preventScroll:true});}catch(e){}
+    try{o.querySelector('.ok').focus({preventScroll:true});}catch(e){}
+    try{if(navigator.vibrate)navigator.vibrate([400,200,400,200,400,200,400]);}catch(e){}
     ev('hundred_shown',{spot:curSpot,replay:!!c.replay});
     drag();
   }
 
   /* 1.3: the reel drag. The file sits next to this script on jsDelivr (same pinned commit). */
   var SND=null,SRC=(function(){try{var s=document.currentScript&&document.currentScript.src;return s?s.replace(/hundred\.js(\?.*)?$/,'sl_drag.mp3'):'';}catch(e){return '';}})();
-  var READY=false;
+  var READY=false,ON=false;
   function ready(){if(READY||!SRC)return;READY=true;
     if(document.getElementById('sl100')||(SND&&!SND.paused))return; /* already playing (app): leave it alone */ /* runs inside the visitor's first tap, so the phone allows this sound later */
     try{SND=SND||new Audio(SRC);SND.preload='auto';SND.muted=true;var p=SND.play();
@@ -94,8 +111,8 @@
       if(p&&p.then)p.then(done,function(){READY=false;try{SND.muted=false;}catch(e){}});else done();}catch(e){READY=false;}}
   ['touchend','click','keydown'].forEach(function(t){document.addEventListener(t,ready,true);});
   function drag(){if(!SRC)return;try{SND=SND||new Audio(SRC);SND.muted=false;SND.volume=0.9;try{SND.currentTime=0;}catch(e){}var p=SND.play();
-    if(p&&p.then)p.then(function(){ev('hundred_sound',{played:true,ready:READY});},function(){ev('hundred_sound',{played:false,ready:READY});});}catch(e){}}
-  function hush(){try{if(SND){SND.pause();SND.currentTime=0;}}catch(e){}}
+    if(p&&p.then)p.then(function(){ON=true;ev('hundred_sound',{played:true,ready:READY});},function(){ev('hundred_sound',{played:false,ready:READY});});}catch(e){}}
+  function hush(){ON=false;try{if(SND){SND.pause();SND.currentTime=0;}}catch(e){}}
 
   /* 1.5: 5 fast taps on the "Drop Score tonight" line replay the card (real 100s only) */
   var taps=[];
