@@ -1,4 +1,5 @@
-/* SharkLeash "Your beach just hit 100!" megaphone, version 1.6.1 (Dec 20, 2026)
+/* SharkLeash "Your beach just hit 100!" megaphone, version 1.6.2 (Dec 20, 2026)
+   1.6.2: Answer restarts the drag if it isn't actually playing (David's recording: it cut out after 0.5 s and Answer stayed silent).
    1.6.1: stays quiet when the phone's "Reel drag sound" switch (push.js) is off.
    1.6: "Sharks are calling": the card looks like an incoming call (Answer / Decline). Answer plays the drag if the
         browser held it back, then shows the details. GA: hundred_answer {spot, rang}; hundred_close how=decline/end/button.
@@ -83,7 +84,7 @@
       '<button type="button" class="ok"><i>'+PH+'</i>Answer</button></div>';
     o.querySelector('.no').addEventListener('click',function(){close(curSpot,'decline');});
     o.querySelector('.ok').addEventListener('click',function(){
-      if(!ON)drag(); /* blocked until now (web): this tap lets it play */
+      if(!ON||!SND||SND.paused||SND.ended)drag(); /* blocked or cut off (web, or the phone took the audio back): this tap plays it */
       var t0=Date.now(),lb=o.querySelector('.lb');
       lb.textContent='SharkLeash · 0:00';var tm=setInterval(function(){if(!o.isConnected){clearInterval(tm);return;}
         var n=Math.floor((Date.now()-t0)/1000);lb.textContent='SharkLeash · '+Math.floor(n/60)+':'+pad(n%60);},1000);
