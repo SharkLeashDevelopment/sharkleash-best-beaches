@@ -1,4 +1,5 @@
-/* SharkLeash "Your beach just hit 100!" megaphone, version 1.6 (Dec 20, 2026)
+/* SharkLeash "Your beach just hit 100!" megaphone, version 1.6.1 (Dec 20, 2026)
+   1.6.1: stays quiet when the phone's "Reel drag sound" switch (push.js) is off.
    1.6: "Sharks are calling": the card looks like an incoming call (Answer / Decline). Answer plays the drag if the
         browser held it back, then shows the details. GA: hundred_answer {spot, rang}; hundred_close how=decline/end/button.
    1.5: replay for testing. Tap the "Drop Score tonight: 100" line 5 times fast and the card shows again, sound and
@@ -111,7 +112,7 @@
       var done=function(){try{if(!document.getElementById('sl100')){SND.pause();SND.currentTime=0;}SND.muted=false;}catch(e){}};
       if(p&&p.then)p.then(done,function(){READY=false;try{SND.muted=false;}catch(e){}});else done();}catch(e){READY=false;}}
   ['touchend','click','keydown'].forEach(function(t){document.addEventListener(t,ready,true);});
-  function drag(){if(!SRC)return;try{SND=SND||new Audio(SRC);SND.muted=false;SND.volume=0.9;try{SND.currentTime=0;}catch(e){}var p=SND.play();
+  function drag(){if(!SRC||get('sl_push_drag')==='0')return; /* 1.6.1: phone alerts' reel drag switch is off */try{SND=SND||new Audio(SRC);SND.muted=false;SND.volume=0.9;try{SND.currentTime=0;}catch(e){}var p=SND.play();
     if(p&&p.then)p.then(function(){ON=true;ev('hundred_sound',{played:true,ready:READY});},function(){ev('hundred_sound',{played:false,ready:READY});});}catch(e){}}
   function hush(){ON=false;try{if(SND){SND.pause();SND.currentTime=0;}}catch(e){}}
 

@@ -40,9 +40,9 @@
   function minScore() { var m = parseInt(ls('sl_push_min') || '', 10); if (m >= 50 && m <= 100) return m; var t = sugFor(beach()); return t || 80; }
 
   function send(token) {
-    var body = { action: 'push_register', token: token, platform: CAP.getPlatform(), device: dev(), beach: beach(), min: minScore(), on: ls('sl_push_on') === '1' };
+    var body = { action: 'push_register', token: token, platform: CAP.getPlatform(), device: dev(), beach: beach(), min: minScore(), on: ls('sl_push_on') === '1', drag: ls('sl_push_drag') !== '0' };
     if (ls('sl_alerts_t')) body.t = ls('sl_alerts_t');
-    var sig = JSON.stringify([body.token, body.beach, body.min, body.on, body.t || '']);
+    var sig = JSON.stringify([body.token, body.beach, body.min, body.on, body.t || '', body.drag]);
     if (sig === ls('sl_push_sent')) return Promise.resolve();
     return fetch(PUSH_API, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify(body) })
       .then(function (r) { return r.json(); })
@@ -135,6 +135,11 @@
         '<a href="/alerts?src=app" style="color:#0e7490">Change them</a> and both follow.<div style="margin-top:8px">' +
         (on ? '<a href="#" id="slpush-off" style="color:#0e7490">Turn off phone alerts</a>' : '<button id="slpush-on" style="padding:6px 12px;border:0;border-radius:8px;background:#0e7490;color:#fff;font-weight:600">Turn on</button>') + '</div>';
     }
+    // 1.3 (Dec 20 2026): the reel drag on a perfect 100 can be turned off (alerts then use the normal sound;
+    // the 100 card in the app stays quiet too). On by default.
+    if (on) { var dOn = ls('sl_push_drag') !== '0';
+      full += '<div style="margin-top:10px">🎣 Reel drag sound on a perfect 100: <button id="slpush-drag" style="margin-left:4px;padding:4px 12px;border-radius:8px;font-weight:700;border:1px solid #0e7490;' +
+        (dOn ? 'background:#0e7490;color:#fff">On' : 'background:#fff;color:#0e7490">Off') + '</button></div>'; }
     // collapsed by default: one line that opens the card
     var head = subInfo ? (on ? '🔔 <b>Alerts on</b> · ' + esc(b0) + ' · ' + subInfo.threshold + '+' : '🔔 <b>Phone alerts for your area</b>')
       : on ? '🔔 <b>Alerts on</b> · ' + esc(b0) + ' · ' + minScore() + '+' : '🔔 <b>Free Drop Score alerts</b>';
@@ -147,6 +152,9 @@
     Array.prototype.forEach.call(el.querySelectorAll('[data-slmin]'), function (x) {
       x.onclick = function () { setMin(+x.getAttribute('data-slmin')).then(redraw); redraw(); };
     });
+    var dg = document.getElementById('slpush-drag');
+    if (dg) dg.onclick = function () { var nowOn = ls('sl_push_drag') === '0'; ls('sl_push_drag', nowOn ? '1' : '0'); ev('push_drag', { on: nowOn });
+      FM.getToken().then(function (r) { return send(r.token); }).catch(function () {}); redraw(); };
     var b = document.getElementById('slpush-on'), o = document.getElementById('slpush-off');
     if (b) b.onclick = function () { b.disabled = true; enable().then(redraw, function () { b.disabled = false; el.insertAdjacentHTML('beforeend', '<div style="margin-top:6px;color:#b91c1c">Notifications are off for SharkLeash. Turn them on in your phone\'s Settings, then try again.</div>'); }); };
     if (o) o.onclick = function (e) { e.preventDefault(); disable().then(redraw); };
