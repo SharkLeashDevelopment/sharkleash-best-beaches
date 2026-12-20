@@ -1,4 +1,6 @@
-/* SharkLeash "Your beach just hit 100!" megaphone, version 1.2 (Dec 15, 2026)
+/* SharkLeash "Your beach just hit 100!" megaphone, version 1.3 (Dec 20, 2026)
+   1.3: the card plays a screaming reel drag (David's own recording, web/sl_drag.mp3, same commit as this file).
+        It stops when the card closes. If the browser blocks sound (no recent tap), the card shows silently.
    1.2: the Top 5 cards and the See-all table (#slbb, its own Webflow embed) printed the uncapped tie-break number
         (Naples 105). They now show 100 max like the rest of the app; the order still uses the full number, so a
         front or high tide still breaks ties at the top. Their intro line no longer says scores can go past 100.
@@ -44,7 +46,7 @@
     '@keyframes sl100pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}'+
     '@media (prefers-reduced-motion:reduce){#sl100,#sl100 .mg,#sl100 .sc{animation:none}#sl100 .wv{display:none}}';
 
-  function close(spot,how){var o=document.getElementById('sl100');if(!o)return;o.parentNode.removeChild(o);
+  function close(spot,how){var o=document.getElementById('sl100');if(!o)return;o.parentNode.removeChild(o);hush();
     document.removeEventListener('keydown',onKey);ev('hundred_close',{spot:spot,how:how});}
   var curSpot='';function onKey(e){if(e.key==='Escape')close(curSpot,'esc');}
 
@@ -71,7 +73,14 @@
     document.body.appendChild(o);
     try{o.querySelector('button').focus({preventScroll:true});}catch(e){}
     ev('hundred_shown',{spot:curSpot});
+    drag();
   }
+
+  /* 1.3: the reel drag. The file sits next to this script on jsDelivr (same pinned commit). */
+  var SND=null,SRC=(function(){try{var s=document.currentScript&&document.currentScript.src;return s?s.replace(/hundred\.js(\?.*)?$/,'sl_drag.mp3'):'';}catch(e){return '';}})();
+  function drag(){if(!SRC)return;try{SND=new Audio(SRC);SND.volume=0.9;var p=SND.play();
+    if(p&&p.then)p.then(function(){ev('hundred_sound',{played:true});},function(){SND=null;ev('hundred_sound',{played:false});});}catch(e){SND=null;}}
+  function hush(){try{if(SND){SND.pause();SND.currentTime=0;}}catch(e){}SND=null;}
 
   function check(){
     var c=window.SLMC_LAST;if(!c||!c.beach||c.fromMapSync)return;
