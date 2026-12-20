@@ -9,7 +9,7 @@
  * Free tier (decided Dec 17, 2026): one beach, "it's hot tonight" alerts. The paid planner
  * ($5.99/mo: days-ahead heads-ups, best beach in driving range, more beaches, rules watch)
  * is sold on the website and unlocked by the server, not by this script.
- * Tapping a notification opens the beach it is about (?b=<beach name>).
+ * Tapping a notification opens the beach it is about (?alert=<beach name>; 1.2, Dec 19 2026).
  * Location is never read or sent here.
  */
 (function () {
@@ -77,7 +77,7 @@
   FM.addListener('notificationActionPerformed', function (e) {
     var d = (e && e.notification && e.notification.data) || {};
     ev('push_open', { beach: d.beach || '' });
-    if (d.beach) location.href = '/shark-fishing-laws?b=' + encodeURIComponent(d.beach);
+    if (d.beach) location.href = '/shark-fishing-laws?alert=' + encodeURIComponent(d.beach); // 1.2: ?alert= (not ?b=) so the page doesn't show the "a buddy sent you" card
   });
   if (ls('sl_push_on') === '1') FM.getToken().then(function (r) { send(r.token); }).catch(function () {});
 

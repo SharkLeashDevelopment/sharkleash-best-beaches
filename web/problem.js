@@ -1,4 +1,5 @@
-/* SharkLeash "Something off?" button, version 1.4.1 (Dec 18, 2026)
+/* SharkLeash "Something off?" button, version 1.5 (Dec 19, 2026)
+   1.5: in the app (update 1 and later) the phone takes the screenshot itself; the floating buttons and the box are kept out of it.
    1.4.1: the keyboard waits until the note box is tapped (it used to pop up and cover the box).
    1.4: the web-page screenshot timed out (20 s) inside the iPhone app, so iPhones skip it and the box is note-only.
    If the app has a native screenshot plugin (planned for app update 1: Capacitor.Plugins.Screenshot), that is used
@@ -205,6 +206,20 @@
   function start() {
     CTX = context(); SHOT = ''; WHY = '';
     ev('problem_open', { beach: CTX.beach || 'none' });
+    /* 1.5 (app update 1): the phone's own screenshot. Hide the two floating buttons, let the screen redraw,
+       take the picture, then put the buttons back and open the box (so neither is in the picture). */
+    var NP = nativeShot();
+    if (NP) {
+      var hid = [btn, document.getElementById('slqr-btn')].filter(Boolean);
+      hid.forEach(function (e) { e.style.visibility = 'hidden'; });
+      var np = SNAP = new Promise(function (ok) {
+        requestAnimationFrame(function () { requestAnimationFrame(function () { snapNative(NP).then(ok); }); });
+      });
+      var opened = false, show = function () { if (opened) return; opened = true; hid.forEach(function (e) { e.style.visibility = ''; }); openSheet(); };
+      setTimeout(show, 1500);
+      np.then(function (u) { show(); if (SNAP !== np) return; SNAP = null; SHOT = u; shotArea(); });
+      return;
+    }
     var p = SNAP = snap();
     openSheet();
     p.then(function (u) { if (SNAP !== p) return; SNAP = null; SHOT = u; shotArea(); });
