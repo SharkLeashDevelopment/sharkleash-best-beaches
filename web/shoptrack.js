@@ -1,4 +1,9 @@
-/* SharkLeash "does the app sell rigs?" tracking, version 1.2 (Dec 15, 2026). Loaded site-wide.
+/* SharkLeash "does the app sell rigs?" tracking, version 1.3 (Dec 21, 2026). Loaded site-wide.
+   1.3: tells the store app from a web browser. Inside the iPhone / Android app (Capacitor), GA events get
+        surface=ios_app | android_app (web browsers: surface=web), and Shopify links get
+        utm_source=sharkleash-ios-app | sharkleash-android-app instead of sharkleashfishing.com, so Shopify's
+        reports split orders into iPhone app, Android app and website. (Store links open in the phone's browser,
+        so the tag on the link is what carries it.) Amazon can't split this without an ad group per app.
    1.1: Amazon links to a product that has an Amazon Attribution tag (AMZ_TAGS below) are swapped for the tagged link,
         so Amazon's Attribution console can show clicks, add-to-carts and sales that came from this site.
         Campaign "SharkLeash website", ad group "Conditions app". Add a product by pasting its tag link below.
@@ -28,7 +33,9 @@
     if(/[?&]maas=/.test(a.href))return;var m=a.href.match(/\/dp\/([A-Z0-9]{10})/);if(m&&AMZ_TAGS[m[1]])a.href=AMZ_TAGS[m[1]];});}
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',amzTag);else amzTag();
   setTimeout(amzTag,2500);
-  function ev(n,p){try{if(window.gtag)gtag('event',n,p);}catch(e){}}
+  /* 1.3: where this page is running: the iPhone app, the Android app, or a web browser */
+  function surface(){try{var C=window.Capacitor;if(C&&C.isNativePlatform&&C.isNativePlatform()){var pf=C.getPlatform&&C.getPlatform();return pf==='ios'?'ios_app':pf==='android'?'android_app':'native_app';}}catch(e){}return 'web';}
+  function ev(n,p){try{p=p||{};p.surface=surface();if(window.gtag)gtag('event',n,p);}catch(e){}}
   function page(){var p=location.pathname.replace(/\/+$/,'');return p===''?'home':p.slice(1).slice(0,40);}
   function spot(a){
     if(a.closest('nav,.w-nav,.sl-nav-buy,[role=navigation]'))return 'menu';
@@ -42,7 +49,7 @@
   function tag(a,sp){
     try{var u=new URL(a.href),from=getFrom(),q=u.searchParams;
       if(q.has('utm_source'))return;
-      q.set('utm_source','sharkleashfishing.com');
+      var sf=surface();q.set('utm_source',sf==='ios_app'?'sharkleash-ios-app':sf==='android_app'?'sharkleash-android-app':sf==='native_app'?'sharkleash-app':'sharkleashfishing.com');
       q.set('utm_medium',from?'app':'site');
       q.set('utm_campaign',from?from.s:sp);
       q.set('utm_content',sp);
