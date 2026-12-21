@@ -95,6 +95,22 @@ async function redTide(){try{var j=await getJ(HAB_URL,UA,3);var out=(j.features|
 function rtNear(H,lat,lon){if(!H)return undefined;var best=null;H.forEach(h=>{if(h.lv<3)return;var mi=km(lat,lon,h.lat,h.lon)*0.621371;if(mi>RT_MI)return;
   if(!best||h.lv>best.lv||(h.lv===best.lv&&mi<best.mi))best={lv:h.lv,mi:mi,where:h.where,date:h.date};});
   return best?{level:RT_LV[best.lv],mi:Math.round(best.mi),where:best.where,date:best.date}:undefined;}
+/* Sky and space weather logged next to the score (Dec 20, 2026). Recorded only: none of it changes the score.
+   Moon: low-precision Meeus (ch. 47-48): illumination within ~1%, distance within ~1,000 km. Kp: NOAA SWPC planetary K index, max of the last 24 h. */
+var KP24=null;
+function moonAt(ms){var d=ms/864e5+2440587.5-2451545.0,r=Math.PI/180,n=x=>((x%360)+360)%360;
+  var D=n(297.8501921+12.19074912*d),M=n(357.5291092+0.98560028*d),Mp=n(134.9633964+13.06499295*d);
+  var dist=385000.56-20905.355*Math.cos(Mp*r)-3699.111*Math.cos((2*D-Mp)*r)-2955.968*Math.cos(2*D*r)-569.925*Math.cos(2*Mp*r);
+  var i=180-D-6.289*Math.sin(Mp*r)+2.1*Math.sin(M*r)-1.274*Math.sin((2*D-Mp)*r)-0.658*Math.sin(2*D*r)-0.214*Math.sin(2*Mp*r)-0.11*Math.sin(D*r);
+  var k=(1+Math.cos(i*r))/2,wax=D<180;
+  var ph=k<0.03?'new':k>0.97?'full':k<0.35?(wax?'waxing crescent':'waning crescent'):k<=0.65?(wax?'first quarter':'last quarter'):(wax?'waxing gibbous':'waning gibbous');
+  return {illum:Math.round(k*100),phase:ph,distKm:Math.round(dist)};}
+async function loadKp(){try{var r=await fetch('https://services.swpc.noaa.gov/products/noaa-planetary-k-index.json',{signal:AbortSignal.timeout(30000)});if(!r.ok)throw new Error('HTTP '+r.status);
+    var j=await r.json(),cut=Date.now()-864e5,v=[];
+    (Array.isArray(j)?j:[]).forEach((x,ix)=>{var t,k;if(Array.isArray(x)){if(ix===0&&isNaN(+x[1]))return;t=x[0];k=x[1];}else{t=x.time_tag;k=x.Kp!=null?x.Kp:x.kp_index;}
+      t=Date.parse(String(t).replace(' ','T')+(/Z|[+-]\d\d:?\d\d$/.test(String(t))?'':'Z'));k=+k;if(isFinite(t)&&t>=cut&&isFinite(k))v.push(k);});
+    KP24=v.length?Math.max.apply(null,v):null;console.log('Kp (24 h max): '+KP24);}
+  catch(e){KP24=null;console.log('Kp unavailable: '+e.message);}}
 async function loadTides(){try{var r=await fetch(TIDE_URL);TST=((await r.json()).stations||[]).map(x=>({id:x[0],name:x[1],lat:x[2],lon:x[3]}));}catch(e){TST=[];console.log('Tide stations unavailable');}
   /* fallback: tide-stations.json is Atlantic only, so the whole Gulf (and a few Atlantic spots) had no station and never got the tide bonus.
      A beach with no listed station within 30 km uses the nearest NOAA prediction station instead; beaches with a listed station keep it.
@@ -303,7 +319,7 @@ if(require.main===module)(async function(){
   await loadShared();
   try{pastMigrate();pastFix1204();pastMigrate1207(new Intl.DateTimeFormat('en-CA',{timeZone:TZ}).format(new Date()));}catch(e){console.log('Past migration skipped: '+e.message);}
   var MO=+new Intl.DateTimeFormat('en-US',{month:'numeric',timeZone:TZ}).format(new Date())-1;
-  var [B,S,M,BREP,,OBS]=await Promise.all([buoys(),sat(),ww3(),baitReports(),loadTides(),windObs()]);
+  var [B,S,M,BREP,,OBS]=await Promise.all([buoys(),sat(),ww3(),baitReports(),loadTides(),windObs(),loadKp()]);
   /* if NOAA buoys or satellite are down, reuse the last good surf / water temp (up to 12 hours old) instead of scoring blind */
   var PREV={},PREV_ENV=null,LGALL={},NOW=Date.now(),FRESH=t=>t&&NOW-new Date(t).getTime()<12*36e5;try{var lg=JSON.parse(fs.readFileSync('data/last-good-readings.json','utf8'));PREV_ENV=lg.at;LGALL=lg.beaches||{};
     /* per beach and per reading: a value counts as last good for 12 h from when it was measured (older files have no per-beach times, so they use the file time) */
@@ -399,7 +415,8 @@ function saveHistory(R){
   if(hr<12){console.log('History: not saved this run (saves start at noon Eastern)');return;}
   var q=v=>{v=v==null?'':String(v);return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;},rd=(v,n)=>v==null||isNaN(v)?'':(+v).toFixed(n);
   var H=['date','beach','score','raw','wind_mph','wind_dir','front','waves_ft','water_f','clarity','tide_high','pts_wind','pts_waves','pts_temp','pts_sharks','pts_bait','pts_deep','pts_front','pts_tide','sharks_running','bait_running','flagged','run_utc',
-    'bait_src','bait_yes','bait_no','saved','beach_id','wind_gust','wind_used','pts_onshore','pts_tidewind','tide_fall'];
+    'bait_src','bait_yes','bait_no','saved','beach_id','wind_gust','wind_used','pts_onshore','pts_tidewind','tide_fall',
+    'moon_illum','moon_phase','moon_dist_km','kp_24h'];
   fs.mkdirSync('data/history',{recursive:true});
   var f='data/history/'+day.slice(0,7)+'.csv',L=fs.existsSync(f)?fs.readFileSync(f,'utf8').split('\n'):[],oldN=L.length?csvSplit(L[0]).length:H.length;
   var have=L.slice(1).some(l=>l.slice(0,10)===day),late=hr>=17;
@@ -412,7 +429,8 @@ function saveHistory(R){
   var bsrc=r=>{var c=r.baitW||r.baitRep||{},y=c.yes||0,n=c.no||0;return (y>=1.5&&y>n)||r.baitTr==='yes'?'reports_yes':(n>=1.5&&n>y)||r.baitTr==='no'?'reports_no':'calendar';};
   var now=new Date().toISOString(),rows=R.map(r=>{var b=r.parts||{},c=r.baitRep||{};return [day,r.name,r.score,r.raw,r.w?r.w.avg:'',r.w?r.w.dir:'',r.w&&r.w.front?1:0,rd(r.wv,1),rd(r.wt,0),r.clarity?r.clarity.rating:'',r.tide&&r.tide.high?r.tide.high:'',
     b.wind,b.waves,b.temp,b.sharks,b.bait,b.deep,b.front,b.tide,(r.sharks||[]).join('; '),(r.bait||[]).map(x=>Array.isArray(x)?x[0]:x).join('; '),r.flag?1:0,now,
-    bsrc(r),c.yes||0,c.no||0,late?'late':'window',r.id||'',r.w&&r.w.gust!=null?r.w.gust:'',r.w&&r.w.used?r.w.used:'forecast',b.onshore||0,b.tidewind||0,r.tide&&r.tide.fall!=null?r.tide.fall:''].map(q).join(',');});
+    bsrc(r),c.yes||0,c.no||0,late?'late':'window',r.id||'',r.w&&r.w.gust!=null?r.w.gust:'',r.w&&r.w.used?r.w.used:'forecast',b.onshore||0,b.tidewind||0,r.tide&&r.tide.fall!=null?r.tide.fall:'',
+    ...(mn=>[mn.illum,mn.phase,mn.distKm])(moonAt((r.w&&Date.parse(r.w.start)||Date.now())+3*36e5)),KP24==null?'':KP24].map(q).join(',');});
   /* rows saved before these columns existed get blank cells for them, so every row lines up with the header */
   var pad=H.length>oldN?','.repeat(H.length-oldN):'';
   var keep=L.slice(1).filter(l=>l&&(keepDay||l.slice(0,10)!==day)).map(l=>l+pad);
