@@ -403,7 +403,11 @@ function saveHistory(R){
   fs.mkdirSync('data/history',{recursive:true});
   var f='data/history/'+day.slice(0,7)+'.csv',L=fs.existsSync(f)?fs.readFileSync(f,'utf8').split('\n'):[],oldN=L.length?csvSplit(L[0]).length:H.length;
   var have=L.slice(1).some(l=>l.slice(0,10)===day),late=hr>=17;
-  if(late&&have){console.log('History: '+day+' already saved this afternoon; nothing to add');try{pastAppend(day,R);}catch(e){console.log('Past files skipped: '+e.message);}return;}
+  /* after 5 PM a beach added that evening (add_beach.py) has no row yet: save just the missing beaches, so its first live night is kept */
+  var R0=R,keepDay=false;
+  if(late&&have){var got=new Set(L.slice(1).filter(l=>l.slice(0,10)===day).map(l=>csvSplit(l)[1]));R=R.filter(r=>!got.has(r.name));
+    if(!R.length){console.log('History: '+day+' already saved this afternoon; nothing to add');try{pastAppend(day,R0);}catch(e){console.log('Past files skipped: '+e.message);}return;}
+    keepDay=true;console.log('History: adding '+R.length+' new beach(es) for '+day+': '+R.map(r=>r.name).join(', '));}
   /* bait source, same rule as the score: two matching angler reports (or a trusted tester) override the calendar */
   var bsrc=r=>{var c=r.baitW||r.baitRep||{},y=c.yes||0,n=c.no||0;return (y>=1.5&&y>n)||r.baitTr==='yes'?'reports_yes':(n>=1.5&&n>y)||r.baitTr==='no'?'reports_no':'calendar';};
   var now=new Date().toISOString(),rows=R.map(r=>{var b=r.parts||{},c=r.baitRep||{};return [day,r.name,r.score,r.raw,r.w?r.w.avg:'',r.w?r.w.dir:'',r.w&&r.w.front?1:0,rd(r.wv,1),rd(r.wt,0),r.clarity?r.clarity.rating:'',r.tide&&r.tide.high?r.tide.high:'',
@@ -411,10 +415,10 @@ function saveHistory(R){
     bsrc(r),c.yes||0,c.no||0,late?'late':'window',r.id||'',r.w&&r.w.gust!=null?r.w.gust:'',r.w&&r.w.used?r.w.used:'forecast',b.onshore||0,b.tidewind||0,r.tide&&r.tide.fall!=null?r.tide.fall:''].map(q).join(',');});
   /* rows saved before these columns existed get blank cells for them, so every row lines up with the header */
   var pad=H.length>oldN?','.repeat(H.length-oldN):'';
-  var keep=L.slice(1).filter(l=>l&&l.slice(0,10)!==day).map(l=>l+pad);
+  var keep=L.slice(1).filter(l=>l&&(keepDay||l.slice(0,10)!==day)).map(l=>l+pad);
   fs.writeFileSync(f,[H.join(',')].concat(keep,rows).join('\n')+'\n');
   console.log('History: saved '+rows.length+' beaches for '+day+' to '+f+(late?' (late: no afternoon run saved today)':''));
-  try{pastAppend(day,R);}catch(e){console.log('Past files skipped: '+e.message);}
+  try{pastAppend(day,R0);}catch(e){console.log('Past files skipped: '+e.message);}
 }
 /* data/past/<beach>.json: [score, wind_mph, wind_dir, waves_ft, water_f, high_tide_in_window] per night.
    Adds every saved night after the file's last day (today included), read from the history CSVs, so a missed run never leaves a hole. */
