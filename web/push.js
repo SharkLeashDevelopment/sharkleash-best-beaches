@@ -12,7 +12,7 @@
  * Tapping a notification opens the beach it is about (?alert=<beach name>; 1.2, Dec 19 2026).
  * Recent alerts (1.4, Dec 21 2026): inside the alerts card, folded away until opened. The last 14 days of
  * alerts this phone got, newest first, 5 shown; each beach taps through like the notification. The list
- * comes from the server's Push log (push_inbox, POST), since an alert nobody tapped never reaches the app.
+ * comes from the server's Push log (POST push_register with inbox:true), since an alert nobody tapped never reaches the app.
  * Location is never read or sent here.
  */
 (function () {
@@ -89,9 +89,9 @@
   var INBOX = null, inboxAll = false, dotSince = null; // dotSince: what counted as new when the card was opened
   function loadInbox() {
     if (ls('sl_push_on') !== '1') { INBOX = null; return; }
-    fetch(PUSH_API, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ action: 'push_inbox', device: dev() }) })
+    fetch(PUSH_API, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ action: 'push_register', inbox: true, device: dev() }) })
       .then(function (r) { return r.json(); })
-      .then(function (j) { INBOX = j && j.ok && Array.isArray(j.items) ? j.items : INBOX; if (opened && INBOX && INBOX.length) { if (dotSince === null) dotSince = ls('sl_inbox_seen') || ''; ls('sl_inbox_seen', INBOX[0].sent); } redraw(); })
+      .then(function (j) { var clr = ls('sl_inbox_cleared') || ''; INBOX = j && j.ok && Array.isArray(j.items) ? j.items.filter(function (x) { return x.sent > clr; }) : INBOX; if (opened && INBOX && INBOX.length) { if (dotSince === null) dotSince = ls('sl_inbox_seen') || ''; ls('sl_inbox_seen', INBOX[0].sent); } redraw(); })
       .catch(function () {});
   }
   function newCount() { var seen = ls('sl_inbox_seen') || ''; return (INBOX || []).filter(function (x) { return x.sent > seen; }).length; }
@@ -163,12 +163,14 @@
       full += '<div style="margin-top:12px;padding-top:8px;border-top:1px solid #a5f3fc"><b>Recent alerts</b>' +
         (INBOX.length ? '' : '<div style="font-size:13px;color:#475569;margin-top:2px">None in the last 2 weeks yet. When one comes in, it shows up here.</div>') +
         shownItems.map(function (x) {
-          return '<div style="margin-top:6px;font-size:14px">' + (x.sent > seen0 ? '<span style="color:#dc2626;font-weight:700">● </span>' : '') +
+          var isNew = x.sent > seen0; // seen ones stay, faded, so last Saturday's 92 is still there
+          return '<div style="margin-top:6px;font-size:14px;' + (isNew ? '' : 'opacity:.6') + '">' + (isNew ? '<span style="color:#dc2626;font-weight:700">● </span>' : '') +
             '<span style="color:#475569">' + esc(nightLabel(x)) + ':</span> ' + (x.beaches || []).map(function (c) {
               return '<a href="#" data-slinbox="' + esc(c.name) + '" style="color:#0e7490;font-weight:700;white-space:nowrap">' + esc(String(c.name).replace(/, [A-Z]{2}$/, '')) + ' ' + (+c.score || 0) + '</a>';
             }).join(' · ') + '</div>';
         }).join('') +
-        (INBOX.length > 5 && !inboxAll ? '<div style="margin-top:6px"><a href="#" id="slinbox-more" style="color:#0e7490">Show all ' + INBOX.length + '</a></div>' : '') + '</div>';
+        (INBOX.length ? '<div style="margin-top:6px;font-size:13px">' + (INBOX.length > 5 && !inboxAll ? '<a href="#" id="slinbox-more" style="color:#0e7490">Show all ' + INBOX.length + '</a> · ' : '') +
+          '<a href="#" id="slinbox-clear" style="color:#64748b">Clear all</a></div>' : '') + '</div>';
     }
     // collapsed by default: one line that opens the card
     var head = subInfo ? (on ? '🔔 <b>Alerts on</b> · ' + esc(b0) + ' · ' + subInfo.threshold + '+' : '🔔 <b>Phone alerts for your area</b>')
@@ -191,6 +193,7 @@
       x.onclick = function (e) { e.preventDefault(); var n = x.getAttribute('data-slinbox'); ev('push_inbox_tap', { beach: n }); location.href = '/shark-fishing-laws?alert=' + encodeURIComponent(n); };
     });
     var im = document.getElementById('slinbox-more'); if (im) im.onclick = function (e) { e.preventDefault(); inboxAll = true; redraw(); };
+    var ic = document.getElementById('slinbox-clear'); if (ic) ic.onclick = function (e) { e.preventDefault(); if (INBOX && INBOX.length) { ls('sl_inbox_cleared', INBOX[0].sent); ls('sl_inbox_seen', INBOX[0].sent); } ev('push_inbox_clear', { n: (INBOX || []).length }); INBOX = []; inboxAll = false; redraw(); };
     var dg = document.getElementById('slpush-drag');
     if (dg) dg.onclick = function () { var nowOn = ls('sl_push_drag') === '0'; ls('sl_push_drag', nowOn ? '1' : '0'); ev('push_drag', { on: nowOn });
       FM.getToken().then(function (r) { return send(r.token); }).catch(function () {}); redraw(); };
