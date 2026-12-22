@@ -91,9 +91,9 @@ function pastByMonth(id) {
 }
 
 const CSS = `*{box-sizing:border-box}body{margin:0;background:#07131c;color:#e8f4fa;font:16px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif}
-a{color:#6ee7ff}main{max-width:820px;margin:0 auto;padding:18px 16px 40px}header.top{background:#0b1f2c;border-bottom:1px solid #16384a}
+a{color:#6ee7ff}main{max-width:820px;margin:0 auto;padding:18px 16px 40px}header.top{background:#000;border-bottom:1px solid #1a1a1a}
 header.top div{max-width:820px;margin:0 auto;padding:10px 16px;display:flex;justify-content:space-between;align-items:center;gap:10px}
-header.top a.brand{color:#fff;font-weight:900;text-decoration:none;letter-spacing:.02em}header.top a.brand span{color:#ff2b2b}
+header.top a.brand{display:flex;align-items:center;gap:10px;text-decoration:none}header.top .wm{position:relative;display:inline-block;font:900 24px/1 Arial,Helvetica,sans-serif;letter-spacing:-1.4px;color:#fff}.top .wm:after{content:'';position:absolute;left:0;right:0;top:52%;height:3px;margin-top:-1.5px;background:#ff0000}.top a.brand small{color:#9fb3c4;font:700 12px Arial,Helvetica,sans-serif;letter-spacing:.04em}
 nav.crumb{font-size:13.5px;color:#9fb8c6;margin:4px 0 10px}nav.crumb a{color:#9fb8c6}
 h1{font-size:28px;line-height:1.2;margin:6px 0 6px;color:#fff}h2{font-size:21px;margin:30px 0 10px;color:#fff}h3{font-size:17px;margin:18px 0 6px;color:#fff}
 .lead{color:#c3d8e3;margin:0 0 14px}.card{background:#0d2332;border:1px solid #1b4256;border-radius:16px;padding:16px;margin:12px 0}
@@ -118,7 +118,7 @@ function page({title, desc, canon, body, crumbs, app, image}) {
 <title>${esc(title)}</title><meta name="description" content="${esc(desc)}"><link rel="canonical" href="${canon}">
 <meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}"><meta property="og:url" content="${canon}"><meta property="og:type" content="website">${image ? `<meta property="og:image" content="${esc(image)}"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="${esc(image)}">` : ''}
 <meta name="apple-itunes-app" content="app-id=6848730847, app-argument=${esc(app || APP)}"><meta name="theme-color" content="#07131c"><style>${CSS}</style>${ga}${ld}</head><body>
-<header class="top"><div><a class="brand" href="${SITE}/">SHARK<span>LEASH</span> · Beach Conditions</a><a id="openapp" href="${app || APP + '?' + UTM}">Open the app</a></div></header>
+<header class="top"><div><a class="brand" href="${SITE}/" aria-label="SharkLeash Beach Conditions home"><span class="wm">SharkLeash</span><small>Beach Conditions</small></a><a id="openapp" href="${app || APP + '?' + UTM}">Open the app</a></div></header>
 <script>/* Dec 22 2026: phones go to their store page, which shows Open when the app is installed and Get/Install when it is not. iPhone Safari also shows Apple's Smart App Banner (meta apple-itunes-app). Computers keep the web app. */(function(){var a=document.getElementById('openapp'),u=navigator.userAgent||'';if(!a)return;if(/Android/i.test(u))a.href='${ANDROID}&utm_source=beachpages&utm_medium=openapp';else if(/iPhone|iPad|iPod/i.test(u))a.href='${IOS}';})();</script>
 <main>${body}
 ${STORES}
