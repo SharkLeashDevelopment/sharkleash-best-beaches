@@ -84,7 +84,7 @@ function prefF(code,wt,t){var p=PREF[code];if(OLDF||!p||wt==null||(wt>=p[0]&&wt<
 /* "Bait showing tonight?" reports from the last 24 h: {"Name, ST":{counts:{yes,no},trusted}} */
 async function baitReports(){try{var r=await fetch(REPORT_URL+'?type=bait',{signal:AbortSignal.timeout(30000)});var j=await r.json();return j&&j.ok?j.beaches||{}:{};}catch(e){console.log('Bait reports unavailable: '+e.message);return {};}}
 /* high tide inside the evening window: nearest NOAA station within 30 km, hi/lo predictions */
-var TST=[],TSTX=[],TCACHE={};
+var TST=[],TSTX=[],TCACHE={},TOV={};
 /* red tide: FWC's last 8 days of Karenia brevis samples (Florida only). A beach gets a warning when a medium or high sample is within RT_MI miles. */
 const HAB_URL='https://gis.myfwc.com/mapping/rest/services/Projects_FWC/HAB_forDEP_Dashboard/MapServer/0/query?where=1%3D1&outFields=SampleDate_t,LOCATION,LATITUDE,LONGITUDE,Abundance&returnGeometry=false&resultRecordCount=2000&f=json';
 const RT_MI=10,RT_LV=['background','very low','low','medium','high'];
@@ -111,7 +111,7 @@ async function loadKp(){try{var r=await fetch('https://services.swpc.noaa.gov/pr
       t=Date.parse(String(t).replace(' ','T')+(/Z|[+-]\d\d:?\d\d$/.test(String(t))?'':'Z'));k=+k;if(isFinite(t)&&t>=cut&&isFinite(k))v.push(k);});
     KP24=v.length?Math.max.apply(null,v):null;console.log('Kp (24 h max): '+KP24);}
   catch(e){KP24=null;console.log('Kp unavailable: '+e.message);}}
-async function loadTides(){try{var r=await fetch(TIDE_URL);TST=((await r.json()).stations||[]).map(x=>({id:x[0],name:x[1],lat:x[2],lon:x[3]}));}catch(e){TST=[];console.log('Tide stations unavailable');}
+async function loadTides(){try{var r=await fetch(TIDE_URL),tj=await r.json();TST=(tj.stations||[]).map(x=>({id:x[0],name:x[1],lat:x[2],lon:x[3]}));/* Dec 22 2026: open-coast station per beach where the nearest one is inside a lagoon/sound/creek (same list the app uses) */TOV={};Object.keys(tj.beaches||{}).forEach(k=>{var b=tj.beaches[k];if(b&&b.id)TOV[k]={id:String(b.id),name:b.name,lat:+b.lat,lon:+b.lon};});console.log('Ocean-side tide overrides: '+Object.keys(TOV).length);}catch(e){TST=[];console.log('Tide stations unavailable');}
   /* fallback: tide-stations.json is Atlantic only, so the whole Gulf (and a few Atlantic spots) had no station and never got the tide bonus.
      A beach with no listed station within 30 km uses the nearest NOAA prediction station instead; beaches with a listed station keep it.
      Dec 13 2026: with neither within 30 km, the nearest station of either kind within 60 km (same rule as the app, so both show the same tide). */
@@ -335,7 +335,7 @@ if(require.main===module)(async function(){
     if(W[k]){W[k]=withObs(W[k],o);if(W[k].used)nObs++;}if(AMW[k])AMW[k]=withObs(AMW[k],o);});console.log('Measured wind stronger than the forecast at '+nObs+' beaches');}
   /* tides: one prediction call per station per night, shared by nearby beaches */
   var TD=new Array(SPOTS.length),j2=0,tN=0;
-  async function tworker(){while(j2<SPOTS.length){var k=j2++,s=SPOTS[k];if(!W[k]||!TST.length)continue;var st0=near(TST,s[1],s[2],30,()=>true)||near(TSTX,s[1],s[2],30,()=>true)||near(TST.concat(TSTX),s[1],s[2],60,()=>true);if(!st0)continue;
+  async function tworker(){while(j2<SPOTS.length){var k=j2++,s=SPOTS[k];if(!W[k]||!TST.length)continue;var st0=TOV[s[0]]||near(TST,s[1],s[2],30,()=>true)||near(TSTX,s[1],s[2],30,()=>true)||near(TST.concat(TSTX),s[1],s[2],60,()=>true);if(!st0)continue;
     var had=Object.keys(TCACHE).length;try{TD[k]=await tideHi(st0,W[k].start);}catch(e){}if(Object.keys(TCACHE).length>had)await sleep(150);}}
   await Promise.all([tworker(),tworker(),tworker(),tworker()]);TD.forEach(t=>{if(t)tN++;});
   console.log('Tides: '+tN+' beaches, '+Object.keys(TCACHE).length+' station lookups; bait reports for '+Object.keys(BREP).length+' beaches');
@@ -386,7 +386,7 @@ if(require.main===module)(async function(){
    A first guess until morning trip reports show what matters. Writes data/best-mornings.json and the morning post images (data/post/am). */
 async function mornings(R,AMW,MO,BREP){
   var TA=new Array(SPOTS.length),j=0;
-  async function tw(){while(j<SPOTS.length){var k=j++,s=SPOTS[k];if(!AMW[k])continue;var st0=near(TST,s[1],s[2],30,()=>true)||near(TSTX,s[1],s[2],30,()=>true)||near(TST.concat(TSTX),s[1],s[2],60,()=>true);if(!st0)continue;
+  async function tw(){while(j<SPOTS.length){var k=j++,s=SPOTS[k];if(!AMW[k])continue;var st0=TOV[s[0]]||near(TST,s[1],s[2],30,()=>true)||near(TSTX,s[1],s[2],30,()=>true)||near(TST.concat(TSTX),s[1],s[2],60,()=>true);if(!st0)continue;
     var had=Object.keys(TCACHE).length;try{TA[k]=await tideHi(st0,AMW[k].start,AMW[k].hrs);}catch(e){}if(Object.keys(TCACHE).length>had)await sleep(150);}}
   await Promise.all([tw(),tw(),tw(),tw()]);
   var A=R.map((r,i)=>{var w=AMW[i];if(!w)return null;var s=SPOTS[i],sc=score(s,w,r.wv,r.wt,DEEP[i],MO,REG[i],TA[i],BREP[s[0]],r.wvOld?null:r.wp,r.wvOld?null:r.wd,CLB[i]&&CLB[i].faces);shadow('morning',s,w,sc,ww=>score(s,ww,r.wv,r.wt,DEEP[i],MO,REG[i],TA[i],BREP[s[0]],r.wvOld?null:r.wp,r.wvOld?null:r.wd,CLB[i]&&CLB[i].faces));
