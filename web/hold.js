@@ -166,6 +166,7 @@ function send(leaving,quiet){
   if(window.gtag)gtag('event',isUp?'trip_update':'drop_hold_report',p);
   var body={type:'session',src:'box',beach:beach,value:v,device:device(),app:app,night_of:t.n,update:isUp,counts:{landed:t.landed,lost:t.lost,rig_broke:!!t.rig},
     f:{species:p.species,held:p.result,drop_score:p.drop_score,clarity:p.clarity,water_f:p.water_f,waves_ft:p.waves_ft,wind:p.wind,wind_dir:p.wind_dir,used_oz:p.used_oz,suggested_oz:SUG==null?'none':SUG,drop_yd:p.drop_yd,deep10_yd:p.deep10_yd,drift_ok:p.drift_ok,current:p.current,sl_rig:p.sharkleash_rig,drone:k.drone||'none',state:p.state,hours_fished:p.hours_fished,bait:p.bait,bite_time:p.bite_time}};
+  try{var GC=JSON.parse(localStorage.getItem('sl_guide')||'null');if(GC&&GC.code)body.guide=GC.code;}catch(e){}
   var mine=SHOWN===beach&&!quiet;
   function done(msg,note){if(mine)showDone(t,msg,note);}
   fetch(REPORT_URL,{method:'POST',keepalive:!!leaving,headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body)}).then(function(r){return r.json();})
@@ -188,8 +189,46 @@ function mount(){var old=document.getElementById('slhold');if(!old||old.__v19)re
   var n=document.createElement('div');n.id='slhold';n.style.display='none';n.__v19=1;if(old.__moved)n.__moved=1;n.innerHTML=HTML;
   old.parentNode.replaceChild(n,old);
   run();
+  try{guideUI(n);}catch(e){}
   try{window.dispatchEvent(new Event('slhold:ready'));}catch(e){}
   try{if(window.gtag)gtag('event','trip_box_ready',{version:'1.1'});}catch(e){}
   return true;}
+/* ===== 1.3 (Dec 22 2026): guide code. In the store app only (David: guides must have the app).
+   A guide types the code David sends them (e.g. TRIDENT-7KQ2M) once; it's checked by the Reports script and kept
+   on the phone (sl_guide). Every trip report after that carries it, and the script also logs it to the guide_trips tab.
+   Testing on the web: open the page once with ?guidecode=1 (?guidecode=0 stops). ===== */
+function guideUI(root){
+  try{var q=location.search;if(/[?&]guidecode=1/.test(q))localStorage.setItem('sl_gtest','1');if(/[?&]guidecode=0/.test(q))localStorage.removeItem('sl_gtest');}catch(e){}
+  var GC=null,T=false;try{GC=JSON.parse(localStorage.getItem('sl_guide')||'null');T=localStorage.getItem('sl_gtest')==='1';}catch(e){}
+  if(!window.SL_APP&&!T&&!GC)return;
+  var w=document.createElement('div');w.id='slhold-gd';w.style.cssText='margin:14px 0 0;padding-top:12px;border-top:1px solid rgba(255,255,255,.12);font-size:14px;color:rgba(255,255,255,.8)';
+  root.appendChild(w);
+  var esc=function(x){return String(x).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});};
+  var btn='background:none;border:none;color:#6ee7ff;font:inherit;font-weight:800;cursor:pointer;padding:6px 0';
+  function draw(msg){
+    if(GC&&GC.code){w.innerHTML=(msg?'<div style="color:#7ee787;font-weight:800;margin-bottom:4px">'+msg+'</div>':'')+'🎣 Reporting as <b style="color:#fff">'+esc(GC.name)+'</b> (guide) <button type="button" data-g="off" style="'+btn+';margin-left:6px">Not you?</button>';return;}
+    w.innerHTML='<button type="button" data-g="open" style="'+btn+'">🎣 Guide? Enter your guide code</button>';
+  }
+  function form(err){
+    w.innerHTML='<div style="font-weight:800;color:#fff;margin-bottom:6px">Enter your guide code</div>'+
+      '<div style="display:flex;gap:8px"><input id="slhold-gcode" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="e.g. TRIDENT-7KQ2M" style="flex:1;min-width:0;font-size:16px;padding:10px 12px;border-radius:12px;border:1px solid rgba(255,255,255,.25);background:#0f1c26;color:#fff">'+
+      '<button type="button" data-g="save" style="min-height:44px;padding:0 16px;border:none;border-radius:12px;background:#6ee7ff;color:#04131b;font:inherit;font-weight:900;cursor:pointer">Save</button></div>'+
+      '<div style="margin-top:6px;font-size:12.5px;color:'+(err?'#ff8a5c':'rgba(255,255,255,.6)')+'">'+(err||'SharkLeash sends listed guides their code. Your reports then count as guide reports for your beaches.')+'</div>'+
+      '<button type="button" data-g="cancel" style="'+btn+';font-weight:700;color:rgba(255,255,255,.6)">Cancel</button>';
+    var i=w.querySelector('input');if(i)i.focus();
+  }
+  w.addEventListener('click',function(e){var b=e.target.closest('button[data-g]');if(!b)return;var g=b.getAttribute('data-g');
+    if(g==='open')form();else if(g==='cancel')draw();
+    else if(g==='off'){GC=null;try{localStorage.removeItem('sl_guide');}catch(e){}draw();}
+    else if(g==='save'){var code=(w.querySelector('input').value||'').toUpperCase().replace(/\s+/g,'');if(!code){form('Type your code first.');return;}
+      b.disabled=true;b.textContent='…';
+      fetch(REPORT_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({type:'guide_code',code:code,device:(function(){try{return localStorage.getItem('sl_device')||'x';}catch(e){return 'x';}})(),app:!!window.SL_APP})})
+        .then(function(r){return r.json();}).then(function(j){
+          if(j&&j.ok){GC={code:code,id:j.id,name:j.name};try{localStorage.setItem('sl_guide',JSON.stringify(GC));}catch(e){}draw('✅ Got it. Your trip reports now count as guide reports.');if(window.gtag)gtag('event','guide_code_set',{guide:j.id});}
+          else form(j&&j.error==='too many tries'?'Too many tries. Try again in an hour.':'That code didn’t match. Check it and try again.');})
+        .catch(function(){form('No signal. Try again in a minute.');});}
+  });
+  draw();
+}
 (function boot(k){if(mount())return;if(k<80)setTimeout(function(){boot(k+1);},250);})(0);
 })();
