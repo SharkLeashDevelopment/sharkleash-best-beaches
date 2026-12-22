@@ -30,7 +30,6 @@ const GULF_STATES = ['TX', 'LA', 'MS', 'AL'];
 const DRONE_UNCLEAR = ['TX', 'LA'];
 const DRONE_PATH = 'shark-fishing-drone';
 const BOOKER_PATH = 'sharkbooker';
-const FACE_ID = 'gillikins';   // SharkBooker share image: Chip (Gillikin's) is the face of it (David, Dec 22, 2026)
 const CHARTERS_URL = 'https://sharkleashdevelopment.github.io/sharkleash-data/charters.json';
 const GUIDE_IG = 'https://www.instagram.com/sharkleash/';
 const GULF_REGIONS = ['FL-SW', 'FL-PAN'];   // Florida's Gulf side in shark-data.json
@@ -154,6 +153,10 @@ async function build(outDir) {
   const byState = {};
   beaches.forEach(b => { (byState[b.state] = byState[b.state] || []).push(b); });
   const BYID = {}; beaches.forEach(b => { BYID[b.id] = b; });
+  // Pinned guides first ("pin": 1, 2, ... in charters.json, lowest first), the rest A to Z. The first pinned guide's photo is
+  // the SharkBooker share image. Gillikin's (Chip) is pin 1 (David, Dec 22, 2026).
+  const pinOf = g => +g.pin > 0 ? +g.pin : 1e9;
+  const guideOrder = (a, c) => pinOf(a) - pinOf(c) || a.name.localeCompare(c.name);
   const gLink = g => g.url ? `${esc(g.url)}${g.url.indexOf('?') < 0 ? '?' : '&'}utm_source=sharkbooker&utm_medium=referral` : (g.phone ? `tel:${String(g.phone).replace(/\D/g, '')}` : '');
   function guideMini(g) {
     return `<div style="display:flex;gap:12px;align-items:center;margin:10px 0">${g.photo ? `<img src="${esc(g.photo)}" alt="${esc(g.name)}" width="88" height="70" loading="lazy" style="width:88px;height:70px;object-fit:cover;border-radius:10px;flex:0 0 auto">` : ''}<div><a href="${gLink(g)}" rel="noopener"><b>${esc(g.name)}</b></a>${g.phone ? ` · <a href="tel:${String(g.phone).replace(/\D/g, '')}">${esc(telFmt(g.phone))}</a>` : ''}<div class="muted">${esc(g.blurb || '')}</div></div></div>`;
@@ -262,7 +265,7 @@ ${past.m.map((x, i) => x ? `<tr><td>${MON[i]}</td><td><span class="sc ${scoreCla
     }
 
     // SharkBooker: local guides who fish this beach
-    const here = GUIDES.filter(g => (g.beaches || []).indexOf(b.id) >= 0);
+    const here = GUIDES.filter(g => (g.beaches || []).indexOf(b.id) >= 0).sort(guideOrder);
     if (here.length) body += `<h2>Shark fishing guides at ${esc(b.name)}</h2>
 <section class="card"><div style="font-weight:900;font-size:20px">&#129416; SharkBooker</div><p class="muted" style="margin:2px 0 8px">Land-based shark guides who fish ${esc(b.name)}.</p>${here.map(guideMini).join('')}
 <p><a href="${SITE}/${BOOKER_PATH}/">See every land-based shark fishing guide</a></p></section>`;
@@ -376,7 +379,7 @@ ${faq.map(q => `<h3>${esc(q[0])}</h3><p>${esc(q[1])}</p>`).join('')}
   {
     const url = `${SITE}/${BOOKER_PATH}/`;
     const list = arr => arr.length <= 1 ? arr.join('') : arr.slice(0, -1).join(', ') + ' and ' + arr[arr.length - 1];
-    const gs = GUIDES.slice().sort((a, c) => a.name.localeCompare(c.name));
+    const gs = GUIDES.slice().sort(guideOrder);
     const stOf = g => [...new Set((g.beaches || []).map(id => (BYID[id] || {}).state).filter(Boolean))];
     const statesAll = stateOrder.filter(ab => gs.some(g => stOf(g).indexOf(ab) >= 0));
     const best = g => (g.beaches || []).map(id => BYID[id] && tonight[id] && !/shark fishing banned/i.test(tonight[id].flag || '') ? {b: BYID[id], s: tonight[id].score} : null).filter(Boolean).sort((a, c) => c.s - a.s)[0];
@@ -408,7 +411,7 @@ ${ld.map(x => `<script type="application/ld+json">${JSON.stringify(x).replace(/<
       write(`${BOOKER_PATH}/index.html`, page({title: 'SharkBooker: Land-Based Shark Fishing Guides & Charters by Beach | SharkLeash',
         desc: `Book a land-based shark fishing guide. ${gs.length} beach shark fishing charters in ${statesAll.map(stName).join(', ')}, matched to the beaches they fish, with tonight's Drop Score.`,
         canon: url, body, crumbs: [['All beaches', SITE + '/'], ['SharkBooker', url]],
-        image: (gs.find(g => g.id === FACE_ID) || gs.find(g => g.photo) || {}).photo}));
+        image: (gs.find(g => g.photo) || {}).photo}));
       urls.push(url);
     }
   }
