@@ -304,6 +304,24 @@ function pastMigrate(){if(!fs.existsSync('data/past'))return;var files=0,nights=
     var s=SPOTS[i],rk=REG[i];Object.keys(p.days).forEach(d=>{if(pastConv(p.days[d],d,s,rk))nights++;});
     p.formula='2026-12-04';p.fix1204=1;fs.writeFileSync(pf,JSON.stringify(p));files++;});
   if(files)console.log('Past files re-scored on the Dec 4 formula: '+files+' beaches, '+nights+' nights');}
+/* Dec 22 2026 (David: "we want integrity"): 75 beaches read tides from a lagoon/sound/creek station; tide-stations.json "beaches" now names the
+   ocean-side one (TOV). Re-check every saved night for those beaches: was there a high tide inside that night's evening window at the ocean station?
+   A night that gains a high gets the +5 tide points, one that loses it drops 5, then the usual caps (saved nights keep the raw score, the page caps at 100). A night sitting at a cap (40 wind, 50 no-target)
+   is rebuilt from its saved wind, surf and water temp instead, so a raw score hidden by the cap isn't guessed. Files done carry tide1222. */
+async function pastTide1222(){if(!fs.existsSync('data/past')||!Object.keys(TOV).length)return;var files=0,nights=0,up=0,down=0,PC={};
+  async function preds(id,y){var k=id+'_'+y;if(!(k in PC)){PC[k]=getJ('https://api.tidesandcurrents.noaa.gov/api/prod/datagetter?product=predictions&interval=hilo&datum=MLLW&time_zone=gmt&units=english&format=json&application=SharkLeash&station='+id+'&begin_date='+y+'0101&end_date='+(y+1)+'0102',{'User-Agent':UA['User-Agent']},3)
+      .then(j=>(j.predictions||[]).filter(p=>p.type==='H').map(p=>Date.parse(p.t.replace(' ','T')+'Z'))).catch(()=>null);await sleep(200);}return PC[k];}
+  for(var i=0;i<IDS.length;i++){var s=SPOTS[i],o=TOV[s[0]];if(!o)continue;var pf='data/past/'+IDS[i]+'.json';if(!fs.existsSync(pf))continue;var p;try{p=JSON.parse(fs.readFileSync(pf,'utf8'));}catch(e){continue;}if(p.tide1222)continue;
+    var ok=true,ch=0;for(var d of Object.keys(p.days)){var v=p.days[d];if(!v||v[0]==null)continue;var y=+d.slice(0,4),m=+d.slice(5,7)-1,dd=+d.slice(8,10);
+      var H=await preds(o.id,y);if(!H){ok=false;break;}var ss=sunsetMs(y,m,dd,s[1],s[2]),S=Math.round((ss-EVE_PRE*36e5)/36e5)*36e5,E=S+EVE_HRS*36e5;
+      var hi=H.some(t=>t>=S&&t<=E)?1:0,was=v[5]?1:0;if(hi===was)continue;
+      var MO=m,wt=v[4],z=score(s,{avg:8},null,wt,null,MO,REG[i],null,null).b,capped=(v[0]===NOFLY_CAP&&v[1]!=null&&v[1]>=NOFLY_MPH)||(v[0]===NOTARGET_CAP&&z.notarget),t;
+      if(capped)t=score(s,v[1]==null?null:{avg:v[1]},v[3],wt,DEEP[i],MO,REG[i],{high:!!hi},null).tot;else t=v[0]+(hi?5:-5);
+      if(v[1]!=null&&v[1]>=NOFLY_MPH)t=Math.min(t,NOFLY_CAP);if(z.notarget)t=Math.min(t,NOTARGET_CAP);t=Math.max(0,Math.round(t));
+      if(t>v[0])up++;else if(t<v[0])down++;v[0]=t;v[5]=hi;ch++;}
+    if(!ok){console.log('Past tide fix: NOAA predictions missing for '+o.name+', '+s[0]+' left for the next run');continue;}
+    p.tide1222=o.id;fs.writeFileSync(pf,JSON.stringify(p));files++;nights+=ch;}
+  if(files)console.log('Past files re-checked on ocean-side tide stations: '+files+' beaches, '+nights+' nights changed ('+up+' up, '+down+' down)');}
 /* shadow log rows: one per beach the measured-direction fix would have changed, plus a TOP5 row per window when the top five would differ */
 var SHADOW_DONE=false;
 function writeShadow(L){SHADOW_DONE=true;try{if(!SHADOW.length)return;var run=new Date().toISOString(),q=v=>v==null?'':/[",\n]/.test(String(v))?'"'+String(v).replace(/"/g,'""')+'"':String(v);
@@ -320,6 +338,7 @@ if(require.main===module)(async function(){
   try{pastMigrate();pastFix1204();pastMigrate1207(new Intl.DateTimeFormat('en-CA',{timeZone:TZ}).format(new Date()));}catch(e){console.log('Past migration skipped: '+e.message);}
   var MO=+new Intl.DateTimeFormat('en-US',{month:'numeric',timeZone:TZ}).format(new Date())-1;
   var [B,S,M,BREP,,OBS]=await Promise.all([buoys(),sat(),ww3(),baitReports(),loadTides(),windObs(),loadKp()]);
+  try{await pastTide1222();}catch(e){console.log('Past tide fix skipped: '+e.message);}
   /* if NOAA buoys or satellite are down, reuse the last good surf / water temp (up to 12 hours old) instead of scoring blind */
   var PREV={},PREV_ENV=null,LGALL={},NOW=Date.now(),FRESH=t=>t&&NOW-new Date(t).getTime()<12*36e5;try{var lg=JSON.parse(fs.readFileSync('data/last-good-readings.json','utf8'));PREV_ENV=lg.at;LGALL=lg.beaches||{};
     /* per beach and per reading: a value counts as last good for 12 h from when it was measured (older files have no per-beach times, so they use the file time) */
