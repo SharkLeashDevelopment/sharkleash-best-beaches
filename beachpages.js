@@ -459,6 +459,23 @@ ${GUIDES.length ? `<p><a href="${SITE}/${BOOKER_PATH}/"><b>&#129416; Book the Bi
   write('404.html', page({title: 'Page not found | SharkLeash', desc: 'That beach page does not exist.', canon: SITE + '/', body: `<h1>That page isn't here</h1><p><a href="${SITE}/">See every beach</a></p>`}));
   const today = new Date().toISOString().slice(0, 10);
   write('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map(u => `<url><loc>${u}</loc><lastmod>${today}</lastmod></url>`).join('\n')}\n</urlset>\n`);
+  // Dec 22 2026 (David): one link for bios (TikTok allows one). iPhone -> App Store, Android -> Google Play, computers -> the web app.
+  write('app/index.html', `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Get the free SharkLeash app</title><meta name="description" content="Free shark fishing conditions, Drop Score and rules for every beach, Maine to Texas. iPhone and Android.">
+<meta name="robots" content="noindex"><link rel="canonical" href="${SITE}/app/">
+<meta property="og:title" content="Get the free SharkLeash app"><meta property="og:description" content="Check the score: tonight's Drop Score for your beach.">
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-43HGHLWLB5"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','G-43HGHLWLB5');
+(function(){var u=navigator.userAgent||'',ios=/iPhone|iPad|iPod/.test(u)||(/Macintosh/.test(u)&&navigator.maxTouchPoints>1),and=/Android/.test(u);
+var to=ios?'${IOS}':and?'${ANDROID}&utm_source=bio&utm_medium=social':'${APP}?utm_source=bio&utm_medium=social';
+var go=function(){if(go.d)return;go.d=1;location.replace(to);};
+try{gtag('event','app_link',{store:ios?'app_store':and?'google_play':'web',transport_type:'beacon',event_callback:go});}catch(e){}
+setTimeout(go,400);})();</script>
+<style>body{margin:0;background:#07131b;color:#fff;font:17px/1.5 -apple-system,Segoe UI,Roboto,Arial,sans-serif;text-align:center;padding:48px 20px}a.b{display:block;max-width:320px;margin:12px auto;padding:14px;border-radius:14px;background:#ff3b30;color:#fff;font-weight:800;text-decoration:none}a.w{color:#6ee7ff}</style></head>
+<body><h1 style="font-size:24px">🦈 SharkLeash</h1><p>Opening the app store…</p>
+<a class="b" href="${IOS}">Download on the App Store</a><a class="b" href="${ANDROID}&utm_source=bio&utm_medium=social">Get it on Google Play</a>
+<p><a class="w" href="${APP}">Or use it in your browser</a></p><p style="opacity:.6;font-size:13px">Check the score.</p></body></html>
+`);
   write('robots.txt', `User-agent: *\nAllow: /\nSitemap: ${SITE}/sitemap.xml\n`);
   write('CNAME', SITE.replace(/^https?:\/\//, '') + '\n');
   write('.nojekyll', '');
