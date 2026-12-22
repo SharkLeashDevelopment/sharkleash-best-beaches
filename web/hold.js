@@ -222,7 +222,7 @@ function guideUI(root){
     else if(g==='off'){GC=null;try{localStorage.removeItem('sl_guide');}catch(e){}draw();}
     else if(g==='save'){var code=(w.querySelector('input').value||'').toUpperCase().replace(/\s+/g,'');if(!code){form('Type your code first.');return;}
       b.disabled=true;b.textContent='…';
-      fetch(REPORT_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({type:'guide_code',code:code,device:(function(){try{return localStorage.getItem('sl_device')||'x';}catch(e){return 'x';}})(),app:!!window.SL_APP})})
+      fetch('https://script.google.com/macros/s/AKfycbzO-9-krA8DIvmFRk1N-uIw6rYV1O75beHxxIi9IRthrOnoGBBSci6MONJU9apbPecACA/exec',{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({type:'guide_code',code:code,device:(function(){try{return localStorage.getItem('sl_device')||'x';}catch(e){return 'x';}})(),app:!!window.SL_APP})})
         .then(function(r){return r.json();}).then(function(j){
           if(j&&j.ok){GC={code:code,id:j.id,name:j.name};try{localStorage.setItem('sl_guide',JSON.stringify(GC));}catch(e){}draw('✅ Got it. Your trip reports now count as guide reports.');if(window.gtag)gtag('event','guide_code_set',{guide:j.id});}
           else form(j&&j.error==='too many tries'?'Too many tries. Try again in an hour.':'That code didn’t match. Check it and try again.');})
