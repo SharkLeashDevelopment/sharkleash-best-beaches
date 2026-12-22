@@ -76,18 +76,18 @@ function pastByMonth(id) {
   let p; try { p = JSON.parse(fs.readFileSync(f, 'utf8')); } catch (e) { return null; }
   const fi = p.fields || ['score','wind_mph','wind_dir','waves_ft','water_f','high_tide_in_window'];
   const iS = fi.indexOf('score'), iW = fi.indexOf('water_f');
-  const m = MON.map(() => ({n:0, s:0, g:0, wn:0, w:0}));
+  const m = MON.map(() => ({n:0, s:0, g:0, h:0, wn:0, w:0}));
   let first = null, last = null;
   Object.keys(p.days || {}).forEach(d => {
     const row = p.days[d]; if (!Array.isArray(row)) return;
     const sc = num(row[iS]); if (sc == null) return;
     const k = +d.slice(5, 7) - 1; if (!(k >= 0 && k < 12)) return;
-    const x = m[k]; x.n++; x.s += Math.min(sc, 100); if (sc >= 70) x.g++;
+    const x = m[k]; x.n++; x.s += Math.min(sc, 100); if (sc >= 70) x.g++; if (sc >= 90) x.h++;
     const wt = num(row[iW]); if (wt != null) { x.wn++; x.w += wt; }
     if (!first || d < first) first = d; if (!last || d > last) last = d;
   });
   if (!first) return null;
-  return {first, last, m: m.map(x => x.n ? {avg: Math.round(x.s / x.n), good: Math.round(100 * x.g / x.n), wt: x.wn ? Math.round(x.w / x.wn) : null, n: x.n} : null)};
+  return {first, last, m: m.map(x => x.n ? {avg: Math.round(x.s / x.n), good: Math.round(100 * x.g / x.n), great: Math.round(100 * x.h / x.n), wt: x.wn ? Math.round(x.w / x.wn) : null, n: x.n} : null)};
 }
 
 const CSS = `*{box-sizing:border-box}body{margin:0;background:#07131c;color:#e8f4fa;font:16px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif}
@@ -265,7 +265,7 @@ ${past.m.map((x, i) => x ? `<tr><td>${MON[i]}</td><td><span class="sc ${scoreCla
     }
 
     // SharkBooker: local guides who fish this beach
-    const here = GUIDES.filter(g => (g.beaches || []).indexOf(b.id) >= 0).sort(guideOrder);
+    const here = b.localBan ? [] : GUIDES.filter(g => (g.beaches || []).indexOf(b.id) >= 0).sort(guideOrder);
     if (here.length) body += `<h2>Shark fishing guides at ${esc(b.name)}</h2>
 <section class="card"><div style="font-weight:900;font-size:20px">&#129416; SharkBooker</div><p class="muted" style="margin:2px 0 8px">Land-based shark guides who fish ${esc(b.name)}.</p>${here.map(guideMini).join('')}
 <p><a href="${SITE}/${BOOKER_PATH}/">See every land-based shark fishing guide</a></p></section>`;
@@ -380,6 +380,13 @@ ${faq.map(q => `<h3>${esc(q[0])}</h3><p>${esc(q[1])}</p>`).join('')}
     const url = `${SITE}/${BOOKER_PATH}/`;
     const list = arr => arr.length <= 1 ? arr.join('') : arr.slice(0, -1).join(', ') + ' and ' + arr[arr.length - 1];
     const gs = GUIDES.slice().sort(guideOrder);
+    const PB = {}; const pbOf = id => (id in PB ? PB[id] : (PB[id] = pastByMonth(id)));
+    const gBeaches = [...new Set(gs.flatMap(g => g.beaches || []))].filter(id => BYID[id] && !BYID[id].localBan);
+    const monthPlan = gBeaches.map(id => { const p = pbOf(id); if (!p) return null; const x = BYID[id];
+      return {n: `${x.name}, ${x.state}`, u: `${SITE}/${id}/`, g: gs.filter(g => (g.beaches || []).indexOf(id) >= 0).map(g => g.name), m: p.m.map(v => v && v.n >= 10 ? [v.great, v.avg] : null)}; }).filter(Boolean);
+    const bestMonths = ids0 => { const ids = ids0.filter(id => BYID[id] && !BYID[id].localBan); const t = MON.map(() => ({g: 0, n: 0}));
+      ids.forEach(id => { const p = pbOf(id); if (p) p.m.forEach((v, k) => { if (v && v.n >= 10) { t[k].g += v.great * v.n; t[k].n += v.n; } }); });
+      return t.map((x, k) => x.n ? {k, pct: Math.round(x.g / x.n)} : null).filter(Boolean).sort((a, c) => c.pct - a.pct).slice(0, 3).sort((a, c) => a.k - c.k); };
     const stOf = g => [...new Set((g.beaches || []).map(id => (BYID[id] || {}).state).filter(Boolean))];
     const statesAll = stateOrder.filter(ab => gs.some(g => stOf(g).indexOf(ab) >= 0));
     const best = g => (g.beaches || []).map(id => BYID[id] && tonight[id] && !/shark fishing banned/i.test(tonight[id].flag || '') ? {b: BYID[id], s: tonight[id].score} : null).filter(Boolean).sort((a, c) => c.s - a.s)[0];
@@ -398,8 +405,19 @@ ${gs.map(g => { const bb = (g.beaches || []).map(id => BYID[id]).filter(Boolean)
   return `<section class="card">${g.photo ? `<img src="${esc(g.photo)}" alt="${esc(g.name)} shark fishing" loading="lazy" style="width:100%;max-height:260px;object-fit:cover;border-radius:12px">` : ''}
 <h2 style="margin:10px 0 4px">${esc(g.name)}</h2><p style="margin:0 0 8px">${esc(g.blurb || '')}</p>
 <p class="muted" style="margin:0 0 6px"><b>Beaches:</b> ${bb.map(x => `<a href="${SITE}/${x.id}/">${esc(x.name)}, ${esc(x.state)}</a>`).join(' · ')}</p>
+${(bm => bm.length ? `<p class="muted" style="margin:0 0 6px"><b>Best months on their beaches:</b> ${bm.map(x => `${MON[x.k]} (${x.pct}% of nights 90+)`).join(' · ')}</p>` : '')(bestMonths(g.beaches || []))}
 ${t ? `<p style="margin:0 0 8px">Best Drop Score tonight on their beaches: <span class="sc ${scoreClass(t.s)}">${t.s}</span> ${esc(t.b.name)}</p>` : ''}
 ${g.url ? `<a class="cta" href="${gLink(g)}" rel="noopener">Book with ${esc(g.name)}</a>` : ''}${g.phone ? `<a class="cta alt" href="tel:${String(g.phone).replace(/\D/g, '')}">Call ${esc(telFmt(g.phone))}</a>` : ''}</section>`; }).join('')}
+<h2>Plan by month: best guided beaches</h2>
+<p class="muted">Booking ahead? Pick the month. Beaches are ranked by the share of nights that scored 90 or better in past years: the SharkLeash Drop Score run on each beach's weather and water records since 2021.</p>
+<div id="sbm-tabs" style="display:flex;flex-wrap:wrap;gap:6px;margin:8px 0">${MON.map((m, i) => `<button type="button" data-m="${i}" style="font:inherit;font-weight:800;padding:6px 10px;border-radius:999px;border:1px solid #1b4256;background:#0d2332;color:#c3d8e3;cursor:pointer">${m}</button>`).join('')}</div>
+<div id="sbm-out"></div>
+<script>(function(){var D=${JSON.stringify(monthPlan).replace(/</g, '\\u003c')},M=${JSON.stringify(MON)},F=['January','February','March','April','May','June','July','August','September','October','November','December'];
+function draw(m){var r=D.filter(function(x){return x.m[m];}).sort(function(a,b){return b.m[m][0]-a.m[m][0]||b.m[m][1]-a.m[m][1];}).slice(0,10);
+[].forEach.call(document.querySelectorAll('#sbm-tabs button'),function(b){var on=+b.getAttribute('data-m')===m;b.style.background=on?'#6ee7ff':'#0d2332';b.style.color=on?'#02080d':'#c3d8e3';});
+document.getElementById('sbm-out').innerHTML=r.length?'<div class="wrap"><table><thead><tr><th>Beach</th><th>Nights 90+ in '+F[m]+'</th><th>Avg score</th><th>Guides</th></tr></thead><tbody>'+r.map(function(x){return '<tr><td><a href="'+x.u+'">'+x.n+'</a></td><td><b>'+x.m[m][0]+'%</b></td><td>'+x.m[m][1]+'</td><td>'+x.g.join(', ')+'</td></tr>';}).join('')+'</tbody></table></div>':'<p class="muted">No history for '+F[m]+' yet.</p>';}
+document.getElementById('sbm-tabs').addEventListener('click',function(e){var b=e.target.closest('button');if(b)draw(+b.getAttribute('data-m'));});
+draw(new Date().getMonth());})();</script>
 <h2>Shark fishing guides by state</h2>
 ${statesAll.map(ab => `<p><b><a href="${SITE}/${ab.toLowerCase()}/">${esc(stName(ab))}</a>:</b> ${gs.filter(g => stOf(g).indexOf(ab) >= 0).map(g => esc(g.name)).join(', ')}</p>`).join('')}
 <section class="card"><h3 style="margin-top:0">Run land-based shark trips?</h3><p>Get your free SharkBooker listing on every beach you fish. Anglers checking the Drop Score for your beach see you and can book. Message us on <a href="${GUIDE_IG}" rel="noopener">Instagram @sharkleash</a>.</p></section>
