@@ -14,6 +14,9 @@ const path = require('path');
 const SITE = 'https://beaches.sharkleashfishing.com';            // where GitHub Pages serves the site (custom domain)
 const APP = 'https://www.sharkleashfishing.com/shark-fishing-laws'; // the full app; ?beach=<id> opens one beach
 const ALERTS = 'https://www.sharkleashfishing.com/alerts';
+const IOS = 'https://apps.apple.com/app/sharkleash/id6848730847';
+const ANDROID = 'https://play.google.com/store/apps/details?id=com.sharkleashfishing.app';
+const STORES = `<p style="text-align:center;margin:8px 0"><b>Get the free SharkLeash app:</b> <a href="${IOS}" rel="noopener">App Store</a> · <a href="${ANDROID}&utm_source=beachpages&utm_medium=organic" rel="noopener">Google Play</a></p>`;
 const SHOP = 'https://shop.sharkleashfishing.com';
 const SHARED_URL = 'https://sharkleashdevelopment.github.io/sharkleash-data/shark-data.json';
 const GA_ID = '';   // optional: paste the site's Google Analytics ID (G-XXXXXXXXXX) to count visits to these pages
@@ -22,6 +25,10 @@ const UTM = 'utm_source=beachpages&utm_medium=organic&utm_campaign=seo';
 const GEN2 = 'sharkleash-gen-2-land-based-shark-leader-1';
 const COASTAL = 'sharkleash-coastal-drop-red-drum-drone-kayak-drop-rig';
 const GULF_STATES = ['TX', 'LA', 'MS', 'AL'];
+// Drone page (/shark-fishing-drone/): states whose drone status is disputed are left out of "drone beaches tonight" even though
+// shark-data.json doesn't mark them banned. TX: TPWD says drone drops break the federal Airborne Hunting Act. LA: state law bans aircraft-assisted fishing.
+const DRONE_UNCLEAR = ['TX', 'LA'];
+const DRONE_PATH = 'shark-fishing-drone';
 const GULF_REGIONS = ['FL-SW', 'FL-PAN'];   // Florida's Gulf side in shark-data.json
 
 const SPN = {sk:'Silky',bn:'Blacknose',sb:'Sandbar',st:'Sand tiger',du:'Dusky',bt:'Blacktip',sp:'Spinner',sn:'Atlantic sharpnose',bo:'Bonnethead',
@@ -100,6 +107,7 @@ function page({title, desc, canon, body, crumbs, app}) {
 <meta name="theme-color" content="#07131c"><style>${CSS}</style>${ga}${ld}</head><body>
 <header class="top"><div><a class="brand" href="${SITE}/">SHARK<span>LEASH</span> · Beach Conditions</a><a href="${app || APP + '?' + UTM}">Open the app</a></div></header>
 <main>${body}
+${STORES}
 <footer>Drop Score and conditions come from NOAA and National Weather Service data, rescored every hour by SharkLeash. The Drop Score estimates how good the conditions are; the sharks still decide.
 Rules are summarized from posted law and official pages only; always check the linked source before you fish. Free to use. Built by <a href="https://www.sharkleashfishing.com/?${UTM}">SharkLeash</a>, hand-tied shark rigs from Virginia.</footer>
 </main></body></html>`;
@@ -141,7 +149,7 @@ async function build(outDir) {
     if (S.summary) h += `<p class="lead">${esc(S.summary)}</p>`;
     const items = [];
     (S.rules || []).forEach(r => items.push(`<li><b>${esc(r.label)}:</b> ${esc(r.text)}</li>`));
-    if (S.drone) items.push(`<li><b>${esc(DL[S.drone.status] || 'Drone bait drops')}.</b> ${esc(S.drone.note || '')}</li>`);
+    if (S.drone) items.push(`<li><b>${esc(DL[S.drone.status] || 'Drone bait drops')}.</b> ${esc(S.drone.note || '')} <a href="${SITE}/${DRONE_PATH}/">Drone rules for every state</a></li>`);
     if (b && b.localRules) items.push(`<li><b>At ${esc(b.name)}:</b> ${esc(b.localRules)}</li>`);
     if (b && b.noDrones) items.push(`<li><b>No drones:</b> ${esc(b.noDrones)}.</li>`);
     if (b && b.localBan) items.push(`<li><b>Local ban:</b> ${esc(typeof b.localBan === 'string' ? b.localBan : 'shark fishing is restricted here, see the source below')}</li>`);
@@ -274,13 +282,78 @@ ${gulf ? `<section class="card"><h3 style="margin-top:0">After bull reds? SharkL
     urls.push(url);
   });
 
+  /* ---------- drone page: shark fishing with a drone ---------- */
+  {
+    const url = `${SITE}/${DRONE_PATH}/`;
+    const st = ab => (STATES[ab] && STATES[ab].drone) || {};
+    const LBL = {ban: ['Banned', 'red'], limit: ['Restricted', ''], none: ['No state ban', 'grn']};
+    const banned = stateOrder.filter(ab => st(ab).status === 'ban');
+    const limited = stateOrder.filter(ab => st(ab).status === 'limit');
+    const ok = b => st(b.state).status !== 'ban' && DRONE_UNCLEAR.indexOf(b.state) < 0 && !b.noDrones && !b.localBan;
+    const dronePick = beaches.filter(b => ok(b) && tonight[b.id] && !/shark fishing banned/i.test(tonight[b.id].flag || '') && !tonight[b.id].redtide)
+      .sort((a, c) => (tonight[c.id].raw || 0) - (tonight[a.id].raw || 0)).slice(0, 10);
+    const noDr = beaches.filter(b => b.noDrones);
+    const okCount = beaches.filter(ok).length;
+    const yd = v => v == null ? '' : String(v).startsWith('>') ? `${String(v).slice(1)}+ yd` : `${v} yd`;
+    const names = arr => arr.map(stName);
+    const list = arr => arr.length <= 1 ? arr.join('') : arr.slice(0, -1).join(', ') + ' and ' + arr[arr.length - 1];
+    const fl = st('FL').note || '';
+    const faq = [
+      ['Is shark fishing with a drone legal?', `It depends on the state and the beach. ${list(names(banned))} ban drone bait drops from shore. ${list(names(limited.filter(ab => DRONE_UNCLEAR.indexOf(ab) < 0)))} allow them with limits. In ${list(names(DRONE_UNCLEAR))} they're disputed. The other states have no state drone fishing rule, but parks, National Seashores and some towns still ban drones, and FAA drone rules apply everywhere. ${okCount} of the ${beaches.length} beaches SharkLeash scores have no drone ban we know of.`],
+      ['Which states ban drone fishing for sharks?', `${list(names(banned))}. ${banned.map(ab => `${stName(ab)}: ${st(ab).note}`).join(' ')}`],
+      ['Do I need a permit to drone drop for sharks in Florida?', fl || 'Check Florida FWC rules before you fish.'],
+      ['Can you fly a drone at a National Seashore?', 'No. Drones are banned in every National Seashore, including Cape Hatteras, Canaveral, Gulf Islands, Padre Island and Assateague.'],
+      ['How far out should I drop a shark bait with a drone?', 'Past the sandbar and into deeper water, where sharks travel. Every SharkLeash beach page shows how far out the bottom reaches 10 and 15 feet at that beach, measured from NOAA seafloor data.'],
+    ];
+    const ld = {'@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map(q => ({'@type': 'Question', name: q[0], acceptedAnswer: {'@type': 'Answer', text: q[1]}}))};
+    let body = `<nav class="crumb"><a href="${SITE}/">All beaches</a> › Shark fishing with a drone</nav>
+<h1>Shark fishing with a drone: where it's legal and where to drop tonight</h1>
+<p class="lead">Drone drops get a shark bait past the bar and into deep water without a kayak. Here's where drone bait drops are legal, state by state, the beaches where drones aren't allowed, and tonight's best beaches to fly a bait out. Updated ${esc(updated)}.</p>
+<section class="card"><h2 style="margin-top:0">Tonight's best drone beaches</h2>
+<p class="muted">Top Drop Scores tonight at beaches with no known drone ban. ${esc(list(names(banned)))} are left out for their drone bans, and ${esc(list(names(DRONE_UNCLEAR)))} because drone drops there are disputed.</p>
+<div class="wrap"><table><thead><tr><th>Score</th><th>Beach</th><th>10 ft deep</th><th>Wind</th></tr></thead><tbody>
+${dronePick.map(x => { const T = tonight[x.id], w = T.w || {}, d = (x.depth || {}).to10ftYd; return `<tr><td><span class="sc ${scoreClass(T.score)}">${T.score}</span></td><td><a href="${SITE}/${x.id}/">${esc(x.name)}, ${esc(x.state)}</a>${x.state === 'FL' ? ' <span class="pill sm">permit</span>' : ''}</td><td>${d != null ? esc(yd(d)) : '–'}</td><td>${num(w.avg) != null ? `${Math.round(w.avg)} mph ${esc(w.dir || '')}` : '–'}</td></tr>`; }).join('')}
+</tbody></table></div>
+<p class="muted">"10 ft deep" is how far out from the low-tide line the bottom reaches 10 feet. Florida drone drops need the state's shore-based shark fishing permit.</p>
+<a class="cta" href="${APP}?${UTM}&utm_content=drone">Check the score for your beach</a>
+<div style="display:flex;gap:8px"><a class="cta alt" style="flex:1;margin:0" href="${IOS}" rel="noopener">App Store</a><a class="cta alt" style="flex:1;margin:0" href="${ANDROID}&utm_source=beachpages&utm_medium=organic&utm_content=drone" rel="noopener">Google Play</a></div></section>
+<h2>Drone bait drop rules by state</h2>
+<div class="wrap"><table><thead><tr><th>State</th><th>Drone drops</th><th>What to know</th></tr></thead><tbody>
+${stateOrder.map(ab => { const d = st(ab), L = LBL[d.status] || ['Unknown', '']; return `<tr><td><a href="${SITE}/${ab.toLowerCase()}/">${esc(stName(ab))}</a></td><td><span class="pill ${L[1]}">${L[0]}</span></td><td>${esc(d.note || '')}</td></tr>`; }).join('')}
+</tbody></table></div>
+${J.coastWide ? `<p><b>Everywhere:</b> ${esc(J.coastWide)}</p>` : ''}<p class="muted">Summarized from posted law and official pages. Rules change, so check your state's page and its sources before you fly.</p>
+<h2>Beaches where drones aren't allowed</h2>
+<p>${noDr.length} beaches SharkLeash scores have their own no-drone rule, usually a National Seashore, a state or federal park, or a town rule, even where the state allows drone drops.</p>
+${stateOrder.filter(ab => noDr.some(b => b.state === ab)).map(ab => { const L = noDr.filter(b => b.state === ab); return `<details class="card"><summary><b>${esc(stName(ab))}</b> <span class="muted">(${L.length})</span></summary><ul class="rules">${L.map(b => `<li><a href="${SITE}/${b.id}/">${esc(b.name)}</a> · ${esc(b.noDrones)}</li>`).join('')}</ul></details>`; }).join('')}
+<h2>Drone drop tips</h2>
+<ul class="rules">
+<li><b>Check the score first.</b> The Drop Score weighs wind, waves, water temperature, tide and clarity for tonight's evening window. Strong onshore wind also makes the flight back harder.</li>
+<li><b>Know how far to fly.</b> Every beach page shows how far out the bottom reaches 10 and 15 feet. That's where sharks cruise, usually past the outer bar.</li>
+<li><b>Fly by the FAA rules.</b> Recreational flyers need to pass the free TRUST test, register drones over 250 grams, stay under 400 feet and keep the drone in sight. Don't fly over swimmers.</li>
+<li><b>Use a leader built for the drop.</b> Heavy wire, a circle hook and a light enough rig for the drone to carry. Most states require non-offset circle hooks for sharks with natural bait.</li>
+<li><b>Plan the release.</b> Sandbar, sand tiger and dusky sharks are the most common from shore and must be released. Keep them in the water.</li>
+</ul>
+<section class="card"><h3 style="margin-top:0">SharkLeash Gen 2, built for drone and kayak drops</h3>
+<p>Hand-tied land-based shark leader: 49-strand stainless wire, a barbless circle hook we crush and sharpen by hand, and a bite section you can swap when a shark swallows deep.</p>
+<a class="cta" href="${SHOP}/products/${GEN2}?${UTM}&utm_content=drone_gen2">Shop the Gen 2</a></section>
+<h2>Shark fishing with a drone: questions</h2>
+${faq.map(q => `<h3>${esc(q[0])}</h3><p>${esc(q[1])}</p>`).join('')}
+<a class="cta alt" href="${ALERTS}?${UTM}&utm_content=drone">Get an email when your beach lights up</a>
+<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\\u003c')}</script>`;
+    write(`${DRONE_PATH}/index.html`, page({title: 'Shark Fishing with a Drone: Where It\'s Legal & Tonight\'s Best Beaches | SharkLeash',
+      desc: `Shark fishing with a drone: drone bait drop rules for every state from Maine to Texas, ${noDr.length} beaches where drones aren't allowed, and tonight's best drone beaches by Drop Score. Updated every hour.`,
+      canon: url, body, crumbs: [['All beaches', SITE + '/'], ['Shark fishing with a drone', url]]}));
+    urls.push(url);
+  }
+
   /* ---------- home page ---------- */
   /* same pick as the app's Top 5: no shark-fishing-ban or red-tide beaches, ranked by the raw score (no-drone beaches stay in) */
   const all = beaches.filter(b => tonight[b.id] && !/shark fishing banned/i.test(tonight[b.id].flag || '') && !tonight[b.id].redtide).sort((a, c) => (tonight[c.id].raw || 0) - (tonight[a.id].raw || 0)).slice(0, 5);
   let home = `<h1>Shark fishing conditions for ${beaches.length} beaches, Maine to Texas</h1>
 <p class="lead">Every beach gets a SharkLeash Drop Score for tonight's evening window, rescored every hour from NOAA and National Weather Service data, plus how far out the deep water is, which sharks and baits show up each month, and the shark fishing rules. Updated ${esc(updated)}.</p>
 <section class="card"><h2 style="margin-top:0">Tonight's top 5</h2><ul class="list" style="columns:1">${all.map(x => `<li><span class="sc ${scoreClass(tonight[x.id].score)}">${tonight[x.id].score}</span><a href="${SITE}/${x.id}/">${esc(x.name)}, ${esc(x.state)}</a></li>`).join('')}</ul>
-<a class="cta" href="${APP}?${UTM}">Open the free SharkLeash app</a></section>`;
+<a class="cta" href="${APP}?${UTM}">Open the free SharkLeash app</a></section>
+<p><a href="${SITE}/${DRONE_PATH}/"><b>Shark fishing with a drone:</b> where it's legal, state by state, and tonight's best drone beaches</a></p>`;
   stateOrder.forEach(ab => {
     home += `<h2><a href="${SITE}/${ab.toLowerCase()}/" style="color:#fff">${esc(stName(ab))}</a></h2><ul class="list">${byState[ab].map(x => { const s = (tonight[x.id] || {}).score; return `<li>${s != null ? `<span class="sc ${scoreClass(s)}">${s}</span>` : ''}<a href="${SITE}/${x.id}/">${esc(x.name)}</a></li>`; }).join('')}</ul>`;
   });
