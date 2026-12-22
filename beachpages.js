@@ -29,7 +29,7 @@ const GULF_STATES = ['TX', 'LA', 'MS', 'AL'];
 // shark-data.json doesn't mark them banned. TX: TPWD says drone drops break the federal Airborne Hunting Act. LA: state law bans aircraft-assisted fishing.
 const DRONE_UNCLEAR = ['TX', 'LA'];
 const DRONE_PATH = 'shark-fishing-drone';
-const BOOKER_PATH = 'sharkbooker';
+const BOOKER_PATH = 'book-the-bite', OLD_BOOKER_PATH = 'sharkbooker';
 const CHARTERS_URL = 'https://sharkleashdevelopment.github.io/sharkleash-data/charters.json';
 const GUIDE_IG = 'https://www.instagram.com/sharkleash/';
 const GULF_REGIONS = ['FL-SW', 'FL-PAN'];   // Florida's Gulf side in shark-data.json
@@ -59,7 +59,7 @@ async function loadShared() {
   throw new Error('could not load shark-data.json');
 }
 
-/* SharkBooker guides: only charters marked live in charters.json (previews stay hidden) */
+/* Book the Bite guides: only charters marked live in charters.json (previews stay hidden) */
 async function loadCharters() {
   try {
     if (process.env.CHARTERS_FILE) return (JSON.parse(fs.readFileSync(process.env.CHARTERS_FILE, 'utf8')).charters || []).filter(c => c.live);
@@ -154,10 +154,10 @@ async function build(outDir) {
   beaches.forEach(b => { (byState[b.state] = byState[b.state] || []).push(b); });
   const BYID = {}; beaches.forEach(b => { BYID[b.id] = b; });
   // Pinned guides first ("pin": 1, 2, ... in charters.json, lowest first), the rest A to Z. The first pinned guide's photo is
-  // the SharkBooker share image. Gillikin's (Chip) is pin 1 (David, Dec 22, 2026).
+  // the Book the Bite share image. Gillikin's (Chip) is pin 1 (David, Dec 22, 2026).
   const pinOf = g => +g.pin > 0 ? +g.pin : 1e9;
   const guideOrder = (a, c) => pinOf(a) - pinOf(c) || a.name.localeCompare(c.name);
-  const gLink = g => g.url ? `${esc(g.url)}${g.url.indexOf('?') < 0 ? '?' : '&'}utm_source=sharkbooker&utm_medium=referral` : (g.phone ? `tel:${String(g.phone).replace(/\D/g, '')}` : '');
+  const gLink = g => g.url ? `${esc(g.url)}${g.url.indexOf('?') < 0 ? '?' : '&'}utm_source=bookthebite&utm_medium=referral` : (g.phone ? `tel:${String(g.phone).replace(/\D/g, '')}` : '');
   function guideMini(g) {
     return `<div style="display:flex;gap:12px;align-items:center;margin:10px 0">${g.photo ? `<img src="${esc(g.photo)}" alt="${esc(g.name)}" width="88" height="70" loading="lazy" style="width:88px;height:70px;object-fit:cover;border-radius:10px;flex:0 0 auto">` : ''}<div><a href="${gLink(g)}" rel="noopener"><b>${esc(g.name)}</b></a>${g.phone ? ` · <a href="tel:${String(g.phone).replace(/\D/g, '')}">${esc(telFmt(g.phone))}</a>` : ''}<div class="muted">${esc(g.blurb || '')}</div></div></div>`;
   }
@@ -264,10 +264,10 @@ ${past.m.map((x, i) => x ? `<tr><td>${MON[i]}</td><td><span class="sc ${scoreCla
       if (br && br.length) body += `<p class="muted">Bait rules in ${esc(stName(st))}: ${esc(br.join(' '))}</p>`;
     }
 
-    // SharkBooker: local guides who fish this beach
+    // Book the Bite: local guides who fish this beach
     const here = b.localBan ? [] : GUIDES.filter(g => (g.beaches || []).indexOf(b.id) >= 0).sort(guideOrder);
     if (here.length) body += `<h2>Shark fishing guides at ${esc(b.name)}</h2>
-<section class="card"><div style="font-weight:900;font-size:20px">&#129416; SharkBooker</div><p class="muted" style="margin:2px 0 8px">Land-based shark guides who fish ${esc(b.name)}.</p>${here.map(guideMini).join('')}
+<section class="card"><div style="font-weight:900;font-size:20px">&#129416; Book the Bite</div><p class="muted" style="margin:2px 0 8px">Land-based shark guides who fish ${esc(b.name)}.</p>${here.map(guideMini).join('')}
 <p><a href="${SITE}/${BOOKER_PATH}/">See every land-based shark fishing guide</a></p></section>`;
 
     // rules
@@ -375,7 +375,7 @@ ${faq.map(q => `<h3>${esc(q[0])}</h3><p>${esc(q[1])}</p>`).join('')}
     urls.push(url);
   }
 
-  /* ---------- SharkBooker: every land-based shark fishing guide ---------- */
+  /* ---------- Book the Bite: every land-based shark fishing guide ---------- */
   {
     const url = `${SITE}/${BOOKER_PATH}/`;
     const list = arr => arr.length <= 1 ? arr.join('') : arr.slice(0, -1).join(', ') + ' and ' + arr[arr.length - 1];
@@ -394,12 +394,12 @@ ${faq.map(q => `<h3>${esc(q[0])}</h3><p>${esc(q[1])}</p>`).join('')}
       ['How do I book a land-based shark fishing charter?', 'Pick a guide below who fishes the beach you want, then call, text or book through their website. Each guide sets their own prices, dates and what is included.'],
       ['What is land-based shark fishing?', 'Fishing for sharks from the beach, pier or jetty instead of a boat. Baits are dropped past the sandbar by kayak or drone, and sharks are landed in the surf and released.'],
       ['When is the best night to go?', `Check the SharkLeash Drop Score for the beach. It rates tonight's evening window from 0 to 100 using wind, waves, water temperature, tide, clarity and which sharks are running, and it updates every hour.`],
-      ['I run shark trips from the beach. How do I get listed?', `SharkBooker listings are free. Message SharkLeash on Instagram @sharkleash with your name, the beaches you fish, your website or booking link, and a photo.`],
+      ['I run shark trips from the beach. How do I get listed?', `Book the Bite listings are free. Message SharkLeash on Instagram @sharkleash with your name, the beaches you fish, your website or booking link, and a photo.`],
     ];
     const ld = [{'@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map(q => ({'@type': 'Question', name: q[0], acceptedAnswer: {'@type': 'Answer', text: q[1]}}))},
       {'@context': 'https://schema.org', '@type': 'ItemList', name: 'Land-based shark fishing guides', itemListElement: gs.map((g, i) => ({'@type': 'ListItem', position: i + 1, item: Object.assign({'@type': 'LocalBusiness', name: g.name}, g.url ? {url: g.url} : {}, g.phone ? {telephone: '+1' + String(g.phone).replace(/\D/g, '')} : {}, g.photo ? {image: g.photo} : {}, {areaServed: (g.beaches || []).map(id => BYID[id] ? `${BYID[id].name}, ${BYID[id].state}` : null).filter(Boolean)})}))}];
-    let body = `<nav class="crumb"><a href="${SITE}/">All beaches</a> › SharkBooker</nav>
-<h1>SharkBooker: book a land-based shark fishing guide</h1>
+    let body = `<nav class="crumb"><a href="${SITE}/">All beaches</a> › Book the Bite</nav>
+<h1>Book the Bite: land-based shark fishing guides</h1>
 <p class="lead">Shark fishing charters from the beach, not a boat. Every guide here runs land-based shark trips, and each one is matched to the beaches they fish, with tonight's SharkLeash Drop Score so you can pick your night. ${gs.length} guides in ${list(statesAll.map(stName))}. Updated ${esc(updated)}.</p>
 ${gs.map(g => { const bb = (g.beaches || []).map(id => BYID[id]).filter(Boolean), t = best(g);
   return `<section class="card">${g.photo ? `<img src="${esc(g.photo)}" alt="${esc(g.name)} shark fishing" loading="lazy" style="width:100%;max-height:260px;object-fit:cover;border-radius:12px">` : ''}
@@ -420,17 +420,19 @@ document.getElementById('sbm-tabs').addEventListener('click',function(e){var b=e
 draw(new Date().getMonth());})();</script>
 <h2>Shark fishing guides by state</h2>
 ${statesAll.map(ab => `<p><b><a href="${SITE}/${ab.toLowerCase()}/">${esc(stName(ab))}</a>:</b> ${gs.filter(g => stOf(g).indexOf(ab) >= 0).map(g => esc(g.name)).join(', ')}</p>`).join('')}
-<section class="card"><h3 style="margin-top:0">Run land-based shark trips?</h3><p>Get your free SharkBooker listing on every beach you fish. Anglers checking the Drop Score for your beach see you and can book. Message us on <a href="${GUIDE_IG}" rel="noopener">Instagram @sharkleash</a>.</p></section>
-<h2>SharkBooker questions</h2>
+<section class="card"><h3 style="margin-top:0">Run land-based shark trips?</h3><p>Get your free Book the Bite listing on every beach you fish. Anglers checking the Drop Score for your beach see you and can book. Message us on <a href="${GUIDE_IG}" rel="noopener">Instagram @sharkleash</a>.</p></section>
+<h2>Book the Bite questions</h2>
 ${faq.map(q => `<h3>${esc(q[0])}</h3><p>${esc(q[1])}</p>`).join('')}
-<a class="cta" href="${APP}?${UTM}&utm_content=sharkbooker">Check the score for your beach</a>
+<a class="cta" href="${APP}?${UTM}&utm_content=bookthebite">Check the score for your beach</a>
 ${ld.map(x => `<script type="application/ld+json">${JSON.stringify(x).replace(/</g, '\\u003c')}</script>`).join('')}`;
     if (gs.length) {
-      write(`${BOOKER_PATH}/index.html`, page({title: 'SharkBooker: Land-Based Shark Fishing Guides & Charters by Beach | SharkLeash',
+      write(`${BOOKER_PATH}/index.html`, page({title: 'Book the Bite: Land-Based Shark Fishing Guides & Charters by Beach | SharkLeash',
         desc: `Book a land-based shark fishing guide. ${gs.length} beach shark fishing charters in ${statesAll.map(stName).join(', ')}, matched to the beaches they fish, with tonight's Drop Score.`,
-        canon: url, body, crumbs: [['All beaches', SITE + '/'], ['SharkBooker', url]],
+        canon: url, body, crumbs: [['All beaches', SITE + '/'], ['Book the Bite', url]],
         image: (gs.find(g => g.photo) || {}).photo}));
       urls.push(url);
+      /* Dec 22 2026: renamed from SharkBooker (too close to FishingBooker's "Booker" names). The old address forwards here and stays out of the sitemap. */
+      write(`${OLD_BOOKER_PATH}/index.html`, `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Book the Bite | SharkLeash</title><link rel="canonical" href="${url}"><meta name="robots" content="noindex"><meta http-equiv="refresh" content="0; url=${url}"></head><body><p>Moved to <a href="${url}">Book the Bite</a>.</p></body></html>`);
     }
   }
 
@@ -442,7 +444,7 @@ ${ld.map(x => `<script type="application/ld+json">${JSON.stringify(x).replace(/<
 <section class="card"><h2 style="margin-top:0">Tonight's top 5</h2><ul class="list" style="columns:1">${all.map(x => `<li><span class="sc ${scoreClass(tonight[x.id].score)}">${tonight[x.id].score}</span><a href="${SITE}/${x.id}/">${esc(x.name)}, ${esc(x.state)}</a></li>`).join('')}</ul>
 <a class="cta" href="${APP}?${UTM}">Open the free SharkLeash app</a></section>
 <p><a href="${SITE}/${DRONE_PATH}/"><b>Shark fishing with a drone:</b> where it's legal, state by state, and tonight's best drone beaches</a></p>
-${GUIDES.length ? `<p><a href="${SITE}/${BOOKER_PATH}/"><b>&#129416; SharkBooker:</b> book a land-based shark fishing guide</a></p>` : ''}`;
+${GUIDES.length ? `<p><a href="${SITE}/${BOOKER_PATH}/"><b>&#129416; Book the Bite:</b> land-based shark fishing guides</a></p>` : ''}`;
   stateOrder.forEach(ab => {
     home += `<h2><a href="${SITE}/${ab.toLowerCase()}/" style="color:#fff">${esc(stName(ab))}</a></h2><ul class="list">${byState[ab].map(x => { const s = (tonight[x.id] || {}).score; return `<li>${s != null ? `<span class="sc ${scoreClass(s)}">${s}</span>` : ''}<a href="${SITE}/${x.id}/">${esc(x.name)}</a></li>`; }).join('')}</ul>`;
   });
