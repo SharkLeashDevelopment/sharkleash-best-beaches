@@ -30,6 +30,7 @@ const GULF_STATES = ['TX', 'LA', 'MS', 'AL'];
 const DRONE_UNCLEAR = ['TX', 'LA'];
 const DRONE_PATH = 'shark-fishing-drone';
 const BOOKER_PATH = 'sharkbooker';
+const FACE_ID = 'gillikins';   // SharkBooker share image: Chip (Gillikin's) is the face of it (David, Dec 22, 2026)
 const CHARTERS_URL = 'https://sharkleashdevelopment.github.io/sharkleash-data/charters.json';
 const GUIDE_IG = 'https://www.instagram.com/sharkleash/';
 const GULF_REGIONS = ['FL-SW', 'FL-PAN'];   // Florida's Gulf side in shark-data.json
@@ -111,12 +112,12 @@ ul.rules{padding-left:18px}ul.rules li{margin:6px 0}.cta{display:block;text-alig
 .sc{display:inline-block;min-width:34px;text-align:center;font-weight:900;border-radius:8px;padding:0 6px;margin-right:6px;background:#123a4d;color:#fff}
 .sc.hi{background:#1f6b35}.sc.md{background:#6b5a12}.sc.lo{background:#3a2a2a}footer{color:#7f98a6;font-size:13px;margin-top:36px;border-top:1px solid #16384a;padding-top:14px}`;
 
-function page({title, desc, canon, body, crumbs, app}) {
+function page({title, desc, canon, body, crumbs, app, image}) {
   const ga = GA_ID ? `<script async src="https://www.googletagmanager.com/gtag/js?id=${GA_ID}"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','${GA_ID}');</script>` : '';
   const ld = crumbs && crumbs.length ? `<script type="application/ld+json">${JSON.stringify({'@context':'https://schema.org','@type':'BreadcrumbList',itemListElement:crumbs.map((c,i)=>({'@type':'ListItem',position:i+1,name:c[0],item:c[1]}))})}</script>` : '';
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${esc(title)}</title><meta name="description" content="${esc(desc)}"><link rel="canonical" href="${canon}">
-<meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}"><meta property="og:url" content="${canon}"><meta property="og:type" content="website">
+<meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}"><meta property="og:url" content="${canon}"><meta property="og:type" content="website">${image ? `<meta property="og:image" content="${esc(image)}"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="${esc(image)}">` : ''}
 <meta name="theme-color" content="#07131c"><style>${CSS}</style>${ga}${ld}</head><body>
 <header class="top"><div><a class="brand" href="${SITE}/">SHARK<span>LEASH</span> · Beach Conditions</a><a href="${app || APP + '?' + UTM}">Open the app</a></div></header>
 <main>${body}
@@ -406,7 +407,8 @@ ${ld.map(x => `<script type="application/ld+json">${JSON.stringify(x).replace(/<
     if (gs.length) {
       write(`${BOOKER_PATH}/index.html`, page({title: 'SharkBooker: Land-Based Shark Fishing Guides & Charters by Beach | SharkLeash',
         desc: `Book a land-based shark fishing guide. ${gs.length} beach shark fishing charters in ${statesAll.map(stName).join(', ')}, matched to the beaches they fish, with tonight's Drop Score.`,
-        canon: url, body, crumbs: [['All beaches', SITE + '/'], ['SharkBooker', url]]}));
+        canon: url, body, crumbs: [['All beaches', SITE + '/'], ['SharkBooker', url]],
+        image: (gs.find(g => g.id === FACE_ID) || gs.find(g => g.photo) || {}).photo}));
       urls.push(url);
     }
   }
