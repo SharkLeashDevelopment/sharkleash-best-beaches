@@ -117,8 +117,9 @@ function page({title, desc, canon, body, crumbs, app, image}) {
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${esc(title)}</title><meta name="description" content="${esc(desc)}"><link rel="canonical" href="${canon}">
 <meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}"><meta property="og:url" content="${canon}"><meta property="og:type" content="website">${image ? `<meta property="og:image" content="${esc(image)}"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="${esc(image)}">` : ''}
-<meta name="theme-color" content="#07131c"><style>${CSS}</style>${ga}${ld}</head><body>
-<header class="top"><div><a class="brand" href="${SITE}/">SHARK<span>LEASH</span> · Beach Conditions</a><a href="${app || APP + '?' + UTM}">Open the app</a></div></header>
+<meta name="apple-itunes-app" content="app-id=6848730847, app-argument=${esc(app || APP)}"><meta name="theme-color" content="#07131c"><style>${CSS}</style>${ga}${ld}</head><body>
+<header class="top"><div><a class="brand" href="${SITE}/">SHARK<span>LEASH</span> · Beach Conditions</a><a id="openapp" href="${app || APP + '?' + UTM}">Open the app</a></div></header>
+<script>/* Dec 22 2026: phones go to their store page, which shows Open when the app is installed and Get/Install when it is not. iPhone Safari also shows Apple's Smart App Banner (meta apple-itunes-app). Computers keep the web app. */(function(){var a=document.getElementById('openapp'),u=navigator.userAgent||'';if(!a)return;if(/Android/i.test(u))a.href='${ANDROID}&utm_source=beachpages&utm_medium=openapp';else if(/iPhone|iPad|iPod/i.test(u))a.href='${IOS}';})();</script>
 <main>${body}
 ${STORES}
 <footer>Drop Score and conditions come from NOAA and National Weather Service data, rescored every hour by SharkLeash. The Drop Score estimates how good the conditions are; the sharks still decide.
