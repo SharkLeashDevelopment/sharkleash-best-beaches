@@ -61,7 +61,7 @@ const NOFLY_MPH=25,NOFLY_CAP=40; /* evening average wind at or over this: "too w
 const DIRFIX_DEG=30,DIRFIX_MPH=5,DIRFIX_HRS=2,SHADOW=[];
 /* shadow log: what the score would have been with the measured-direction fix */
 function shadow(win,s,w,sc,rescore){if(!w||!w.dirFix)return;try{var s2=rescore(Object.assign({},w,{dirDeg:w.dirFix.dirDeg}));SHADOW.push({win:win,name:s[0],live:sc.tot,shadow:s2.tot,f:w.dirFix,liveDeg:w.dirDeg,obs:w.obs});}catch(e){}}
-const ROUGH_FT=6,ROUGH_CAP=40,GUST_W=0.5,OBS_KM=40,OBS_BUOY=0.85,ONSHORE_MAX=14,TIDEWIND_MAX=5,NOFLY_GUST=35,DIRDEG={};
+const ROUGH_FT=6.5,ROUGH_START=5.5,ROUGH_CAP=40,GUST_W=0.5,OBS_KM=40,OBS_BUOY=0.85,ONSHORE_MAX=14,TIDEWIND_MAX=5,NOFLY_GUST=35,DIRDEG={};
 ['N','NNE','NE','ENE','E','ESE','SE','SSE','S','SSW','SW','WSW','W','WNW','NW','NNW'].forEach((d,i)=>{DIRDEG[d]=i*22.5;});
 /* degrees (wind blowing FROM) -> 16-point label */
 function compass(deg){return DIRS[Math.round(((deg%360)+360)%360/22.5)%16];}
@@ -263,7 +263,9 @@ function score(s,w,wv,wt,dp,MO,rk,tide,brep,wp,wd,faces){var b={};rk=rk||st(s);
   if(w&&(w.avg>=NOFLY_MPH||(w.gust!=null&&w.gust>=NOFLY_GUST))){b.nofly=1;tot=Math.min(tot,NOFLY_CAP);}
   /* Dec 14 2026 (David): big surf means you can't hold bottom. Surf points go negative past 5 ft (-15 per foot, down to -40),
      and over 6 ft the night is capped at 40, same as too windy to fly */
-  if(we!=null&&we>ROUGH_FT){b.rough=1;tot=Math.min(tot,ROUGH_CAP);}
+  /* Dec 23 2026 (David): the hard 6 ft cliff became a slope. A few tenths of buoy noise dropped close beaches ~35 points
+     (Vero 6.2 ft = 40, Melbourne 5.9 ft = 75). The cap now eases from 100 at 5.5 ft to 40 at 6.5 ft (the wall). rough=1 only when it bites. */
+  if(we!=null&&we>ROUGH_START){var rc=we>=ROUGH_FT?ROUGH_CAP:Math.round(100-(100-ROUGH_CAP)*(we-ROUGH_START)/(ROUGH_FT-ROUGH_START));if(rc<tot){b.rough=1;tot=rc;}}
   if(!tgt){b.notarget=1;tot=Math.min(tot,NOTARGET_CAP);}
   return {b:b,tot:tot,list:list,maybe:maybe,rel:rel,bait:blist.map(x=>[x.n,x.l])};}
 /* One-time migration (Dec 4 2026 target-shark gate): re-scores every data/past/<beach>.json night on the new formula.
