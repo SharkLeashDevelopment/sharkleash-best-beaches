@@ -19,7 +19,7 @@ const ANDROID = 'https://play.google.com/store/apps/details?id=com.sharkleashfis
 const STORES = `<p style="text-align:center;margin:8px 0"><b>Get the free SharkLeash app:</b> <a href="${IOS}" rel="noopener">App Store</a> · <a href="${ANDROID}&utm_source=beachpages&utm_medium=organic" rel="noopener">Google Play</a></p>`;
 const SHOP = 'https://shop.sharkleashfishing.com';
 const SHARED_URL = 'https://sharkleashdevelopment.github.io/sharkleash-data/shark-data.json';
-const GA_ID = '';   // optional: paste the site's Google Analytics ID (G-XXXXXXXXXX) to count visits to these pages
+const GA_ID = 'G-43HGHLWLB5';   // SharkLeash Google Analytics (same ID as the main site and /app/); counts visits to these pages. Added Dec 26 2026 (David)
 const UTM = 'utm_source=beachpages&utm_medium=organic&utm_campaign=seo';
 // Shopify product handles (shop.sharkleashfishing.com/products/<handle>). Update here if a product's URL changes.
 const GEN2 = 'sharkleash-gen-2-land-based-shark-leader-1';
