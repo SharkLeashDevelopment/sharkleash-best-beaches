@@ -13,7 +13,8 @@
  * Recent alerts (1.4, Dec 21 2026): inside the alerts card, folded away until opened. The last 14 days of
  * alerts this phone got, newest first, 5 shown; each beach taps through like the notification. The list
  * comes from the server's Push log (POST push_register with inbox:true), since an alert nobody tapped never reaches the app.
- * Location is never read or sent here.
+ * 1.5 (Dec 26 2026): "Find my closest beach" (asks for location only on that tap; it stays on the phone, only the
+ *   beach name is used) and the beach's range in plain words. Beaches with a shark fishing ban are skipped: they never alert.
  */
 (function () {
   var PUSH_API = 'https://script.google.com/macros/s/AKfycbxM5jbxtDDg0LyFtJP69RdxaIDxw13cuBoLInWyOfxtxXYcaSuHtPVTprwMWKZ3Um0/exec'; // SharkLeash Alerts web app
@@ -121,13 +122,62 @@
   });
   loadSub();
 
+  // 1.5: beach list (name, spot, shark fishing ban), for the closest-beach button and the range line
+  var shown = null; // the beach the card is on (see the timer at the end)
+  var BL = null, blP = null, NEAR = null, nearMsg = '', nearBusy = false;
+  function beaches() {
+    if (!blP) blP = fetch('https://raw.githubusercontent.com/SharkLeashDevelopment/sharkleash-best-beaches/main/data/best-beaches.json').then(function (r) { if (!r.ok) throw new Error('list'); return r.json(); })
+      .then(function (j) { BL = (j && j.beaches || []).map(function (x) { return { name: x.name, lat: +x.lat, lon: +x.lon, ban: /^shark fishing banned/i.test(x.flag || '') }; }); return BL; })
+      .catch(function (e) { blP = null; throw e; });
+    return blP;
+  }
+  function banned(name) { return !!(BL && BL.some(function (x) { return x.ban && x.name === name; })); }
+  function miles(a, b, c, d) { var p = Math.PI / 180, h = Math.pow(Math.sin((c - a) * p / 2), 2) + Math.cos(a * p) * Math.cos(c * p) * Math.pow(Math.sin((d - b) * p / 2), 2); return 7918 * Math.asin(Math.sqrt(h)); }
+  function shortB(n) { return String(n).replace(/, [A-Z]{2}$/, ''); }
+  function findClosest() {
+    if (nearBusy) return; nearBusy = true; nearMsg = ''; opened = true; redraw(); ev('push_closest_tap');
+    var pos = new Promise(function (ok, no) {
+      if (!navigator.geolocation) { no({ code: 2 }); return; }
+      navigator.geolocation.getCurrentPosition(ok, no, { enableHighAccuracy: false, timeout: 15000, maximumAge: 600000 });
+    });
+    Promise.all([pos, beaches()]).then(function (r) {
+      var c = r[0].coords, best = null, bd = 1e9;
+      r[1].forEach(function (x) { if (x.ban || !isFinite(x.lat) || !isFinite(x.lon)) return; var d = miles(c.latitude, c.longitude, x.lat, x.lon); if (d < bd) { bd = d; best = x; } });
+      nearBusy = false;
+      if (!best || bd > 300) { nearMsg = 'No beach we cover is within 300 miles. Pick a state and beach above.'; ev('push_closest_far'); redraw(); return; }
+      NEAR = { name: best.name, mi: Math.round(bd) };
+      ls('slmc_beach', best.name); shown = best.name;
+      if (ls('sl_push_on') === '1') { ls('sl_push_beach', best.name); FM.getToken().then(function (t) { return send(t.token); }).catch(function () {}); } // alerts were on for a banned beach: move them
+      ev('push_closest_set', { beach: best.name });
+      if (window.slmcRun) window.slmcRun(best.lat, best.lon, best.name, { src: 'closest' }); // open its conditions too
+      redraw();
+    }).catch(function (e) {
+      nearBusy = false;
+      nearMsg = e && e.code === 1 ? 'Location is off for SharkLeash. Turn it on in your phone\'s Settings, or pick a state and beach above.' : 'Couldn\'t find you just now. Try again, or pick a state and beach above.';
+      ev('push_closest_fail', { code: e && e.code || 0 }); redraw();
+    });
+  }
+  // the beach's range: its best-night score by month (push-suggest.json), in plain words
+  var MON = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+  function rangeLine(name) {
+    var r = SUG && SUG.b[slug(name)]; if (!r || r.length !== 12) return '';
+    var top = Math.max.apply(null, r); if (!(top >= 50)) return '';
+    var m = new Date().getMonth(), n = SUG.n && SUG.n[slug(name)], runs = [], hot = r.map(function (v) { return v >= top - 5; }), all = hot.every(Boolean); // hot: within 5 of its top, so one 95 month doesn't split a season
+    var low = Math.min.apply(null, r.filter(function (v, k) { return hot[k]; }));
+    if (!all) for (var i = 0; i < 12; i++) if (hot[i] && !hot[(i + 11) % 12]) { var j = i; while (hot[(j + 1) % 12]) j = (j + 1) % 12; runs.push(i === j ? MON[i] : MON[i] + ' to ' + MON[j]); }
+    var when = all ? ' all year' : hot.filter(Boolean).length > 9 ? ' most of the year' : runs.length > 2 ? ' in its best months' : (runs.length === 1 && / to /.test(runs[0]) ? ' from ' : runs.length === 1 ? ' in ' : ', ') + runs.join(' and ');
+    var now = hot[m] ? '' : n && n[m] < 1 ? ' In ' + MON[m] + ' it rarely reaches ' + r[m] + '.' : ' In ' + MON[m] + ' they\'re around ' + r[m] + '.';
+    return shortB(name) + '\'s best nights hit ' + (low < top ? low + ' to ' : '') + top + when + '.' + now;
+  }
+
   // the card
-  var opened = false;
+  var opened = null; // null: not tapped yet. Starts open only while no beach is set, so a first-timer sees the button
   function card() {
     if (document.getElementById('slpush') || subWait) return;
     var anchor = document.getElementById('slbt'); // "How's your beach tonight?"
     if (!anchor) return;
     var on = ls('sl_push_on') === '1', b0 = on ? beach() : (cur() || favs()[0] || '');
+    var isOpen = opened === null ? !on && !b0 && !subInfo : opened, ban = !subInfo && banned(b0);
     var esc = function (t) { return String(t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
     var el = document.createElement('div');
     el.id = 'slpush';
@@ -135,7 +185,9 @@
     var full = on
       ? '<b>🔔 Alerts on for ' + esc(b0) + '.</b> You\'ll get a notification the night it hits <b>' + minScore() + '+</b>. <a href="#" id="slpush-off" style="color:#0e7490">Turn off</a>'
       : b0 ? '<b>🔔 Get a free alert when ' + esc(b0) + ' hits ' + minScore() + '+ tonight.</b> <button id="slpush-on" style="margin-left:6px;padding:6px 12px;border:0;border-radius:8px;background:#0e7490;color:#fff;font-weight:600">Turn on</button>'
-      : '<b>🔔 Free Drop Score alerts on this phone.</b> Pick your beach first, then turn this on.';
+      : '<b>🔔 Free Drop Score alerts on this phone.</b> We\'ll set it to the nights your beach is at its best.';
+    if (ban) full = '<b>🔔 Shark fishing is banned at ' + esc(shortB(b0)) + ', so it never sends alerts.</b>' + (on ? ' <a href="#" id="slpush-off" style="color:#0e7490">Turn off</a>' : ' Pick another beach above, or:');
+    else if (NEAR && NEAR.name === b0 && !on) full = '<div style="margin-bottom:4px">📍 Closest to you: <b>' + esc(b0) + '</b>, about ' + Math.max(1, NEAR.mi) + ' mile' + (NEAR.mi > 1 ? 's' : '') + '.</div>' + full;
     var mm = minScore(), sg = sugFor(b0), auto = !manual() && !!sg, nn = sugNights(b0);
     var opts = sg ? (sg >= 100 ? [90, 95, 100] : [Math.max(50, sg - 10), sg, sg + 5]) : [70, 80, 90];
     if (!auto && opts.indexOf(mm) < 0) opts = opts.concat([mm]).sort(function (a, z) { return a - z; });
@@ -145,7 +197,14 @@
       opts.map(function (m) { return btn(m, m + '+', !auto && m === mm); }).join('') + '</div>' +
       (sg ? '<div style="margin-top:6px;font-size:13px;color:#475569">Auto picks the score ' + esc(b0) + ' hits on its best nights this time of year' +
         (nn >= 1 ? ', about ' + Math.round(nn) + ' nights a month' : '') + (sg >= 100 ? ' (100 is the top score)' : '') + ', and adjusts each month.</div>' : '');
-    if (b0) full += pick;
+    var rl = rangeLine(b0);
+    if (b0 && !ban) full += (rl ? '<div style="margin-top:8px">📈 ' + esc(rl) + '</div>' : '') + pick;
+    // closest beach: a big button while no beach is set (or the beach is banned), a small link after that
+    var near = on && !ban ? '' : nearBusy ? '<div style="margin-top:10px;color:#475569">Finding your closest beach…</div>'
+      : !b0 || ban ? '<button id="slpush-near" style="display:block;width:100%;margin-top:10px;min-height:44px;padding:10px 12px;border:0;border-radius:8px;background:#0e7490;color:#fff;font-weight:700;font-size:16px">📍 Find my closest beach</button>' +
+        (b0 ? '' : '<div style="margin-top:6px;font-size:13px;color:#475569">Or pick a state and beach above. Your location stays on your phone.</div>')
+      : NEAR && NEAR.name === b0 ? '' : '<div style="margin-top:8px;font-size:14px">Not your beach? <a href="#" id="slpush-near" style="color:#0e7490;font-weight:600">📍 Find my closest</a></div>';
+    full += near + (nearMsg ? '<div style="margin-top:6px;color:#b91c1c">' + esc(nearMsg) + '</div>' : '');
     if (subInfo) { // linked: no separate beach or score here; it uses the email Alerts settings
       b0 = areaLine(subInfo);
       full = (on ? '<b>🔔 Phone alerts on.</b> ' : '<b>🔔 Get your email alerts on this phone too.</b> ') +
@@ -178,10 +237,10 @@
     var nc = on && INBOX ? newCount() : 0; if (nc) head += ' <span style="color:#dc2626;font-weight:700">· ' + nc + ' new</span>';
     el.style.padding = '8px 14px';
     el.innerHTML = '<div id="slpush-head" role="button" style="cursor:pointer;display:flex;justify-content:space-between;align-items:center">' +
-      '<span>' + head + '</span><span style="color:#0e7490;font-weight:700">' + (opened ? '▴' : '▾') + '</span></div>' +
-      (opened ? '<div style="margin-top:8px">' + full + '</div>' : '');
+      '<span>' + head + '</span><span style="color:#0e7490;font-weight:700">' + (isOpen ? '▴' : '▾') + '</span></div>' +
+      (isOpen ? '<div style="margin-top:8px">' + full + '</div>' : '');
     anchor.parentNode.insertBefore(el, anchor.nextSibling);
-    el.querySelector('#slpush-head').onclick = function () { opened = !opened; ev('push_card', { open: opened });
+    el.querySelector('#slpush-head').onclick = function () { opened = !isOpen; ev('push_card', { open: opened });
       // seen as soon as it's opened: the "N new" badge clears right away; the red dots stay on this one view, then they're gone too
       if (opened && INBOX && INBOX.length) { ev('push_inbox_open', { n: INBOX.length, new: newCount() }); dotSince = ls('sl_inbox_seen') || ''; ls('sl_inbox_seen', INBOX[0].sent); }
       if (!opened) dotSince = null;
@@ -194,6 +253,7 @@
     });
     var im = document.getElementById('slinbox-more'); if (im) im.onclick = function (e) { e.preventDefault(); inboxAll = true; redraw(); };
     var ic = document.getElementById('slinbox-clear'); if (ic) ic.onclick = function (e) { e.preventDefault(); if (INBOX && INBOX.length) { ls('sl_inbox_cleared', INBOX[0].sent); ls('sl_inbox_seen', INBOX[0].sent); } ev('push_inbox_clear', { n: (INBOX || []).length }); INBOX = []; inboxAll = false; redraw(); };
+    var nb = document.getElementById('slpush-near'); if (nb) nb.onclick = function (e) { e.preventDefault(); findClosest(); };
     var dg = document.getElementById('slpush-drag');
     if (dg) dg.onclick = function () { var nowOn = ls('sl_push_drag') === '0'; ls('sl_push_drag', nowOn ? '1' : '0'); ev('push_drag', { on: nowOn });
       FM.getToken().then(function (r) { return send(r.token); }).catch(function () {}); redraw(); };
@@ -203,10 +263,10 @@
   }
   function redraw() { var el = document.getElementById('slpush'); if (el) el.remove(); card(); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', card); else card();
+  beaches().then(redraw, function () {}); // so a banned beach never offers an alert
   setTimeout(card, 2500); // the beach picker builds late
   // follow the beach on screen: when alerts are off and the angler picks another beach,
   // the card switches to it
-  var shown = null;
   setInterval(function () {
     if (ls('sl_push_on') === '1' || subInfo) return;
     var b = cur() || favs()[0] || '';
