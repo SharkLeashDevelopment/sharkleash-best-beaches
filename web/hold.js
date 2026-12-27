@@ -201,13 +201,19 @@ function guideUI(root){
   try{var q=location.search;if(/[?&]guidecode=1/.test(q))localStorage.setItem('sl_gtest','1');if(/[?&]guidecode=0/.test(q))localStorage.removeItem('sl_gtest');}catch(e){}
   var GC=null,T=false;try{GC=JSON.parse(localStorage.getItem('sl_guide')||'null');T=localStorage.getItem('sl_gtest')==='1';}catch(e){}
   if(!window.SL_APP&&!T&&!GC)return;
-  var w=document.createElement('div');w.id='slhold-gd';w.style.cssText='margin:14px 0 0;padding-top:12px;border-top:1px solid rgba(255,255,255,.12);font-size:14px;color:rgba(255,255,255,.8)';
+  var w=document.createElement('div');w.id='slhold-gd';w.style.cssText='margin:16px 0 0;padding:14px;border-radius:16px;border:1px solid rgba(110,231,255,.35);background:linear-gradient(135deg,rgba(110,231,255,.12),rgba(110,231,255,.03));font-size:14px;color:rgba(255,255,255,.8)';
   root.appendChild(w);
   var esc=function(x){return String(x).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});};
   var btn='background:none;border:none;color:#6ee7ff;font:inherit;font-weight:800;cursor:pointer;padding:6px 0';
   function draw(msg){
     if(GC&&GC.code){w.innerHTML=(msg?'<div style="color:#7ee787;font-weight:800;margin-bottom:4px">'+msg+'</div>':'')+'🎣 Reporting as <b style="color:#fff">'+esc(GC.name)+'</b> (guide) <button type="button" data-g="off" style="'+btn+';margin-left:6px">Not you?</button>';return;}
-    w.innerHTML='<button type="button" data-g="open" style="'+btn+'">🎣 Guide? Enter your guide code</button>';
+    /* 1.4 (Dec 27 2026, David: the one-line link was weak): says what a guide gets, and one without a code can get listed.
+       The .slgl-go button opens the existing "Get listed free" form from conditions.js in the .slgl-f box beside it. */
+    var b2='flex:1 1 130px;min-height:46px;padding:0 12px;border-radius:12px;font:inherit;font-size:15px;font-weight:900;cursor:pointer;';
+    w.innerHTML='<div style="display:flex;gap:12px;align-items:center"><span aria-hidden="true" style="flex:none;font-size:28px;line-height:1">🎣</span><div><div style="font-size:17px;font-weight:900;color:#fff;line-height:1.2">Are you a shark guide?</div>'+
+      '<div style="margin-top:3px;font-size:13.5px;line-height:1.4">Get listed free so anglers on your beaches can reach you. Already listed? Enter your code.</div></div></div>'+
+      '<div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:12px"><button type="button" class="slgl-go" data-g="list" style="'+b2+'border:none;background:#6ee7ff;color:#04131b">Get listed free</button>'+
+      '<button type="button" data-g="open" style="'+b2+'border:1px solid rgba(110,231,255,.55);background:none;color:#fff">Enter my code</button><div class="slgl-f" style="flex:1 1 100%"></div></div>';
   }
   function form(err){
     w.innerHTML='<div style="font-weight:800;color:#fff;margin-bottom:6px">Enter your guide code</div>'+
@@ -218,7 +224,9 @@ function guideUI(root){
     var i=w.querySelector('input');if(i)i.focus();
   }
   w.addEventListener('click',function(e){var b=e.target.closest('button[data-g]');if(!b)return;var g=b.getAttribute('data-g');
-    if(g==='open')form();else if(g==='cancel')draw();
+    if(g==='open')form();
+    else if(g==='list'){var f=w.querySelector('.slgl-f'),had=!!f.innerHTML;if(had&&f.querySelector('[data-pick]'))f.innerHTML='',had=false;
+      setTimeout(function(){if(!had&&!f.innerHTML)f.innerHTML='<div data-pick="1" style="font-size:13.5px;color:#ffb020;font-weight:700">Pick a beach you guide on at the top first, then tap this again.</div>';},60);}else if(g==='cancel')draw();
     else if(g==='off'){GC=null;try{localStorage.removeItem('sl_guide');}catch(e){}draw();}
     else if(g==='save'){var code=(w.querySelector('input').value||'').toUpperCase().replace(/\s+/g,'');if(!code){form('Type your code first.');return;}
       b.disabled=true;b.textContent='…';
