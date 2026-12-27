@@ -17,6 +17,9 @@
  *    and was lost if the app was closed. Now every angler report is saved on the phone BEFORE it is sent and removed once the server answers. After 8 s without an
  *    answer the angler is told it's saved. A busy server (5xx) keeps it too. A trip report that says which night it's for is kept 7 days instead of 30 h.
  *
+ * 1.1.1 (Dec 27, 2026): only the files the page needs to open are kept. The past-seasons files (one per beach, up to 73 KB each) and alert-suggest.json filled the
+ *    phone's 5 MB allowance after about 50 beaches, which could push out the scores and waiting reports. Old copies are cleaned up.
+ *
  * Location is never read here. Nothing new is sent anywhere.
  */
 (function () {
@@ -109,7 +112,10 @@
 
   /* ---------- 2. last good data ---------- */
   function cacheKey(u) { return 'sl_c:' + u.split('?')[0]; }
+  var NOKEEP = /\/data\/past\/|alert-suggest\.json/;
+  (function () { try { Object.keys(localStorage).forEach(function (x) { if (x.indexOf('sl_c:') === 0 && NOKEEP.test(x)) localStorage.removeItem(x); }); } catch (e) {} })();
   function remember(u, text) {
+    if (NOKEEP.test(u)) return;
     var k = cacheKey(u), v = JSON.stringify({ t: Date.now(), d: text });
     try { localStorage.setItem(k, v); }
     catch (e) { // storage full: drop older SharkLeash copies and try once more
