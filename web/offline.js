@@ -13,6 +13,10 @@
  * 3. In the iPhone / Android app: a short summary (saved beaches + tonight's top 5) is also stored in
  *    the app's own storage, so the app's offline screen can show it even when the page can't load at all.
  *
+ * 1.1 (Dec 27, 2026, David: "be sure that trip reports also just save to the phone if they don't have a good signal"): with ONE weak bar a report used to hang
+ *    and was lost if the app was closed. Now every angler report is saved on the phone BEFORE it is sent and removed once the server answers. After 8 s without an
+ *    answer the angler is told it's saved. A busy server (5xx) keeps it too. A trip report that says which night it's for is kept 7 days instead of 30 h.
+ *
  * Location is never read here. Nothing new is sent anywhere.
  */
 (function () {
@@ -45,33 +49,61 @@
   }
 
   /* ---------- 1. outbox ---------- */
-  function enqueue(url, opts) {
-    var a = box(), body = String(opts.body || ''), type = '';
-    try { type = JSON.parse(body).type || ''; } catch (e) {}
-    if (a.some(function (x) { return x.b === body; })) return; // same report already waiting
-    a.push({ u: url, b: body, h: (opts.headers && opts.headers['Content-Type']) || 'text/plain;charset=utf-8', t: Date.now(), type: type });
-    saveBox(a);
-    ev('report_queued', { type: type, waiting: a.length });
-    notice('No signal. Your report is saved on this phone and will send on its own when you have signal.', 'stay');
+  var SAVE_FIRST = /^(session|clarity|bait|grass|rule|stamp)$/, WAIT = 8000, live = {}; // live = reports being sent right now, by body
+  function info(body) { try { return JSON.parse(body) || {}; } catch (e) { return {}; } }
+  function drop(body) { saveBox(box().filter(function (x) { return x.b !== body; })); }
+  function has(body) { return box().some(function (x) { return x.b === body; }); }
+  function put(url, opts) { // true when it really is on the phone
+    var body = String(opts.body || ''), j = info(body);
+    if (has(body)) return true;
+    var a = box();
+    a.push({ u: url, b: body, h: (opts.headers && opts.headers['Content-Type']) || 'text/plain;charset=utf-8', t: Date.now(), type: j.type || '', n: j.night_of ? 1 : 0 });
+    saveBox(a); return has(body);
+  }
+  function told(type) {
+    ev('report_queued', { type: type, waiting: box().length });
+    notice('Weak or no signal. Your report is saved on this phone and will send on its own when you have signal.', 'stay');
+  }
+  function queuedReply() { return new Response(JSON.stringify({ ok: true, queued: true }), { status: 200, headers: { 'Content-Type': 'application/json' } }); }
+  function sendReport(url, o) {
+    var body = o.body, type = info(body).type || '', saved = put(url, o);
+    live[body] = 1;
+    return new Promise(function (ok, no) {
+      var answered = false, tm = setTimeout(function () { if (!answered && saved) { answered = true; told(type); ok(queuedReply()); } }, WAIT);
+      of(url, o).then(function (r) {
+        delete live[body]; clearTimeout(tm);
+        if (r.status >= 500 || r.status === 429) { if (!answered) { answered = true; if (saved) { told(type); ok(queuedReply()); } else ok(r); } return; }
+        drop(body); // the server has answered (logged it, or said why not)
+        if (!answered) { answered = true; ok(r); } else notice('Your saved report was sent.', 'ok');
+      }, function (e) {
+        delete live[body]; clearTimeout(tm); if (answered) return; answered = true;
+        if (saved && isNetErr(e)) { told(type); ok(queuedReply()); } else { drop(body); no(e); }
+      });
+    });
   }
   var flushing = false;
   function flush() {
-    if (flushing) return; var a = box(); if (!a.length) return;
+    if (flushing || !box().length) return;
     flushing = true;
-    var now = Date.now(), keep = [], sent = 0, dropped = 0;
-    a = a.filter(function (x) { var h = MAX_AGE[x.type] || 168; if (now - x.t > h * 3600e3) { dropped++; return false; } return true; });
+    var now = Date.now(), sent = 0, dropped = 0, a = [];
+    box().forEach(function (x) {
+      if (live[x.b]) return; // still on its way
+      var h = x.type === 'session' && x.n ? 168 : MAX_AGE[x.type] || 168;
+      if (now - x.t > h * 3600e3) { dropped++; drop(x.b); } else a.push(x);
+    });
+    function done() {
+      flushing = false;
+      if (sent) notice(sent === 1 ? 'Back online. Your saved report was sent.' : 'Back online. ' + sent + ' saved reports were sent.', 'ok');
+      if (sent || dropped) ev('report_flushed', { sent: sent, dropped: dropped, left: box().length });
+    }
     var i = 0;
     (function next() {
-      if (i >= a.length) {
-        saveBox(keep); flushing = false;
-        if (sent) { notice(sent === 1 ? 'Back online. Your saved report was sent.' : 'Back online. ' + sent + ' saved reports were sent.', 'ok'); ev('report_flushed', { sent: sent, dropped: dropped, left: keep.length }); }
-        else if (dropped) ev('report_flushed', { sent: 0, dropped: dropped, left: keep.length });
-        return;
-      }
-      var x = a[i++];
-      of(x.u, { method: 'POST', headers: { 'Content-Type': x.h }, body: x.b })
-        .then(function (r) { if (!r.ok) throw new Error('http ' + r.status); sent++; next(); })
-        .catch(function (e) { keep.push(x); if (isNetErr(e)) { keep = keep.concat(a.slice(i)); i = a.length; } next(); });
+      if (i >= a.length) return done();
+      var x = a[i++], ac = window.AbortController ? new AbortController() : null, tm = setTimeout(function () { if (ac) ac.abort(); }, 25000);
+      live[x.b] = 1;
+      of(x.u, { method: 'POST', headers: { 'Content-Type': x.h }, body: x.b, signal: ac ? ac.signal : undefined })
+        .then(function (r) { clearTimeout(tm); delete live[x.b]; if (!r.ok) throw new Error('http ' + r.status); sent++; drop(x.b); next(); })
+        .catch(function (e) { clearTimeout(tm); delete live[x.b]; if (isNetErr(e) || e.name === 'AbortError') return done(); /* still no signal: try again later */ next(); });
     })();
   }
 
@@ -113,10 +145,10 @@
     var url = typeof u === 'string' ? u : (u && u.url) || '';
     var post = o && String(o.method || '').toUpperCase() === 'POST';
     if (post && url.indexOf(REPORT_HOST) >= 0 && typeof o.body === 'string') {
+      if (SAVE_FIRST.test(info(o.body).type)) return sendReport(url, o);
       return of(u, o).catch(function (e) {
-        if (!isNetErr(e)) throw e;
-        enqueue(url, o);
-        return new Response(JSON.stringify({ ok: true, queued: true }), { status: 200, headers: { 'Content-Type': 'application/json' } });
+        if (!isNetErr(e) || !put(url, o)) throw e;
+        told(info(o.body).type || ''); return queuedReply();
       });
     }
     if (!post && DATA_RE.test(url)) {
