@@ -3,7 +3,7 @@ name: Weekly best evening
 # the first good run saves the file and the rest do nothing. The Alerts script sends it Sunday evening.
 on:
   schedule:
-    - cron: '23 16,17,18,19,20,21 * * 0'
+    - cron: '23 8,9,10,16,17,18,19,20,21 * * 0'   # Dec 27, 2026: first tries are before 6 AM Eastern, so Sunday morning score alerts can carry the week's best evening. Later ones only run if those were missed
   workflow_dispatch:
     inputs:
       only:
