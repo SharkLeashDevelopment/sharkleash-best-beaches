@@ -1,4 +1,6 @@
-/* SharkLeash "Your beach just hit 100!" megaphone, version 1.6.2 (Dec 20, 2026)
+/* SharkLeash "Your beach just hit 100!" megaphone, version 1.6.3 (Dec 27, 2026)
+   1.6.3: Answer always plays the drag from the start on a brand new player (a call or another app can leave the old one dead on iPhone; 1.6.2 was
+        never put on the live page). The blue box around Answer only shows for keyboard users, as a ring on the green circle.
    1.6.2: Answer restarts the drag if it isn't actually playing (David's recording: it cut out after 0.5 s and Answer stayed silent).
    1.6.1: stays quiet when the phone's "Reel drag sound" switch (push.js) is off.
    1.6: "Sharks are calling": the card looks like an incoming call (Answer / Decline). Answer plays the drag if the
@@ -57,7 +59,7 @@
     '#sl100 .bt i svg{width:34px;height:34px}'+
     '#sl100 .no i{background:#e5484d}#sl100 .no i svg{transform:rotate(135deg)}'+
     '#sl100 .ok i{background:#30a46c;animation:sl100bob 1.1s ease-in-out infinite}'+
-    '#sl100 .bt button:focus{outline:none}#sl100 .bt button:focus-visible{outline:2px solid #6ee7ff;outline-offset:4px}'+
+    '#sl100 .bt button:focus,#sl100 .bt button:focus-visible{outline:none}#sl100.kb .bt button:focus i,#sl100.kb .bt button.go:focus,#sl100.kb .bt button.end:focus{outline:3px solid #6ee7ff;outline-offset:4px}'+
     '#sl100 .bt .go{appearance:none;border:0;border-radius:14px;background:#ffb020;color:#1d2328;font:inherit;font-weight:900;font-size:19px;'+
     'padding:15px 22px;width:100%;max-width:340px;cursor:pointer;box-shadow:0 4px 0 #b56f00}'+
     '#sl100 .bt .end{appearance:none;border:0;background:none;color:#ff8a8e;font:inherit;font-size:15px;margin-top:14px;cursor:pointer}'+
@@ -69,7 +71,7 @@
   function close(spot,how){var o=document.getElementById('sl100');if(!o)return;o.parentNode.removeChild(o);hush();
     try{if(navigator.vibrate)navigator.vibrate(0);}catch(e){}
     document.removeEventListener('keydown',onKey);ev('hundred_close',{spot:spot,how:how});}
-  var curSpot='';function onKey(e){if(e.key==='Escape')close(curSpot,'esc');}
+  var curSpot='';function onKey(e){var k=document.getElementById('sl100');if(k)k.classList.add('kb');if(e.key==='Escape')close(curSpot,'esc');}
 
   function show(c){
     if(document.getElementById('sl100'))return;
@@ -84,7 +86,7 @@
       '<button type="button" class="ok"><i>'+PH+'</i>Answer</button></div>';
     o.querySelector('.no').addEventListener('click',function(){close(curSpot,'decline');});
     o.querySelector('.ok').addEventListener('click',function(){
-      if(!ON||!SND||SND.paused||SND.ended)drag(); /* blocked or cut off (web, or the phone took the audio back): this tap plays it */
+      hush();SND=null;drag(); /* this tap is allowed to make sound: always a fresh player, from the start */
       var t0=Date.now(),lb=o.querySelector('.lb');
       lb.textContent='SharkLeash · 0:00';var tm=setInterval(function(){if(!o.isConnected){clearInterval(tm);return;}
         var n=Math.floor((Date.now()-t0)/1000);lb.textContent='SharkLeash · '+Math.floor(n/60)+':'+pad(n%60);},1000);
