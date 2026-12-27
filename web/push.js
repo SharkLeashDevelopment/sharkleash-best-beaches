@@ -18,7 +18,7 @@
  * 1.6 (Dec 27 2026): free Sunday push, "your beach's best evening this week" (one beach, same as the tonight alert).
  *   While it's off, one line under the card's title offers it for the beach on screen (or the tonight alert's beach). Once it's on,
  *   the line moves inside the opened card with its Turn off. Works with the tonight alert on or off.
- *   WEEK_LIVE false = only the owner's phone (sl_me) sees it, for testing.
+ *   WEEK_LIVE false = only the owner's phone (sl_me) sees it, for testing. Live for everyone Dec 27 2026.
  */
 (function () {
   var PUSH_API = 'https://script.google.com/macros/s/AKfycbxM5jbxtDDg0LyFtJP69RdxaIDxw13cuBoLInWyOfxtxXYcaSuHtPVTprwMWKZ3Um0/exec'; // SharkLeash Alerts web app
@@ -47,7 +47,7 @@
   function manual() { var m = parseInt(ls('sl_push_min') || '', 10); return m >= 50 && m <= 100; } // picked a number; otherwise Auto
   function minScore() { var m = parseInt(ls('sl_push_min') || '', 10); if (m >= 50 && m <= 100) return m; var t = sugFor(beach()); return t || 80; }
 
-  var WEEK_LIVE = false;
+  var WEEK_LIVE = true;
   function weekShow() { return WEEK_LIVE || ls('sl_me') === '1'; }
   function weekOn() { return ls('sl_push_week') === '1'; }
   function send(token) {
@@ -252,8 +252,8 @@
     // 1.6: the Sunday push
     var wk = '', wb = on && !subInfo ? beach() : (cur() || favs()[0] || '');
     if (weekShow()) {
-      if (weekOn()) full += '<div style="margin-top:10px">📅 <b>Sunday best day: on</b> for ' + esc(shortB(ls('sl_week_beach') || '')) + '. <a href="#" id="slpush-week-off" style="color:#0e7490">Turn off</a></div>';
-      else if (wb && !banned(wb)) wk = '<div style="margin-top:8px;padding-top:8px;border-top:1px solid #a5f3fc;display:flex;justify-content:space-between;align-items:center;gap:10px"><span>📅 Get <b>' + esc(shortB(wb)) + '\'s best day</b> every Sunday. Free.</span>' +
+      if (weekOn()) full += '<div style="margin-top:10px;padding-top:8px;border-top:1px solid #a5f3fc">✅ <b>Weekly heads-up is on for ' + esc(shortB(ls('sl_week_beach') || '')) + '.</b> Every Sunday evening you\'ll get one notification with the best evening to fish there that week and its Drop Score. Tap it to see the conditions. <a href="#" id="slpush-week-off" style="color:#0e7490">Turn off</a></div>';
+      else if (wb && !banned(wb)) wk = '<div style="margin-top:8px;padding-top:8px;border-top:1px solid #a5f3fc;display:flex;justify-content:space-between;align-items:center;gap:10px"><span>📅 <b>Plan your week at ' + esc(shortB(wb)) + '.</b><br><span style="font-size:14px;color:#334155">Every Sunday evening, get one notification with the best evening to fish that week. Free.</span></span>' +
         '<button id="slpush-week" style="flex:none;min-height:36px;padding:6px 14px;border:0;border-radius:8px;background:#0e7490;color:#fff;font-weight:600">Turn on</button></div>';
     }
     // collapsed by default: one line that opens the card

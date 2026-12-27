@@ -78,8 +78,14 @@ const OFF = [[0, 0.05], [-0.05, 0], [0, -0.05], [0, 0.12], [-0.12, 0], [0, -0.12
 const pointsUrl = (a, o) => 'https://api.weather.gov/points/' + (+a.toFixed(4)) + ',' + (+o.toFixed(4));
 
 async function pullBeach(b) {
-  const p = (await get(pointsUrl(b.lat, b.lon))).properties;
-  const P = (await get(p.forecastHourly)).properties.periods;
+  let p = (await get(pointsUrl(b.lat, b.lon))).properties, P = null;
+  try { P = (await get(p.forecastHourly)).properties.periods; } catch (e) {
+    // a few island and point beaches sit on a water-only square with no hourly forecast: use the nearest square that has one
+    for (const o of [...OFF, [0.12, 0], [0.05, 0], [0.2, 0], [0, 0.2], [0, -0.2], [0.3, 0]]) {
+      try { const q = (await get(pointsUrl(b.lat + o[0], b.lon + o[1]), 2)).properties; P = (await get(q.forecastHourly, 2)).properties.periods; console.log('nearby forecast: ' + b.id + ' ' + o); break; } catch (e2) {}
+    }
+    if (!P) throw e;
+  }
   let wv = null; try { wv = wavesFrom(await get(p.forecastGridData)); } catch (e) {}
   for (const o of OFF) {
     if (wv) break;
