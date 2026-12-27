@@ -1,0 +1,42 @@
+name: Weekly best evening
+# Best evening this week for every beach, for the free Sunday push (weekly.js). Several tries because GitHub can start runs late or skip one;
+# the first good run saves the file and the rest do nothing. The Alerts script sends it Sunday evening.
+on:
+  schedule:
+    - cron: '23 16,17,18,19,20,21 * * 0'
+  workflow_dispatch:
+    inputs:
+      only:
+        description: 'Test: beach ids, comma separated (printed, nothing saved)'
+        default: ''
+      force:
+        description: 'Redo this week'
+        type: boolean
+        default: false
+permissions:
+  contents: write
+concurrency:
+  group: weekly
+  cancel-in-progress: false
+jobs:
+  weekly:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: node weekly.js
+        env:
+          ONLY: ${{ inputs.only }}
+          FORCE: ${{ inputs.force && '1' || '' }}
+      - name: Save
+        if: ${{ !inputs.only }}
+        run: |
+          git config user.name "sharkleash-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add -A data/weekly.json 2>/dev/null || true
+          git diff --cached --quiet && { echo "No changes"; exit 0; }
+          git commit -m "Weekly best evenings"
+          for i in 1 2 3 4; do git pull --rebase && git push && exit 0; sleep 10; done
+          exit 1

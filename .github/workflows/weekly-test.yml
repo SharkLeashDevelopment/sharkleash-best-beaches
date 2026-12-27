@@ -1,0 +1,23 @@
+name: Weekly test (branch)
+# Best evening this week for every beach, for the free Sunday push (weekly.js). Several tries because GitHub can start runs late or skip one;
+# the first good run saves the file and the rest do nothing. The Alerts script sends it Sunday evening.
+on:
+  push:
+    branches: [weekly-push]
+permissions:
+  contents: read
+concurrency:
+  group: weekly
+  cancel-in-progress: false
+jobs:
+  weekly:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: node weekly.js
+        env:
+          ONLY: palm-beach-fl,cocoa-beach-fl,naples-fl,galveston-tx,virginia-beach-va,gulf-shores-al,destin-fl
+          FORCE: ${{ inputs.force && '1' || '' }}
