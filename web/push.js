@@ -18,6 +18,11 @@
  * 1.6 (Dec 27 2026): free Sunday push, "your beach's best evening this week" (one beach, same as the tonight alert).
  *   While it's off, one line under the card's title offers it for the beach on screen (or the tonight alert's beach). Once it's on,
  *   the line moves inside the opened card with its Turn off. Works with the tonight alert on or off.
+ * 1.7 (Dec 27 2026, David): one Turn on for both alerts (the tonight alert and the Sunday heads-up); each can still be turned off by itself.
+ *   A first-timer with no beach yet now reads what they'd get ("Know your beach's best night, every Sunday"). "Sunday" instead of
+ *   "Sunday evening": on a Sunday when the beach hits its score, that alert carries the week's best evening, so there is one push, not two.
+ *   The closest beach is picked for them: on its own when the phone already lets SharkLeash use its location, else in the same tap as Turn on.
+ *   "Change beach" moves whichever alerts are on (closest, or the beach on screen) without turning them off first.
  *   WEEK_LIVE false = only the owner's phone (sl_me) sees it, for testing. Live for everyone Dec 27 2026.
  */
 (function () {
@@ -68,6 +73,15 @@
       ls('sl_push_beach', cur() || favs()[0] || '');
       return FM.getToken();
     }).then(function (r) { ev('push_on', { beach: beach(), min: minScore() }); return send(r.token); }).then(function (j) { loadInbox(); return j; });
+  }
+
+  // 1.7: both alerts with one tap, same beach
+  function enableBoth(name) {
+    return FM.requestPermissions().then(function (p) {
+      if (!p || p.receive !== 'granted') { ev('push_denied', { from: 'both' }); throw new Error('denied'); }
+      ls('sl_push_on', '1'); ls('sl_push_beach', name); ls('sl_week_beach', name); ls('sl_push_week', '1');
+      return FM.getToken();
+    }).then(function (r) { ev('push_on', { beach: name, min: minScore() }); ev('push_week_on', { beach: name }); return send(r.token); }).then(function (j) { loadInbox(); return j; });
   }
 
   function setMin(m) {
@@ -152,8 +166,17 @@
   function banned(name) { return !!(BL && BL.some(function (x) { return x.ban && x.name === name; })); }
   function miles(a, b, c, d) { var p = Math.PI / 180, h = Math.pow(Math.sin((c - a) * p / 2), 2) + Math.cos(a * p) * Math.cos(c * p) * Math.pow(Math.sin((d - b) * p / 2), 2); return 7918 * Math.asin(Math.sqrt(h)); }
   function shortB(n) { return String(n).replace(/, [A-Z]{2}$/, ''); }
-  function findClosest() {
-    if (nearBusy) return; nearBusy = true; nearMsg = ''; opened = true; redraw(); ev('push_closest_tap');
+  // 1.7: move the alerts that are on to another beach
+  function switchBeach(name) {
+    if (ls('sl_push_on') === '1' && !subInfo) ls('sl_push_beach', name);
+    if (weekOn()) ls('sl_week_beach', name);
+    changing = false; ev('push_beach_change', { beach: name });
+    return FM.getToken().then(function (t) { return send(t.token); }).catch(function () {});
+  }
+  // how: 'on' = then turn on both alerts, 'auto' = picked without a tap (location was already allowed), else just pick it
+  var changing = false, OFFMSG = 'Notifications are off for SharkLeash. Turn them on in your phone\'s Settings, then try again.';
+  function findClosest(how) {
+    if (nearBusy) return; nearBusy = true; nearMsg = ''; if (how !== 'auto') { opened = true; ev('push_closest_tap', { turn_on: how === 'on' }); } redraw();
     var pos = new Promise(function (ok, no) {
       if (!navigator.geolocation) { no({ code: 2 }); return; }
       navigator.geolocation.getCurrentPosition(ok, no, { enableHighAccuracy: false, timeout: 15000, maximumAge: 600000 });
@@ -165,12 +188,13 @@
       if (!best || bd > 300) { nearMsg = 'No beach we cover is within 300 miles. Pick a state and beach above.'; ev('push_closest_far'); redraw(); return; }
       NEAR = { name: best.name, mi: Math.round(bd) };
       ls('slmc_beach', best.name); shown = best.name;
-      if (ls('sl_push_on') === '1') { ls('sl_push_beach', best.name); FM.getToken().then(function (t) { return send(t.token); }).catch(function () {}); } // alerts were on for a banned beach: move them
-      ev('push_closest_set', { beach: best.name });
+      if (ls('sl_push_on') === '1' || weekOn()) switchBeach(best.name);
+      ev('push_closest_set', { beach: best.name, auto: how === 'auto' });
       if (window.slmcRun) window.slmcRun(best.lat, best.lon, best.name, { src: 'closest' }); // open its conditions too
       redraw();
+      if (how === 'on') enableBoth(best.name).then(redraw, function () { nearMsg = OFFMSG; redraw(); });
     }).catch(function (e) {
-      nearBusy = false;
+      nearBusy = false; if (how === 'auto') { redraw(); return; }
       nearMsg = e && e.code === 1 ? 'Location is off for SharkLeash. Turn it on in your phone\'s Settings, or pick a state and beach above.' : 'Couldn\'t find you just now. Try again, or pick a state and beach above.';
       ev('push_closest_fail', { code: e && e.code || 0 }); redraw();
     });
@@ -196,13 +220,26 @@
     if (!anchor) return;
     var on = ls('sl_push_on') === '1', b0 = on ? beach() : (cur() || favs()[0] || '');
     var isOpen = opened === null ? !on && !b0 && !subInfo : opened, ban = !subInfo && banned(b0);
+    var both = weekShow() && !on && !weekOn() && !subInfo && !!b0 && !ban; // neither alert is on yet: one button turns on the two
     var esc = function (t) { return String(t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
     var el = document.createElement('div');
     el.id = 'slpush';
     el.style.cssText = 'margin:10px 0;padding:12px 14px;border-radius:10px;background:#ecfeff;border:1px solid #a5f3fc;font:15px/1.4 -apple-system,Segoe UI,Roboto,sans-serif;color:#0f172a';
+    // 1.7: change the beach without turning anything off
+    var chg = '', tb = on && !subInfo ? beach() : weekOn() ? ls('sl_week_beach') || '' : '';
+    if (tb && !banned(tb)) {
+      var cb = cur();
+      chg = changing ? '<div style="margin-top:10px;padding-top:8px;border-top:1px solid #a5f3fc"><b>Change beach</b>' +
+          (cb && cb !== tb && !banned(cb) ? '<button id="slpush-swap" style="display:block;width:100%;margin-top:8px;min-height:44px;padding:8px 12px;border:0;border-radius:8px;background:#0e7490;color:#fff;font-weight:700;font-size:16px">Switch to ' + esc(shortB(cb)) + '</button>' : '') +
+          '<button id="slpush-near3" style="display:block;width:100%;margin-top:8px;min-height:44px;padding:8px 12px;border:1px solid #0e7490;border-radius:8px;background:#fff;color:#0e7490;font-weight:700;font-size:16px">' + (nearBusy ? 'Finding your closest beach…' : '📍 Use my closest beach') + '</button>' +
+          '<div style="margin-top:6px;font-size:13px;color:#475569">' + (cb && cb !== tb ? '' : 'Or pick another beach at the top of this page, then switch to it here.') + '</div>' + (nearMsg ? '<div style="margin-top:6px;color:#b91c1c">' + esc(nearMsg) + '</div>' : '') + '</div>'
+        : on && !subInfo ? '' : '<div style="margin-top:10px"><a href="#" id="slpush-change" style="color:#0e7490;font-weight:600">📍 Change beach' + (subInfo ? ' for the weekly heads-up' : '') + '</a></div>';
+    }
     var full = on
-      ? '<b>🔔 Alerts on for ' + esc(b0) + '.</b> You\'ll get a notification the night it hits <b>' + minScore() + '+</b>. <a href="#" id="slpush-off" style="color:#0e7490">Turn off</a>'
+      ? '<b>🔔 Alerts on for ' + esc(b0) + '.</b> You\'ll get a notification the night it hits <b>' + minScore() + '+</b>. <a href="#" id="slpush-off" style="color:#0e7490">Turn off</a>' + (changing || !tb || banned(tb) ? '' : ' · <a href="#" id="slpush-change" style="color:#0e7490">Change beach</a>') + chg
+      : both ? '<b>🔔 Tonight alert:</b> the night ' + esc(shortB(b0)) + ' hits <b>' + minScore() + '+</b>.'
       : b0 ? '<b>🔔 Get a free alert when ' + esc(b0) + ' hits ' + minScore() + '+ tonight.</b> <button id="slpush-on" style="margin-left:6px;padding:6px 12px;border:0;border-radius:8px;background:#0e7490;color:#fff;font-weight:600">Turn on</button>'
+      : weekShow() && !weekOn() ? 'Free: one notification every Sunday with the best evening to fish that week, plus an alert the night your beach is at its best.'
       : '<b>🔔 Free Drop Score alerts on this phone.</b> We\'ll set it to the nights your beach is at its best.';
     if (ban) full = '<b>🔔 Shark fishing is banned at ' + esc(shortB(b0)) + ', so it never sends alerts.</b>' + (on ? ' <a href="#" id="slpush-off" style="color:#0e7490">Turn off</a>' : ' Pick another beach above, or:');
     else if (NEAR && NEAR.name === b0 && !on) full = '<div style="margin-bottom:4px">📍 Closest to you: <b>' + esc(b0) + '</b>, about ' + Math.max(1, NEAR.mi) + ' mile' + (NEAR.mi > 1 ? 's' : '') + '.</div>' + full;
@@ -219,10 +256,12 @@
     if (b0 && !ban) full += (rl ? '<div style="margin-top:8px">📈 ' + esc(rl) + '</div>' : '') + pick;
     // closest beach: a big button while no beach is set (or the beach is banned), a small link after that
     var near = on && !ban ? '' : nearBusy ? '<div style="margin-top:10px;color:#475569">Finding your closest beach…</div>'
+      : !b0 && weekShow() && !subInfo && !on && !weekOn() ? '<button id="slpush-nearon" style="display:block;width:100%;margin-top:10px;min-height:44px;padding:10px 12px;border:0;border-radius:8px;background:#0e7490;color:#fff;font-weight:700;font-size:16px">📍 Turn on for my closest beach</button>' +
+        '<div style="margin-top:6px;font-size:13px;color:#475569">Or pick a beach above. You can change it anytime. Your location stays on your phone.</div>'
       : !b0 || ban ? '<button id="slpush-near" style="display:block;width:100%;margin-top:10px;min-height:44px;padding:10px 12px;border:0;border-radius:8px;background:#0e7490;color:#fff;font-weight:700;font-size:16px">📍 Find my closest beach</button>' +
         (b0 ? '' : '<div style="margin-top:6px;font-size:13px;color:#475569">Or pick a state and beach above. Your location stays on your phone.</div>')
-      : NEAR && NEAR.name === b0 ? '' : '<div style="margin-top:8px;font-size:14px">Not your beach? <a href="#" id="slpush-near" style="color:#0e7490;font-weight:600">📍 Find my closest</a></div>';
-    full += near + (nearMsg ? '<div style="margin-top:6px;color:#b91c1c">' + esc(nearMsg) + '</div>' : '');
+      : both || weekOn() || (NEAR && NEAR.name === b0) ? '' : '<div style="margin-top:8px;font-size:14px">Not your beach? <a href="#" id="slpush-near" style="color:#0e7490;font-weight:600">📍 Find my closest</a></div>';
+    full += near + (nearMsg && !both && !changing ? '<div style="margin-top:6px;color:#b91c1c">' + esc(nearMsg) + '</div>' : '');
     if (subInfo) { // linked: no separate beach or score here; it uses the email Alerts settings
       b0 = areaLine(subInfo);
       full = (on ? '<b>🔔 Phone alerts on.</b> ' : '<b>🔔 Get your email alerts on this phone too.</b> ') +
@@ -252,13 +291,20 @@
     // 1.6: the Sunday push
     var wk = '', wb = on && !subInfo ? beach() : (cur() || favs()[0] || '');
     if (weekShow()) {
-      if (weekOn()) full += '<div style="margin-top:10px;padding-top:8px;border-top:1px solid #a5f3fc">✅ <b>Weekly heads-up is on for ' + esc(shortB(ls('sl_week_beach') || '')) + '.</b> Every Sunday evening you\'ll get one notification with the best evening to fish there that week and its Drop Score. Tap it to see the conditions. <a href="#" id="slpush-week-off" style="color:#0e7490">Turn off</a></div>';
-      else if (wb && !banned(wb)) wk = '<div style="margin-top:8px;padding-top:8px;border-top:1px solid #a5f3fc;display:flex;justify-content:space-between;align-items:center;gap:10px"><span>📅 <b>Plan your week at ' + esc(shortB(wb)) + '.</b><br><span style="font-size:14px;color:#334155">Every Sunday evening, get one notification with the best evening to fish that week. Free.</span></span>' +
+      if (weekOn()) full += '<div style="margin-top:10px;padding-top:8px;border-top:1px solid #a5f3fc">✅ <b>Weekly heads-up is on for ' + esc(shortB(ls('sl_week_beach') || '')) + '.</b> Every Sunday you\'ll get the best evening to fish there that week and its Drop Score. Tap it to see the conditions. <a href="#" id="slpush-week-off" style="color:#0e7490">Turn off</a></div>';
+      else if (both) wk = '<div style="margin-top:8px;padding-top:8px;border-top:1px solid #a5f3fc"><b>📅 Know ' + esc(shortB(b0)) + '\'s best night, every Sunday.</b><div style="font-size:14px;color:#334155;margin-top:2px">Plus an alert the night it hits ' + minScore() + '+. Both free.</div>' +
+        '<button id="slpush-both" style="display:block;width:100%;margin-top:8px;min-height:44px;padding:10px 12px;border:0;border-radius:8px;background:#0e7490;color:#fff;font-weight:700;font-size:16px">Turn on</button>' +
+        (nearMsg ? '<div style="margin-top:6px;color:#b91c1c">' + esc(nearMsg) + '</div>' : '') +
+        (NEAR && NEAR.name === b0 ? '<div style="margin-top:6px;font-size:13px;color:#475569">📍 Your closest beach. Want another? Pick it above.</div>' : '<div style="margin-top:8px;font-size:14px">Not your beach? <a href="#" id="slpush-near2" style="color:#0e7490;font-weight:600">📍 Use my closest</a> or pick one above.</div>') + '</div>';
+      else if (wb && !banned(wb)) wk = '<div style="margin-top:8px;padding-top:8px;border-top:1px solid #a5f3fc;display:flex;justify-content:space-between;align-items:center;gap:10px"><span>📅 <b>Plan your week at ' + esc(shortB(wb)) + '.</b><br><span style="font-size:14px;color:#334155">Every Sunday, get the best evening to fish that week. Free.</span></span>' +
         '<button id="slpush-week" style="flex:none;min-height:36px;padding:6px 14px;border:0;border-radius:8px;background:#0e7490;color:#fff;font-weight:600">Turn on</button></div>';
     }
+    if (!(on && !subInfo)) full += chg;
     // collapsed by default: one line that opens the card
     var head = subInfo ? (on ? '🔔 <b>Alerts on</b> · ' + esc(b0) + ' · ' + subInfo.threshold + '+' : '🔔 <b>Phone alerts for your area</b>')
-      : on ? '🔔 <b>Alerts on</b> · ' + esc(b0) + ' · ' + minScore() + '+' : '🔔 <b>Free Drop Score alerts</b>';
+      : on ? '🔔 <b>Alerts on</b> · ' + esc(b0) + ' · ' + minScore() + '+'
+      : weekOn() ? '📅 <b>Weekly heads-up on</b> · ' + esc(shortB(ls('sl_week_beach') || ''))
+      : weekShow() && !b0 ? '🔔 <b>Know your beach\'s best night, every Sunday</b>' : '🔔 <b>Free Drop Score alerts</b>';
     var nc = on && INBOX ? newCount() : 0; if (nc) head += ' <span style="color:#dc2626;font-weight:700">· ' + nc + ' new</span>';
     el.style.padding = '8px 14px';
     el.innerHTML = '<div id="slpush-head" role="button" style="cursor:pointer;display:flex;justify-content:space-between;align-items:center">' +
@@ -282,10 +328,18 @@
     var dg = document.getElementById('slpush-drag');
     if (dg) dg.onclick = function () { var nowOn = ls('sl_push_drag') === '0'; ls('sl_push_drag', nowOn ? '1' : '0'); ev('push_drag', { on: nowOn });
       FM.getToken().then(function (r) { return send(r.token); }).catch(function () {}); redraw(); };
-    var off = 'Notifications are off for SharkLeash. Turn them on in your phone\'s Settings, then try again.';
+    var off = OFFMSG;
     var w1 = document.getElementById('slpush-week'), w0 = document.getElementById('slpush-week-off');
     if (w1) w1.onclick = function () { w1.disabled = true; setWeek(true, wb).then(function () { opened = true; redraw(); }, function () { w1.disabled = false; el.insertAdjacentHTML('beforeend', '<div style="margin-top:6px;color:#b91c1c">' + off + '</div>'); }); };
     if (w0) w0.onclick = function (e) { e.preventDefault(); setWeek(false).then(redraw); };
+    var tap = function (id, fn) { var x = document.getElementById(id); if (x) x.onclick = function (e) { e.preventDefault(); fn(); }; };
+    tap('slpush-nearon', function () { findClosest('on'); });
+    tap('slpush-near2', function () { findClosest(); });
+    tap('slpush-near3', function () { findClosest(); });
+    tap('slpush-change', function () { changing = true; shown = cur() || favs()[0] || ''; redraw(); });
+    tap('slpush-swap', function () { switchBeach(cur()).then(redraw); redraw(); });
+    var bo = document.getElementById('slpush-both');
+    if (bo) bo.onclick = function () { bo.disabled = true; enableBoth(b0).then(function () { opened = true; redraw(); }, function () { bo.disabled = false; el.insertAdjacentHTML('beforeend', '<div style="margin-top:6px;color:#b91c1c">' + off + '</div>'); }); };
     var b = document.getElementById('slpush-on'), o = document.getElementById('slpush-off');
     if (b) b.onclick = function () { b.disabled = true; enable().then(redraw, function () { b.disabled = false; el.insertAdjacentHTML('beforeend', '<div style="margin-top:6px;color:#b91c1c">' + off + '</div>'); }); };
     if (o) o.onclick = function (e) { e.preventDefault(); disable().then(redraw); };
@@ -294,10 +348,15 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', card); else card();
   beaches().then(redraw, function () {}); // so a banned beach never offers an alert
   setTimeout(card, 2500); // the beach picker builds late
+  // 1.7: no beach yet and location already allowed: pick the closest one, no tap and no pop-up. Never over a beach that a link or alert opened
+  setTimeout(function () {
+    if (cur() || favs()[0] || ls('sl_push_on') === '1' || weekOn() || subInfo || /[?&](b|alert)=/.test(location.search) || !navigator.permissions || !navigator.permissions.query) return;
+    navigator.permissions.query({ name: 'geolocation' }).then(function (st) { if (st && st.state === 'granted' && !cur()) findClosest('auto'); }).catch(function () {});
+  }, 3000);
   // follow the beach on screen: when alerts are off and the angler picks another beach,
   // the card switches to it
   setInterval(function () {
-    if ((ls('sl_push_on') === '1' || subInfo) && (!weekShow() || weekOn())) return;
+    if (!changing && (ls('sl_push_on') === '1' || subInfo) && (!weekShow() || weekOn())) return;
     var b = cur() || favs()[0] || '';
     if (shown === null) { shown = b; return; }
     if (b !== shown) { shown = b; redraw(); }
