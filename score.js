@@ -130,8 +130,14 @@ async function tideHi(st,startIso,hrs){var d=new Date(startIso),key=st.id+'_'+d.
 async function getJ(u,h,t=4){var why='';for(let k=0;k<t;k++){try{const r=await fetch(u,{headers:h||UA,signal:AbortSignal.timeout(45000)});if(r.ok)return await r.json();why='HTTP '+r.status;}catch(e){why=e.message;}await sleep(1500*(k+1));}throw new Error(why||'failed');}
 function st(s){var m=/,\s*([A-Z]{2})$/.exec(s[0]);return m?m[1]:'';}
 function hourNY(d){return +new Intl.DateTimeFormat('en-US',{hour:'numeric',hour12:false,timeZone:TZ}).format(d)%24;}
+/* Dec 28 2026: CoastWatch keeps only each station's newest row, and many shore stations leave water temp blank on it, so good sensors came and went
+   between runs (41067, VCAF1, KYWF1, CWBF1...). Blank or missing water temps are now filled from NDBC's own latest file. Waves are not touched. */
+function fillTemps(main,extra){var by={},n=0;main.forEach(p=>{by[String(p.id).toUpperCase()]=p;});
+  (extra||[]).forEach(e=>{if(e.wt==null||isNaN(e.wt))return;var p=by[String(e.id).toUpperCase()];
+    if(!p){main.push({id:e.id,lat:e.lat,lon:e.lon,wv:null,wp:null,wd:null,wt:e.wt});n++;}else if(p.wt==null||isNaN(p.wt)){p.wt=e.wt;n++;}});
+  if(n)console.log('Water temp: '+n+' stations filled from NDBC latest observations');return main;}
 async function buoys(){var q=['station,latitude,longitude,time,WVHT,DPD,MWD,WTMP','time>=now-6hours','latitude>=24','latitude<=45.5','longitude>=-98','longitude<=-66','orderByMax("station,time")'].map(encodeURIComponent).join('&');
-  try{var j=await getJ('https://coastwatch.pfeg.noaa.gov/erddap/tabledap/cwwcNDBCMet.json?'+q,{'User-Agent':UA['User-Agent']});var c=j.table.columnNames,I=n=>c.indexOf(n);return j.table.rows.map(r=>({id:r[I('station')],lat:r[I('latitude')],lon:r[I('longitude')],wv:r[I('WVHT')],wp:r[I('DPD')],wd:r[I('MWD')],wt:r[I('WTMP')]}));}catch(e){console.log('CoastWatch buoys failed ('+e.message+'); trying NDBC latest observations');return await ndbcLatest();}}
+  try{var j=await getJ('https://coastwatch.pfeg.noaa.gov/erddap/tabledap/cwwcNDBCMet.json?'+q,{'User-Agent':UA['User-Agent']});var c=j.table.columnNames,I=n=>c.indexOf(n);var out=j.table.rows.map(r=>({id:r[I('station')],lat:r[I('latitude')],lon:r[I('longitude')],wv:r[I('WVHT')],wp:r[I('DPD')],wd:r[I('MWD')],wt:r[I('WTMP')]}));return fillTemps(out,await ndbcLatest());}catch(e){console.log('CoastWatch buoys failed ('+e.message+'); trying NDBC latest observations');return await ndbcLatest();}}
 /* measured wind and gusts, last 3 hours, every NDBC/C-MAN station (m/s in the feed). One average per station. */
 async function windObs(){var q=['station,latitude,longitude,time,WD,WSPD,GST','time>=now-3hours','latitude>=24','latitude<=45.5','longitude>=-98','longitude<=-66'].map(encodeURIComponent).join('&');
   try{var j=await getJ('https://coastwatch.pfeg.noaa.gov/erddap/tabledap/cwwcNDBCMet.json?'+q,{'User-Agent':UA['User-Agent']},2);var c=j.table.columnNames,I=n=>c.indexOf(n),S={};
@@ -164,6 +170,23 @@ async function ndbcLatest(){try{var r=await fetch('https://www.ndbc.noaa.gov/dat
   var L=(await r.text()).split('\n'),h=L[0].replace('#','').trim().split(/\s+/),iA=h.indexOf('LAT'),iO=h.indexOf('LON'),iW=h.indexOf('WVHT'),iP=h.indexOf('DPD'),iD=h.indexOf('MWD'),iT=h.indexOf('WTMP'),n=v=>v==null||v==='MM'?null:+v;
   var out=L.filter(l=>l&&l[0]!=='#').map(l=>l.trim().split(/\s+/)).filter(a=>+a[iA]>=24&&+a[iA]<=45.5&&+a[iO]>=-98&&+a[iO]<=-66).map(a=>({id:a[0],lat:+a[iA],lon:+a[iO],wv:n(a[iW]),wp:iP<0?null:n(a[iP]),wd:iD<0?null:n(a[iD]),wt:n(a[iT])}));
   console.log('NDBC latest observations: '+out.length+' stations');return out;}catch(e){console.log('NDBC latest observations failed ('+e.message+')');return [];}}
+/* Dec 28 2026: when a buoy and the satellite are more than 6F apart, look at the other ocean buoys around that buoy (within TIE_KM).
+   If the satellite is off by TIE_OFF_F or more the same way at those buoys too, the satellite is the odd one out: keep the buoy. If the other buoys
+   agree with the satellite, this buoy is the odd one out: use the satellite (the old rule). Fewer than TIE_MIN other buoys: old rule.
+   Decided once per buoy, so every beach on that buoy gets the same answer. */
+const TIE_KM=150,TIE_OFF_F=4,TIE_MIN=2,TIE_MAX=5;
+function buoyF(p){return p.wt*9/5+32;}
+function satAtBuoys(used,S){return used.map(p=>{var x=near(S,p.lat,p.lon,25,()=>true);return x?{p:p,off:x.f-buoyF(p)}:null;}).filter(x=>x);}
+function keepBuoy(b,own,offs){var v=offs.filter(x=>x.p!==b&&x.p.id!==b.id).map(x=>({d:km(b.lat,b.lon,x.p.lat,x.p.lon),o:x.off})).filter(x=>x.d<=TIE_KM).sort((a,c)=>a.d-c.d).slice(0,TIE_MAX).map(x=>x.o).sort((a,c)=>a-c);
+  if(v.length<TIE_MIN)return false;var m=(v[(v.length-1)>>1]+v[v.length>>1])/2;return m*own>0&&Math.abs(m)>=TIE_OFF_F;}
+/* Dec 28 2026: the satellite feed was missing on about a third of runs, and each time the readings (and scores) jumped to another source and back.
+   The satellite only updates once a day, so the last good copy is kept (only cells near our beaches) and reused for up to SAT_KEEP_H hours. */
+const SAT_FILE='data/last-satellite.json',SAT_KEEP_H=36;
+function satKeep(S,file,now){file=file||SAT_FILE;now=now||Date.now();
+  if(S.length){try{var c=S.filter(p=>SPOTS.some(s=>Math.abs(s[1]-p.lat)<0.5&&Math.abs(s[2]-p.lon)<0.6&&km(s[1],s[2],p.lat,p.lon)<=40)).map(p=>[p.lat,p.lon,Math.round(p.f*100)/100]);
+      if(c.length){fs.mkdirSync('data',{recursive:true});fs.writeFileSync(file,JSON.stringify({at:new Date(now).toISOString(),cells:c}));}}catch(e){console.log('Satellite copy not saved: '+e.message);}return S;}
+  try{var j=JSON.parse(fs.readFileSync(file,'utf8')),h=(now-Date.parse(j.at))/36e5;if(!(h>=0&&h<=SAT_KEEP_H)){console.log('Saved satellite copy is too old ('+Math.round(h)+' h), not used');return S;}
+    console.log('Satellite feed is down: using the saved copy from '+(Math.round(h*10)/10)+' h ago');return j.cells.map(c=>({lat:c[0],lon:c[1],f:c[2],old:true}));}catch(e){return S;}}
 async function sat(){var q='analysed_sst[(last)][(24.4):20:(45)][(-98):20:(-66.5)]';
   try{var j=await getJ('https://coastwatch.pfeg.noaa.gov/erddap/griddap/jplMURSST41F.json?'+encodeURIComponent(q),{'User-Agent':UA['User-Agent']});var c=j.table.columnNames,I=n=>c.indexOf(n);return j.table.rows.filter(r=>r[I('analysed_sst')]!=null).map(r=>({lat:r[I('latitude')],lon:r[I('longitude')],f:r[I('analysed_sst')]}));}catch(e){console.log('Satellite water temp failed ('+e.message+')');return [];}}
 /* backup waves where no buoy is in range: NOAA WaveWatch III model, 0.5 degree grid, nearest hour */
@@ -342,6 +365,7 @@ if(require.main===module)(async function(){
   var MO=+new Intl.DateTimeFormat('en-US',{month:'numeric',timeZone:TZ}).format(new Date())-1;
   var [B,S,M,BREP,,OBS]=await Promise.all([buoys(),sat(),ww3(),baitReports(),loadTides(),windObs(),loadKp()]);
   try{await pastTide1222();}catch(e){console.log('Past tide fix skipped: '+e.message);}
+  S=satKeep(S);
   /* if NOAA buoys or satellite are down, reuse the last good surf / water temp (up to 12 hours old) instead of scoring blind */
   var PREV={},PREV_ENV=null,LGALL={},NOW=Date.now(),FRESH=t=>t&&NOW-new Date(t).getTime()<12*36e5;try{var lg=JSON.parse(fs.readFileSync('data/last-good-readings.json','utf8'));PREV_ENV=lg.at;LGALL=lg.beaches||{};
     /* per beach and per reading: a value counts as last good for 12 h from when it was measured (older files have no per-beach times, so they use the file time) */
@@ -361,16 +385,19 @@ if(require.main===module)(async function(){
     var had=Object.keys(TCACHE).length;try{TD[k]=await tideHi(st0,W[k].start);}catch(e){}if(Object.keys(TCACHE).length>had)await sleep(150);}}
   await Promise.all([tworker(),tworker(),tworker(),tworker()]);TD.forEach(t=>{if(t)tN++;});
   console.log('Tides: '+tN+' beaches, '+Object.keys(TCACHE).length+' station lookups; bait reports for '+Object.keys(BREP).length+' beaches');
-  var nSkip=0,nSat=0;
+  var nSkip=0,nSat=0,nTie=0;
+  /* the ocean buoys our beaches read, and how far the satellite is off at each one */
+  var USED=[];SPOTS.forEach((s,i)=>{var fc=CLB[i]&&CLB[i].faces,p=near(B,s[1],s[2],40,p=>p.wt!=null&&!isNaN(p.wt)&&seaward(s[1],s[2],fc,p));if(p&&USED.indexOf(p)<0)USED.push(p);});
+  var OFFS=satAtBuoys(USED,S),KEEP={};
   var R=SPOTS.map((s,i)=>{var fc=CLB[i]&&CLB[i].faces,sw=p=>seaward(s[1],s[2],fc,p);
     var bw=near(B,s[1],s[2],80,p=>p.wv!=null&&!isNaN(p.wv)&&sw(p)),bt=near(B,s[1],s[2],40,p=>p.wt!=null&&!isNaN(p.wt)&&sw(p));
     if(!bt&&near(B,s[1],s[2],40,p=>p.wt!=null&&!isNaN(p.wt)))nSkip++;
-    var sx=near(S,s[1],s[2],40,()=>true);if(bt&&sx&&Math.abs(bt.wt*9/5+32-sx.f)>6){bt=null;nSat++;}
+    var sx=near(S,s[1],s[2],40,()=>true);if(bt&&sx&&Math.abs(buoyF(bt)-sx.f)>6){if(!(bt.id in KEEP)){var xo=near(S,bt.lat,bt.lon,25,()=>true)||sx;KEEP[bt.id]=keepBuoy(bt,xo.f-buoyF(bt),OFFS);}if(KEEP[bt.id])nTie++;else{bt=null;nSat++;}}
     var wm=near(M,s[1],s[2],70,()=>true),wsrc=bw?'buoy':null;if(!bw&&wm)wsrc='model';
     var wp=bw&&bw.wp>0?bw.wp:wm&&wm.wp>0?wm.wp:null,wd=bw&&bw.wd!=null&&!isNaN(bw.wd)?bw.wd:wm&&wm.wd!=null&&!isNaN(wm.wd)?wm.wd:null;var wt=bt?bt.wt*9/5+32:(sx?sx.f:null),wv=bw?bw.wv*3.28084:wm?wm.wv*3.28084:null;var pv=PREV[s[0]]||{},wvOld=false,wtOld=false;if(wv==null&&pv.wv!=null){wv=pv.wv;wvOld=true;}if(wt==null&&pv.wt!=null){wt=pv.wt;wtOld=true;}var sc=score(s,W[i],wv,wt,DEEP[i],MO,REG[i],TD[i],BREP[s[0]],wvOld?null:wp,wvOld?null:wd,fc),stt=st(s);shadow('evening',s,W[i],sc,ww=>score(s,ww,wv,wt,DEEP[i],MO,REG[i],TD[i],BREP[s[0]],wvOld?null:wp,wvOld?null:wd,fc));
-    return {name:s[0],id:IDS[i],lat:s[1],lon:s[2],w:W[i],wv:wv==null?null:Math.round(wv*10)/10,wvb:sc.we==null?null:Math.round(sc.we*10)/10,wt:wt==null?null:Math.round(wt*10)/10,d10:DEEP[i].d10,dc:DEEP[i].c,wp:wp,wd:wd==null?undefined:Math.round(wd),wsrc:wsrc,tsrc:bt?'buoy '+(bt.id||''):sx?'satellite':wtOld?'last good reading':null,wvOld:wvOld||undefined,score:Math.min(100,sc.tot),raw:sc.tot,parts:sc.b,sharks:sc.list,maybe:sc.maybe,release:sc.rel,bait:sc.bait,tide:TD[i]||undefined,baitRep:BREP[s[0]]?BREP[s[0]].counts:undefined,baitTr:BREP[s[0]]&&BREP[s[0]].trusted||undefined,baitW:BREP[s[0]]&&BREP[s[0]].w||undefined,
+    return {name:s[0],id:IDS[i],lat:s[1],lon:s[2],w:W[i],wv:wv==null?null:Math.round(wv*10)/10,wvb:sc.we==null?null:Math.round(sc.we*10)/10,wt:wt==null?null:Math.round(wt*10)/10,d10:DEEP[i].d10,dc:DEEP[i].c,wp:wp,wd:wd==null?undefined:Math.round(wd),wsrc:wsrc,tsrc:bt?'buoy '+(bt.id||''):sx?'satellite':wtOld?'last good reading':null,wvOld:wvOld||undefined,satOld:!bt&&sx&&sx.old||undefined,score:Math.min(100,sc.tot),raw:sc.tot,parts:sc.b,sharks:sc.list,maybe:sc.maybe,release:sc.rel,bait:sc.bait,tide:TD[i]||undefined,baitRep:BREP[s[0]]?BREP[s[0]].counts:undefined,baitTr:BREP[s[0]]&&BREP[s[0]].trusted||undefined,baitW:BREP[s[0]]&&BREP[s[0]].w||undefined,
       seasonal:SEAS[i]||undefined,flag:LBAN[i]?'shark fishing banned here ('+LBAN[i]+')':BAN[stt]?'drone drops banned in '+stt:PARK[s[0]]&&!PRIV[s[0]]?'no drones ('+PARK[s[0]]+')':'',note:PBAN[i]?'part of this shore is off limits: '+PBAN[i]+'. Fish the open beach.':!LBAN[i]&&!BAN[stt]&&PARK[s[0]]&&PRIV[s[0]]?'launch from private property only ('+PARK[s[0]]+')':''};});
-  console.log('Water temp: '+nSkip+' beaches skipped a station behind or beside the beach; '+nSat+' buoy readings dropped for disagreeing with the satellite by more than 6F');
+  console.log('Water temp: '+nSkip+' beaches skipped a station behind or beside the beach; '+nSat+' buoy readings dropped for disagreeing with the satellite by more than 6F; '+nTie+' kept because nearby buoys show the satellite is off');
   /* water clarity outlook: rolling murk per beach, kept between runs in data/clarity-state.json */
   var CST={};try{CST=JSON.parse(fs.readFileSync('data/clarity-state.json','utf8'));}catch(e){}
   var nowMs=Date.now(),cN=0;
@@ -384,7 +411,7 @@ if(require.main===module)(async function(){
   if(!noWave)fs.writeFileSync('data/clarity-state.json',JSON.stringify(CST));
   /* keep each beach's newest real reading; a beach that came back empty (or only had a reused value) keeps its earlier reading and time */
   {var nowIso=new Date().toISOString(),LG={};R.forEach(r=>{var e=LGALL[r.name]||{},o={wv:e.wv,wvAt:e.wvAt||PREV_ENV,wt:e.wt,wtAt:e.wtAt||PREV_ENV};
-    if(r.wv!=null&&!r.wvOld){o.wv=r.wv;o.wvAt=nowIso;}if(r.wt!=null&&r.tsrc!=='last good reading'){o.wt=r.wt;o.wtAt=nowIso;}LG[r.name]=o;});
+    if(r.wv!=null&&!r.wvOld){o.wv=r.wv;o.wvAt=nowIso;}if(r.wt!=null&&r.tsrc!=='last good reading'&&!r.satOld){o.wt=r.wt;o.wtAt=nowIso;}LG[r.name]=o;});
    fs.writeFileSync('data/last-good-readings.json',JSON.stringify({at:nowIso,beaches:LG}));}
   fs.writeFileSync('data/best-beaches.json',JSON.stringify({updated:new Date().toISOString(),envUpdated:(noWave||noTemp)?PREV_ENV:new Date().toISOString(),month:MO,windowStart:(R.find(r=>r.w)||{w:{}}).w.start||null,beaches:R}));
   /* daily history: one row per beach per day in data/history/YYYY-MM.csv, from the last run before 5 PM Eastern (the run nearest tonight's window). A later run that day replaces that day's rows. */

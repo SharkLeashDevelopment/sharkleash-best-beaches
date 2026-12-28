@@ -30,6 +30,8 @@ jobs:
           AM_RUN: ${{ inputs.morning && '1' || '' }}
       - name: Beach neighbours (same-facing beaches, for sensor sanity checks and the per-beach blend)
         run: node neighbors.js
+      - name: Water temp neighbour check (warning only, never changes a score)
+        run: node tempcheck.js
       - name: Save results
         run: |
           git config user.name "sharkleash-bot"
