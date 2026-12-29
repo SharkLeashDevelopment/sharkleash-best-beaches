@@ -5,11 +5,13 @@
  *   2. It grades every night that has passed against the real Drop Score saved that night (data/history):  data/forecast-grade.json
  * The forecast math is the app's own (weekly.js cuts it out of conditions.js), so this grades what anglers actually see.
  * "same" = the plain guess to beat: the score stays what it was the night before the forecast was made.
+ * Cpk (David, Dec 29): spec = the forecast lands within SPEC points of the real score. Cpk = (SPEC - |average gap|) / (3 x spread of the gaps).
+ *   By nights out (all beaches together), and for each beach one, two and three nights out. A beach needs CPK_MIN nights for a first number and CPK_OK for a solid one.
  *   node forecastlog.js          save today's (once a day), then grade
  *   GRADE=1 node forecastlog.js  only grade
  */
 const fs = require('fs'), crypto = require('crypto');
-const DIR = 'data/forecast-log', OUT = 'data/forecast-grade.json', N = 7;
+const DIR = 'data/forecast-log', OUT = 'data/forecast-grade.json', N = 7, SPEC = 10, CPK_MIN = 10, CPK_OK = 25;
 const COLS = ['made', 'formula', 'beach_id', ...['s', 'w', 'h'].flatMap(k => Array.from({ length: N }, (_, i) => k + i))];
 const etDay = t => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York' }).format(t || new Date());
 const addDays = (d, n) => new Date(Date.parse(d + 'T12:00:00Z') + n * 864e5).toISOString().slice(0, 10);
@@ -42,16 +44,20 @@ function grade(today) {
         const w = num(r[I('w' + i)]), h = num(r[I('h' + i)]);
         P.push({ i, night, id, d: s - a.s, w: w != null && a.w != null ? w - a.w : null, h: h != null && a.h != null ? h - a.h : null, p: prev ? prev.s - a.s : null }); } }); });
   const r1 = x => x == null ? null : Math.round(x * 10) / 10, mean = a => a.length ? a.reduce((x, y) => x + y, 0) / a.length : null, mis = (a, k) => r1(mean(a.filter(x => x[k] != null).map(x => Math.abs(x[k]))));
+  const cpk = a => { if (a.length < CPK_MIN) return null; const v = a.map(x => x.d), m = mean(v), sd = Math.sqrt(v.reduce((q, x) => q + (x - m) ** 2, 0) / (v.length - 1)); return Math.round(100 * (SPEC - Math.abs(m)) / (3 * Math.max(sd, 0.5))) / 100; };
+  const nightsOf = a => new Set(a.map(x => x.night)).size;
   const sum = a => ({ n: a.length, nights: new Set(a.map(x => x.night)).size, miss: mis(a, 'd'), lean: r1(mean(a.map(x => x.d))), within10: a.length ? Math.round(100 * a.filter(x => Math.abs(x.d) <= 10).length / a.length) : null, same: mis(a, 'p'), wind: mis(a, 'w'), waves: mis(a, 'h') });
   const byLead = {}, byNight = {}, beach = {};
-  for (let i = 0; i < N; i++) { const a = P.filter(x => x.i === i); if (a.length) byLead[i] = sum(a); }
+  for (let i = 0; i < N; i++) { const a = P.filter(x => x.i === i); if (a.length) byLead[i] = Object.assign(sum(a), { cpk: nightsOf(a) >= CPK_MIN ? cpk(a) : null }); }
+  const cb = {}; P.filter(x => x.i >= 1 && x.i <= 3).forEach(x => { const q = cb[x.id] = cb[x.id] || { 1: [], 2: [], 3: [] }; q[x.i].push(x); });
+  const cpkByBeach = Object.keys(cb).sort().map(id => { const q = cb[id], n = q[1].length; return { id, nights: n, early: n < CPK_OK, lean: r1(mean(q[1].map(x => x.d))), miss: mis(q[1], 'd'), cpk1: cpk(q[1]), cpk2: cpk(q[2]), cpk3: cpk(q[3]) }; });
   P.filter(x => x.i === 1).forEach(x => { (byNight[x.night] = byNight[x.night] || []).push(x); });
   P.filter(x => x.i >= 1 && x.i <= 3).forEach(x => { (beach[x.id] = beach[x.id] || []).push(x); });
   const chart = Object.keys(byNight).sort().map(n => ({ night: n, miss: mis(byNight[n], 'd'), lean: r1(mean(byNight[n].map(x => x.d))) }));
   // control chart on the one-night-out miss: needs 14 earlier nights; a night more than 3 spreads above them is flagged
   chart.forEach((c, k) => { const b = chart.slice(Math.max(0, k - 28), k).map(x => x.miss); if (b.length < 14) return; const m = mean(b), sd = Math.sqrt(mean(b.map(x => (x - m) ** 2))); c.limit = r1(m + 3 * Math.max(sd, 0.5)); if (c.miss > c.limit) c.out = true; });
   const worst = Object.keys(beach).filter(k => beach[k].length >= 9).map(k => Object.assign({ id: k }, sum(beach[k]))).sort((a, b) => b.miss - a.miss).slice(0, 15);
-  const g = { updated: new Date().toISOString(), note: 'miss = average points off (forecast vs the real score that night); lean + means the forecast ran high; same = guessing the score stays what it was the night before', byLead, chart, worst };
+  const g = { updated: new Date().toISOString(), note: 'miss = average points off (forecast vs the real score that night); lean + means the forecast ran high; same = guessing the score stays what it was the night before', spec: SPEC, cpkMinNights: CPK_MIN, cpkSolidNights: CPK_OK, byLead, chart, cpkByBeach, worst };
   fs.writeFileSync(OUT, JSON.stringify(g)); return g;
 }
 
@@ -75,7 +81,7 @@ async function log(made) {
 async function main() {
   const made = etDay();
   if (!process.env.GRADE) { if (isLogged(made) && !process.env.FORCE) console.log('Already saved for ' + made); else await log(made); }
-  const g = grade(made); Object.keys(g.byLead).forEach(i => { const x = g.byLead[i]; console.log((+i ? i + ' night' + (+i > 1 ? 's' : '') + ' out' : 'same day') + ': off by ' + x.miss + ' on average, ' + x.within10 + '% within 10, n ' + x.n + (x.same == null ? '' : ' (no-change guess: ' + x.same + ')')); });
+  const g = grade(made); Object.keys(g.byLead).forEach(i => { const x = g.byLead[i]; console.log((+i ? i + ' night' + (+i > 1 ? 's' : '') + ' out' : 'same day') + ': off by ' + x.miss + ' on average, ' + x.within10 + '% within 10, n ' + x.n + (x.same == null ? '' : ' (no-change guess: ' + x.same + ')') + (x.cpk == null ? '' : ', Cpk ' + x.cpk)); });
 }
 if (require.main === module) main().catch(e => { console.error(e); process.exit(1); });
 module.exports = { rowOf, saveRows, grade, addDays, COLS, isLogged };
