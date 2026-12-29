@@ -214,9 +214,19 @@ function near(list,lat,lon,maxKm,ok){var b=null,bd=1e9;list.forEach(p=>{if(!ok(p
 /* morning runs: 4-8 AM Eastern (the 5 and 7 AM runs in winter, 4, 6 and 8 AM in summer) */
 const AM_RUN=(function(){var h=hourNY(new Date());return h>=4&&h<=8;})()||process.env.AM_RUN==='1';
 let PTS={};try{PTS=JSON.parse(fs.readFileSync('data/points.json','utf8'));}catch(e){}
+function gridP(g,tz,n){var V={},H=36e5,D16=['N','NNE','NE','ENE','E','ESE','SE','SSE','S','SSW','SW','WSW','W','WNW','NW','NNW'];
+["windSpeed","windDirection","temperature","skyCover","probabilityOfPrecipitation","weather"].forEach(function(k){var o=V[k]={};((g[k]&&g[k].values)||[]).forEach(function(v){var a=v.validTime.split('/'),m=/P(?:(\d+)D)?(?:T(?:(\d+)H)?)?/.exec(a[1]||'')||[],t=Math.floor(Date.parse(a[0])/H),c=(+m[1]||0)*24+(+m[2]||0)||1;for(var i=0;i<c;i++)o[t+i]=v.value;});});
+var F=new Intl.DateTimeFormat('en-US',{timeZone:tz,hourCycle:'h23',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit'}),P=[],two=function(x){return ('0'+x).slice(-2);};
+var iso=function(ms){var p={};F.formatToParts(new Date(ms)).forEach(function(x){p[x.type]=x.value;});var h=+p.hour%24,o=Math.round((Date.UTC(+p.year,+p.month-1,+p.day,h,+p.minute,+p.second)-ms)/6e4),a=Math.abs(o);return p.year+'-'+p.month+'-'+p.day+'T'+two(h)+':'+p.minute+':'+p.second+(o<0?'-':'+')+two(Math.floor(a/60))+':'+two(a%60);};
+for(var t=Math.floor(Date.now()/H),e=t+(n||156);t<e;t++){var w=V.windSpeed[t],d=V.windDirection[t],c=V.temperature[t];if(w==null||d==null||c==null){if(P.length)break;continue;}
+var s=iso(t*H),hr=+s.slice(11,13),day=hr>=6&&hr<18,k=V.skyCover[t],pop=V.probabilityOfPrecipitation[t],wx=((V.weather[t]||[])[0]||{}).weather;if(pop==null)pop=null;
+var sky=wx&&pop>=15?(pop<55?'Chance ':'')+String(wx).replace(/_/g,' ').replace(/\b[a-z]/g,function(x){return x.toUpperCase();}):k==null?'':k<=12?(day?'Sunny':'Clear'):k<=37?(day?'Mostly Sunny':'Mostly Clear'):k<=62?(day?'Partly Sunny':'Partly Cloudy'):k<=87?'Mostly Cloudy':'Cloudy';
+P.push({startTime:s,endTime:iso((t+1)*H),isDaytime:day,temperature:Math.round(c*9/5+32),temperatureUnit:'F',windSpeed:Math.round(w/1.609344)+' mph',windDirection:D16[Math.round(d/22.5)%16],shortForecast:sky,probabilityOfPrecipitation:{value:pop}});}
+return P;}
 async function wind(s){var k=s[1]+','+s[2],h=PTS[k];
   if(!h){var j=await getJ('https://api.weather.gov/points/'+s[1].toFixed(4)+','+s[2].toFixed(4));h=j.properties.forecastHourly;PTS[k]=h;}
-  var f=await getJ(h),P=f.properties.periods,G=null;
+  /* Dec 29 2026: water-only NWS squares (8 beaches) have no hourly forecast, so they were scored with no wind: use that square's own raw numbers */
+  var P=null,G=null;try{P=(await getJ(h)).properties.periods;}catch(e){var gu=String(h).replace(/\/forecast\/hourly.*$/,''),pt=(await getJ('https://api.weather.gov/points/'+s[1].toFixed(4)+','+s[2].toFixed(4))).properties;P=gridP((await getJ(gu)).properties,pt.timeZone);if(!P.length)throw e;console.log('Wind from the raw NWS square: '+s[0]);}
   try{var g=await getJ(String(h).replace(/\/forecast\/hourly.*$/,''),UA,2);G=g.properties&&g.properties.windGust&&g.properties.windGust.values||null;}catch(e){G=null;}
   var ev=eveWin(P,s[1],s[2],G);if(AM_RUN)ev.am=win(P,5,11,false,undefined,G);return ev;}
 /* sunset for a calendar date (NOAA approximation, within a minute or two); returns epoch ms */
