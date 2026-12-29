@@ -1,0 +1,35 @@
+Loaded 246 beaches (88 no-drone parks), 20 species tables; drone bans: MA, NY, NJ
+tide differs nauset-beach-ma 2026-12-27 saved  now 2026-12-27T19:14:00.000Z
+tide differs chatham-ma 2026-12-27 saved  now 2026-12-27T19:14:00.000Z
+tide differs horseneck-beach-ma 2026-12-24 saved 2026-12-25T02:35:00.000Z now null
+tide differs great-point-nantucket-ma 2026-12-27 saved  now 2026-12-27T19:09:00.000Z
+tide differs wasque-martha-s-vineyard-ma 2026-12-27 saved  now 2026-12-27T19:09:00.000Z
+tide differs narragansett-ri 2026-12-25 saved 2026-12-26T01:43:00.000Z now null
+tide differs east-matunuck-ri 2026-12-25 saved 2026-12-26T01:46:00.000Z now null
+tide differs charlestown-breachway-ri 2026-12-24 saved 2026-12-25T01:23:00.000Z now null
+tide differs charlestown-breachway-ri 2026-12-25 saved 2026-12-26T02:21:00.000Z now null
+tide differs misquamicut-ri 2026-12-24 saved 2026-12-25T01:23:00.000Z now null
+tide differs misquamicut-ri 2026-12-25 saved 2026-12-26T02:21:00.000Z now null
+tide differs block-island-crescent-beach-ri 2026-12-25 saved 2026-12-26T01:36:00.000Z now null
+tide differs ocean-beach-park-ct 2026-12-24 saved 2026-12-25T02:19:00.000Z now null
+tide differs montauk-ny 2026-12-24 saved 2026-12-25T02:16:00.000Z now null
+tide differs shinnecock-inlet-ny 2026-12-25 saved 2026-12-26T01:35:00.000Z now null
+tide differs moriches-inlet-ny 2026-12-25 saved 2026-12-26T01:33:00.000Z now null
+tide differs long-beach-ny 2026-12-25 saved 2026-12-26T02:05:00.000Z now null
+tide differs jones-beach-ny 2026-12-25 saved 2026-12-26T02:23:00.000Z now null
+tide differs sandy-hook-nj 2026-12-25 saved 2026-12-26T02:12:00.000Z now null
+tide differs beach-haven-lbi-nj 2026-12-25 saved 2026-12-26T02:41:00.000Z now null
+tide differs holgate-lbi-nj 2026-12-25 saved 2026-12-26T02:41:00.000Z now null
+tide differs sea-isle-city-nj 2026-12-25 saved 2026-12-26T02:04:00.000Z now null
+tide differs avalon-nj 2026-12-25 saved 2026-12-26T02:04:00.000Z now null
+tide differs cape-may-nj 2026-12-25 saved 2026-12-26T02:40:00.000Z now null
+tide differs cape-henlopen-de 2026-12-25 saved 2026-12-26T02:43:00.000Z now null
+tide differs indian-river-inlet-de 2026-12-25 saved 2026-12-26T02:32:00.000Z now null
+tide differs chincoteague-va 2026-12-25 saved 2026-12-26T02:01:00.000Z now null
+tide differs buckroe-beach-va 2026-12-24 saved 2026-12-25T02:08:00.000Z now null
+tide differs ocean-view-norfolk-va 2026-12-24 saved 2026-12-25T02:15:00.000Z now null
+tide differs folly-beach-sc 2026-12-25 saved 2026-12-26T02:30:00.000Z now null
+tide differs kiawah-island-sc 2026-12-24 saved 2026-12-25T02:46:00.000Z now null
+tide differs hilton-head-sc 2026-12-25 saved 2026-12-26T02:46:00.000Z now null
+tide differs tybee-island-ga 2026-12-25 saved 2026-12-26T02:13:00.000Z now null {"tide":[1157,1190],"tw":[3061,3085],"re":{"0":3096,"1":176,"2":169,"3":58,"4":28,"5":81,">5":44,"0.5":22,"2.5":3,"1.5":2,"3.5":5},"reN":3684,"wind":[["st-augustine-beach-fl","2026-12-14",18,"S",13,"SW",11,18],["st-augustine-beach-fl","2026-12-15",19,"W",16,"WSW",11,15],["st-augustine-beach-fl","2026-12-16",13,"N",9,"N",19,24],["st-augustine-beach-fl","2026-12-17",21,"N",6,"N",6,25],["st-augustine-beach-fl","2026-12-18",11,"N",8,"NNE",23,24],["st-augustine-beach-fl","2026-12-19",18,"NNW",15,"NNW",14,16],["st-augustine-beach-fl","2026-12-20",11,"N",5,"NNE",23,25],["st-augustine-beach-fl","2026-12-21",10,"N",4,"NNE",24,25],["st-augustine-beach-fl","2026-12-22",17,"ESE",14,"ESE",3,8],["st-augustine-beach-fl","2026-12-23",15,"S",12,"S",17,20],["st-augustine-beach-fl","2026-12-24",22,"NW",19,"NW",4,10],["st-augustine-beach-fl","2026-12-25",13,"NNW",11,"NNW",21,24],["st-augustine-beach-fl","2026-12-26",23,"N",10,"NNE",3,20],["st-augustine-beach-fl","2026-12-27",14,"WNW",12,"W",17,21],["st-augustine-beach-fl","2026-12-28",7,"NW",4,"WNW",25,25],["matanzas-inlet-fl","2026-12-14",15,"S",15,"SW",13,16],["matanzas-inlet-fl","2026-12-15",17,"W",17,"WSW",12,13],["matanzas-inlet-fl","2026-12-16",12,"N",11,"N",19,21],["matanzas-inlet-fl","2026-12-17",8,"N",7,"N",24,25],["matanzas-inlet-fl","2026-12-18",6,"N",9,"N",25,23],["matanzas-inlet-fl","2026-12-19",16,"NNW",17,"NNW",15,14],["matanzas-inlet-fl","2026-12-20",5,"N",6,"NNE",25,25],["matanzas-inlet-fl","2026-12-21",6,"NNE",5,"NNE",25,25],["
+exit 0
