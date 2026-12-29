@@ -1,0 +1,30 @@
+name: Fade test (no live changes)
+on:
+  push:
+    branches: [fade-test]
+permissions:
+  contents: write
+jobs:
+  t:
+    if: github.ref == 'refs/heads/fade-test'
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '24' }
+      - run: npm install --no-save --no-audit --no-fund @napi-rs/canvas
+      - name: Same inputs, live code then fade code
+        run: |
+          mkdir -p /tmp/o; cp -r data /tmp/data0; cp score.js /tmp/score.fade.js
+          cp score.live.js score.js; node score.js > /tmp/o/live.log 2>&1; echo "exit $?" >> /tmp/o/live.log; cp data/best-beaches.json /tmp/o/live.json; git status --short data | grep -v post | head -40 > /tmp/o/live.files
+          rm -rf data; cp -r /tmp/data0 data; cp /tmp/score.fade.js score.js
+          node score.js > /tmp/o/fade.log 2>&1; echo "exit $?" >> /tmp/o/fade.log; cp data/best-beaches.json /tmp/o/fade.json; git status --short data | grep -v post | head -40 > /tmp/o/fade.files
+          mkdir -p /tmp/diff; git diff --stat -- data/past > /tmp/o/fade.past.txt || true
+          git status --short data/past | wc -l >> /tmp/o/fade.past.txt
+          node neighbors.js >> /tmp/o/fade.log 2>&1; echo "neighbors $?" >> /tmp/o/fade.log
+          node tempcheck.js >> /tmp/o/fade.log 2>&1; echo "tempcheck $?" >> /tmp/o/fade.log
+          SHARED=1 node beachpages.js /tmp/site >> /tmp/o/fade.log 2>&1; echo "pages $?" >> /tmp/o/fade.log
+          git checkout -q -- .; mkdir -p test-out; cp /tmp/o/* test-out/
+          git config user.name "sharkleash-bot"; git config user.email "actions@users.noreply.github.com"
+          git add test-out; git commit -q -m "Fade test output [skip ci]"; git push origin HEAD:fade-test
