@@ -115,17 +115,37 @@ async function loadKp(){try{var r=await fetch('https://services.swpc.noaa.gov/pr
       t=Date.parse(String(t).replace(' ','T')+(/Z|[+-]\d\d:?\d\d$/.test(String(t))?'':'Z'));k=+k;if(isFinite(t)&&t>=cut&&isFinite(k))v.push(k);});
     KP24=v.length?Math.max.apply(null,v):null;console.log('Kp (24 h max): '+KP24);}
   catch(e){KP24=null;console.log('Kp unavailable: '+e.message);}}
-async function loadTides(){try{var r=await fetch(TIDE_URL),tj=await r.json();TST=(tj.stations||[]).map(x=>({id:x[0],name:x[1],lat:x[2],lon:x[3]}));/* Dec 22 2026: open-coast station per beach where the nearest one is inside a lagoon/sound/creek (same list the app uses) */TOV={};Object.keys(tj.beaches||{}).forEach(k=>{var b=tj.beaches[k];if(b&&b.id)TOV[k]={id:String(b.id),name:b.name,lat:+b.lat,lon:+b.lon};});console.log('Ocean-side tide overrides: '+Object.keys(TOV).length);}catch(e){TST=[];console.log('Tide stations unavailable');}
+/* Dec 29 2026: tides vanished at all 246 beaches on 5 runs (Dec 26-28) because one failed download of the station list (GitHub 503) skipped every beach, with no retry.
+   Now: the list is retried, each beach remembers its station, and each station's highs and lows are saved about 10 days ahead (they are predictions, so a saved copy is as good
+   as a new one). data/tide-saved.json: by = beach -> station, pred = station -> [minutes since 1970, H or L, feet]. */
+const TIDE_SAVE='data/tide-saved.json';let TSV={by:{},pred:{}},TLISTS={own:false,noaa:false},TNEW=0,TOLD=0;
+try{var tsv=JSON.parse(fs.readFileSync(TIDE_SAVE,'utf8'));if(tsv&&tsv.by&&tsv.pred)TSV=tsv;}catch(e){}
+function saveTides(){var cut=(Date.now()-3*864e5)/6e4,o={at:new Date().toISOString(),by:TSV.by,pred:{}},used={};Object.keys(TSV.by).forEach(k=>{used[TSV.by[k].id]=1;});
+  Object.keys(TSV.pred).sort().forEach(id=>{var p=TSV.pred[id];if((used[id]||p.keep)&&p.p.length&&p.p[p.p.length-1][0]>cut)o.pred[id]=p;});if(TNEW||!fs.existsSync(TIDE_SAVE))fs.writeFileSync(TIDE_SAVE,JSON.stringify(o));}
+/* the station a beach reads. If either station list didn't load this run, the beach keeps the station it had */
+function tideStation(s){var old=TSV.by[s[0]];if(!(TLISTS.own&&TLISTS.noaa)&&old)return old;
+  var x=TOV[s[0]]||near(TST,s[1],s[2],30,()=>true)||near(TSTX,s[1],s[2],30,()=>true)||near(TST.concat(TSTX),s[1],s[2],60,()=>true);
+  if(x&&TLISTS.own&&TLISTS.noaa&&(!old||old.id!==x.id)){TSV.by[s[0]]={id:String(x.id),name:x.name,lat:x.lat,lon:x.lon};TNEW++;}return x||old||null;}
+/* tide for one beach: its own station, or if that has nothing, the nearest other station within 60 km that does (marked with near:1) */
+async function tideFor(s,start,hrs){var a=tideStation(s);if(!a)return null;var t=await tideHi(a,start,hrs);if(t&&t.fall!=null)return t;
+  var C=Object.keys(TSV.by).map(k=>TSV.by[k]).concat(TST,TSTX),seen={};seen[a.id]=1;C=C.filter(x=>{if(seen[x.id])return false;seen[x.id]=1;return km(s[1],s[2],x.lat,x.lon)<=60;}).sort((x,y)=>km(s[1],s[2],x.lat,x.lon)-km(s[1],s[2],y.lat,y.lon)).slice(0,3);
+  for(var i=0;i<C.length;i++){var u=await tideHi(C[i],start,hrs);if(u&&u.fall!=null){u.near=1;console.log('Tide from a neighbour station: '+s[0]+' <- '+C[i].name);return u;}}return t;}
+async function loadTides(){try{var tj=await getJ(TIDE_URL);if(!(tj.stations||[]).length)throw new Error('empty list');TLISTS.own=true;TST=(tj.stations||[]).map(x=>({id:x[0],name:x[1],lat:x[2],lon:x[3]}));/* Dec 22 2026: open-coast station per beach where the nearest one is inside a lagoon/sound/creek (same list the app uses) */TOV={};Object.keys(tj.beaches||{}).forEach(k=>{var b=tj.beaches[k];if(b&&b.id)TOV[k]={id:String(b.id),name:b.name,lat:+b.lat,lon:+b.lon};});console.log('Ocean-side tide overrides: '+Object.keys(TOV).length);}catch(e){TST=[];console.log('Tide station list unavailable ('+e.message+'); beaches keep their saved stations ('+Object.keys(TSV.by).length+')');}
   /* fallback: tide-stations.json is Atlantic only, so the whole Gulf (and a few Atlantic spots) had no station and never got the tide bonus.
      A beach with no listed station within 30 km uses the nearest NOAA prediction station instead; beaches with a listed station keep it.
      Dec 13 2026: with neither within 30 km, the nearest station of either kind within 60 km (same rule as the app, so both show the same tide). */
   try{var g=await getJ('https://api.tidesandcurrents.noaa.gov/mdapi/prod/webapi/stations.json?type=tidepredictions',{'User-Agent':UA['User-Agent']},3),have={};TST.forEach(t=>{have[t.id]=1;});
     TSTX=(g.stations||[]).map(x=>({id:String(x.id),name:x.name,lat:+x.lat,lon:+x.lng})).filter(x=>!have[x.id]&&x.lat>=24&&x.lat<=45.5&&x.lon>=-98&&x.lon<=-66);
-    console.log('Tide stations: '+TST.length+' listed + '+TSTX.length+' NOAA fallback');}catch(e){TSTX=[];console.log('NOAA tide station list unavailable: '+e.message);}}
+    TLISTS.noaa=TSTX.length>0;console.log('Tide stations: '+TST.length+' listed + '+TSTX.length+' NOAA fallback');}catch(e){TSTX=[];console.log('NOAA tide station list unavailable: '+e.message);}}
 async function tideHi(st,startIso,hrs){var d=new Date(startIso),key=st.id+'_'+d.toISOString().slice(0,10);
-  if(!(key in TCACHE)){var bd=new Date(d.getTime()-6*36e5).toISOString().slice(0,10).replace(/-/g,'');
-    TCACHE[key]=getJ('https://api.tidesandcurrents.noaa.gov/api/prod/datagetter?product=predictions&interval=hilo&datum=MLLW&time_zone=gmt&units=english&format=json&application=SharkLeash&range=36&station='+st.id+'&begin_date='+bd,{'User-Agent':UA['User-Agent']},2)
-      .then(j=>(j.predictions||[]).map(p=>({t:Date.parse(p.t.replace(' ','T')+'Z'),type:p.type,v:+p.v}))).catch(()=>null);}
+  var W0=d.getTime(),W1=W0+(hrs||6)*36e5,covers=(L,a,b)=>L&&L.some(p=>p.t<=a)&&L.some(p=>p.t>=b),from=x=>x?x.p.map(p=>({t:p[0]*6e4,type:p[1],v:p[2]})):null;
+  if(!(key in TCACHE)){var sv=from(TSV.pred[st.id]);
+    if(covers(sv,W0,W1+2*864e5)){TOLD++;TCACHE[key]=Promise.resolve(sv);}
+    else{var bd=new Date(W0-30*36e5).toISOString().slice(0,10).replace(/-/g,'');
+      TCACHE[key]=getJ('https://api.tidesandcurrents.noaa.gov/api/prod/datagetter?product=predictions&interval=hilo&datum=MLLW&time_zone=gmt&units=english&format=json&application=SharkLeash&range=288&station='+st.id+'&begin_date='+bd,{'User-Agent':UA['User-Agent']},3)
+        .then(j=>{var L=(j.predictions||[]).map(p=>({t:Date.parse(p.t.replace(' ','T')+'Z'),type:p.type,v:+p.v}));if(!covers(L,W0,W1))throw new Error('no predictions');
+          TSV.pred[st.id]={p:L.map(p=>[Math.round(p.t/6e4),p.type,p.v])};TNEW++;return L;})
+        .catch(e=>{console.log('Tide lookup failed at '+st.id+' ('+e.message+')'+(covers(sv,W0,W1)?', using the saved copy':''));return covers(sv,W0,W1)?sv:null;});}}
   var P=await TCACHE[key];if(!P)return null;var t0=d.getTime(),t1=t0+(hrs||6)*36e5;
   var hi=P.find(p=>p.type==='H'&&p.t>=t0&&p.t<=t1);
   /* Dec 13 2026: share of the window hours with the tide going out (last high/low before that hour was a high) */
@@ -214,11 +234,21 @@ function near(list,lat,lon,maxKm,ok){var b=null,bd=1e9;list.forEach(p=>{if(!ok(p
 /* morning runs: 4-8 AM Eastern (the 5 and 7 AM runs in winter, 4, 6 and 8 AM in summer) */
 const AM_RUN=(function(){var h=hourNY(new Date());return h>=4&&h<=8;})()||process.env.AM_RUN==='1';
 let PTS={};try{PTS=JSON.parse(fs.readFileSync('data/points.json','utf8'));}catch(e){}
+function gridP(g,tz,n){var V={},H=36e5,D16=['N','NNE','NE','ENE','E','ESE','SE','SSE','S','SSW','SW','WSW','W','WNW','NW','NNW'];
+["windSpeed","windDirection","temperature","skyCover","probabilityOfPrecipitation","weather"].forEach(function(k){var o=V[k]={};((g[k]&&g[k].values)||[]).forEach(function(v){var a=v.validTime.split('/'),m=/P(?:(\d+)D)?(?:T(?:(\d+)H)?)?/.exec(a[1]||'')||[],t=Math.floor(Date.parse(a[0])/H),c=(+m[1]||0)*24+(+m[2]||0)||1;for(var i=0;i<c;i++)o[t+i]=v.value;});});
+var F=new Intl.DateTimeFormat('en-US',{timeZone:tz,hourCycle:'h23',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit'}),P=[],two=function(x){return ('0'+x).slice(-2);};
+var iso=function(ms){var p={};F.formatToParts(new Date(ms)).forEach(function(x){p[x.type]=x.value;});var h=+p.hour%24,o=Math.round((Date.UTC(+p.year,+p.month-1,+p.day,h,+p.minute,+p.second)-ms)/6e4),a=Math.abs(o);return p.year+'-'+p.month+'-'+p.day+'T'+two(h)+':'+p.minute+':'+p.second+(o<0?'-':'+')+two(Math.floor(a/60))+':'+two(a%60);};
+for(var t=Math.floor(Date.now()/H),e=t+(n||156);t<e;t++){var w=V.windSpeed[t],d=V.windDirection[t],c=V.temperature[t];if(w==null||d==null||c==null){if(P.length)break;continue;}
+var s=iso(t*H),hr=+s.slice(11,13),day=hr>=6&&hr<18,k=V.skyCover[t],pop=V.probabilityOfPrecipitation[t],wx=((V.weather[t]||[])[0]||{}).weather;if(pop==null)pop=null;
+var sky=wx&&pop>=15?(pop<55?'Chance ':'')+String(wx).replace(/_/g,' ').replace(/\b[a-z]/g,function(x){return x.toUpperCase();}):k==null?'':k<=12?(day?'Sunny':'Clear'):k<=37?(day?'Mostly Sunny':'Mostly Clear'):k<=62?(day?'Partly Sunny':'Partly Cloudy'):k<=87?'Mostly Cloudy':'Cloudy';
+P.push({startTime:s,endTime:iso((t+1)*H),isDaytime:day,temperature:Math.round(c*9/5+32),temperatureUnit:'F',windSpeed:Math.round(w/1.609344)+' mph',windDirection:D16[Math.round(d/22.5)%16],shortForecast:sky,probabilityOfPrecipitation:{value:pop}});}
+return P;}
 async function wind(s){var k=s[1]+','+s[2],h=PTS[k];
   if(!h){var j=await getJ('https://api.weather.gov/points/'+s[1].toFixed(4)+','+s[2].toFixed(4));h=j.properties.forecastHourly;PTS[k]=h;}
-  var f=await getJ(h),P=f.properties.periods,G=null;
+  /* Dec 29 2026: water-only NWS squares (8 beaches) have no hourly forecast, so they were scored with no wind: use that square's own raw numbers */
+  var P=null,G=null;try{P=(await getJ(h)).properties.periods;}catch(e){var gu=String(h).replace(/\/forecast\/hourly.*$/,''),pt=(await getJ('https://api.weather.gov/points/'+s[1].toFixed(4)+','+s[2].toFixed(4))).properties;P=gridP((await getJ(gu)).properties,pt.timeZone);if(!P.length)throw e;P.raw=1;console.log('Wind from the raw NWS square: '+s[0]);}
   try{var g=await getJ(String(h).replace(/\/forecast\/hourly.*$/,''),UA,2);G=g.properties&&g.properties.windGust&&g.properties.windGust.values||null;}catch(e){G=null;}
-  var ev=eveWin(P,s[1],s[2],G);if(AM_RUN)ev.am=win(P,5,11,false,undefined,G);return ev;}
+  var ev=eveWin(P,s[1],s[2],G);if(P.raw&&ev)ev.src='raw';if(AM_RUN)ev.am=win(P,5,11,false,undefined,G);return ev;}
 /* sunset for a calendar date (NOAA approximation, within a minute or two); returns epoch ms */
 function sunsetMs(y,m,d,lat,lon){var R=Math.PI/180,J=Date.UTC(y,m,d,12)/864e5+2440587.5,n=Math.round(J-2451545+0.0008-lon/360),
   Js=2451545+0.0009-lon/360+n,M=(357.5291+0.98560028*(Js-2451545))%360,C=1.9148*Math.sin(M*R)+0.02*Math.sin(2*M*R)+0.0003*Math.sin(3*M*R),L=(M+C+180+102.9372)%360,
@@ -406,12 +436,20 @@ if(require.main===module)(async function(){
   /* measured wind: nearest station within OBS_KM that is out to sea from the beach or right at it */
   {var nObs=0;SPOTS.forEach((s,k)=>{var fc=CLB[k]&&CLB[k].faces,o=near(OBS||[],s[1],s[2],OBS_KM,p=>seaward(s[1],s[2],fc,p));if(!o)return;
     if(W[k]){W[k]=withObs(W[k],o);if(W[k].used)nObs++;}if(AMW[k])AMW[k]=withObs(AMW[k],o);});console.log('Measured wind stronger than the forecast at '+nObs+' beaches');}
+  /* Dec 29 2026: a forecast lookup that fails for one run left the beach with no wind (31 beaches on one Dec 24 run). Stand-ins, in order: the wind this beach had for the same
+     evening on a run in the last 12 hours, then the nearest beach within 40 km. w.src says which ('saved' or 'neighbor'), so a stand-in is never mistaken for its own forecast. */
+  {var PB=null;try{PB=JSON.parse(fs.readFileSync('data/best-beaches.json','utf8'));}catch(e){}
+    var own=W.map(w=>!!w),ns=0,nn=0;SPOTS.forEach((s,k)=>{if(own[k])return;var S0=eveStart(s[1],s[2],Date.now()),pv=PB&&PB.beaches&&PB.beaches.find(b=>b.id===IDS[k]),pw=pv&&pv.w,at=pw&&(pw.asOf||PB.updated);
+      if(pw&&pw.src!=='neighbor'&&S0!=null&&Math.abs(Date.parse(pw.start)-S0)<=36e5&&Date.now()-Date.parse(at)<12*36e5){W[k]=Object.assign({},pw,{src:'saved',asOf:at});ns++;return;}
+      var b=-1,bd=40;SPOTS.forEach((q,j)=>{if(!own[j])return;var d=km(s[1],s[2],q[1],q[2]);if(d<bd){bd=d;b=j;}});if(b>=0){W[k]=Object.assign({},W[b],{src:'neighbor',from:SPOTS[b][0]});nn++;}});
+    if(ns+nn)console.log('Wind stand-ins: '+ns+' from the last run, '+nn+' from the nearest beach');}
   /* tides: one prediction call per station per night, shared by nearby beaches */
   var TD=new Array(SPOTS.length),j2=0,tN=0;
-  async function tworker(){while(j2<SPOTS.length){var k=j2++,s=SPOTS[k];if(!W[k]||!TST.length)continue;var st0=TOV[s[0]]||near(TST,s[1],s[2],30,()=>true)||near(TSTX,s[1],s[2],30,()=>true)||near(TST.concat(TSTX),s[1],s[2],60,()=>true);if(!st0)continue;
-    var had=Object.keys(TCACHE).length;try{TD[k]=await tideHi(st0,W[k].start);}catch(e){}if(Object.keys(TCACHE).length>had)await sleep(150);}}
+  async function tworker(){while(j2<SPOTS.length){var k=j2++,s=SPOTS[k];if(!W[k])continue;
+    var had=TNEW;try{TD[k]=await tideFor(s,W[k].start);}catch(e){console.log('Tide error at '+s[0]+': '+e.message);}if(TNEW>had)await sleep(150);}}
   await Promise.all([tworker(),tworker(),tworker(),tworker()]);TD.forEach(t=>{if(t)tN++;});
-  console.log('Tides: '+tN+' beaches, '+Object.keys(TCACHE).length+' station lookups; bait reports for '+Object.keys(BREP).length+' beaches');
+  try{saveTides();}catch(e){console.log('Tide copy not saved: '+e.message);}
+  console.log('Tides: '+tN+' beaches, '+Object.keys(TCACHE).length+' stations ('+TOLD+' from the saved copy); bait reports for '+Object.keys(BREP).length+' beaches');
   var nSkip=0,nSat=0,nTie=0;
   /* the ocean buoys our beaches read, and how far the satellite is off at each one */
   var USED=[];SPOTS.forEach((s,i)=>{var fc=CLB[i]&&CLB[i].faces,p=near(B,s[1],s[2],40,p=>p.wt!=null&&!isNaN(p.wt)&&!p.est&&seaward(s[1],s[2],fc,p));if(p&&USED.indexOf(p)<0)USED.push(p);});
@@ -464,8 +502,8 @@ if(require.main===module)(async function(){
    A first guess until morning trip reports show what matters. Writes data/best-mornings.json and the morning post images (data/post/am). */
 async function mornings(R,AMW,MO,BREP){
   var TA=new Array(SPOTS.length),j=0;
-  async function tw(){while(j<SPOTS.length){var k=j++,s=SPOTS[k];if(!AMW[k])continue;var st0=TOV[s[0]]||near(TST,s[1],s[2],30,()=>true)||near(TSTX,s[1],s[2],30,()=>true)||near(TST.concat(TSTX),s[1],s[2],60,()=>true);if(!st0)continue;
-    var had=Object.keys(TCACHE).length;try{TA[k]=await tideHi(st0,AMW[k].start,AMW[k].hrs);}catch(e){}if(Object.keys(TCACHE).length>had)await sleep(150);}}
+  async function tw(){while(j<SPOTS.length){var k=j++,s=SPOTS[k];if(!AMW[k])continue;
+    var had=TNEW;try{TA[k]=await tideFor(s,AMW[k].start,AMW[k].hrs);}catch(e){}if(TNEW>had)await sleep(150);}}
   await Promise.all([tw(),tw(),tw(),tw()]);
   var A=R.map((r,i)=>{var w=AMW[i];if(!w)return null;var s=SPOTS[i],sc=score(s,w,r.wv,r.wt,DEEP[i],MO,REG[i],TA[i],BREP[s[0]],r.wvOld?null:r.wp,r.wvOld?null:r.wd,CLB[i]&&CLB[i].faces);shadow('morning',s,w,sc,ww=>score(s,ww,r.wv,r.wt,DEEP[i],MO,REG[i],TA[i],BREP[s[0]],r.wvOld?null:r.wp,r.wvOld?null:r.wd,CLB[i]&&CLB[i].faces));
     return {name:r.name,id:r.id,lat:r.lat,lon:r.lon,w:w,wv:r.wv,wt:r.wt,d10:r.d10,dc:r.dc,score:Math.min(100,sc.tot),raw:sc.tot,parts:sc.b,sharks:sc.list,maybe:sc.maybe,release:sc.rel,bait:sc.bait,
@@ -494,7 +532,9 @@ function saveHistory(R){
   var q=v=>{v=v==null?'':String(v);return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;},rd=(v,n)=>v==null||isNaN(v)?'':(+v).toFixed(n);
   var H=['date','beach','score','raw','wind_mph','wind_dir','front','waves_ft','water_f','clarity','tide_high','pts_wind','pts_waves','pts_temp','pts_sharks','pts_bait','pts_deep','pts_front','pts_tide','sharks_running','bait_running','flagged','run_utc',
     'bait_src','bait_yes','bait_no','saved','beach_id','wind_gust','wind_used','pts_onshore','pts_tidewind','tide_fall',
-    'moon_illum','moon_phase','moon_dist_km','kp_24h'];
+    'moon_illum','moon_phase','moon_dist_km','kp_24h',
+    /* Dec 29 2026: where each reading came from, so a stand-in or a blank is never read as a real measurement later */
+    'wind_src','waves_src','water_src','tide_src'];
   fs.mkdirSync('data/history',{recursive:true});
   var f='data/history/'+day.slice(0,7)+'.csv',L=fs.existsSync(f)?fs.readFileSync(f,'utf8').split('\n'):[],oldN=L.length?csvSplit(L[0]).length:H.length;
   var have=L.slice(1).some(l=>l.slice(0,10)===day),late=hr>=17;
@@ -508,7 +548,8 @@ function saveHistory(R){
   var now=new Date().toISOString(),rows=R.map(r=>{var b=r.parts||{},c=r.baitRep||{};return [day,r.name,r.score,r.raw,r.w?r.w.avg:'',r.w?r.w.dir:'',r.w&&r.w.front?1:0,rd(r.wv,1),rd(r.wt,0),r.clarity?r.clarity.rating:'',r.tide&&r.tide.high?r.tide.high:'',
     b.wind,b.waves,b.temp,b.sharks,b.bait,b.deep,b.front,b.tide,(r.sharks||[]).join('; '),(r.bait||[]).map(x=>Array.isArray(x)?x[0]:x).join('; '),r.flag?1:0,now,
     bsrc(r),c.yes||0,c.no||0,late?'late':'window',r.id||'',r.w&&r.w.gust!=null?r.w.gust:'',r.w&&r.w.used?r.w.used:'forecast',b.onshore||0,b.tidewind||0,r.tide&&r.tide.fall!=null?r.tide.fall:'',
-    ...(mn=>[mn.illum,mn.phase,mn.distKm])(moonAt((r.w&&Date.parse(r.w.start)||Date.now())+3*36e5)),KP24==null?'':KP24].map(q).join(',');});
+    ...(mn=>[mn.illum,mn.phase,mn.distKm])(moonAt((r.w&&Date.parse(r.w.start)||Date.now())+3*36e5)),KP24==null?'':KP24,
+    !r.w?'none':r.w.src||'forecast',r.wv==null?'none':r.wvOld?'saved':r.wsrc||'',r.wt==null?'none':r.wtKind+(r.wtFrom?': '+r.wtFrom:''),!r.tide||r.tide.fall==null?'none':r.tide.near?'neighbor':'station'].map(q).join(',');});
   /* rows saved before these columns existed get blank cells for them, so every row lines up with the header */
   var pad=H.length>oldN?','.repeat(H.length-oldN):'';
   var keep=L.slice(1).filter(l=>l&&(keepDay||l.slice(0,10)!==day)).map(l=>l+pad);
