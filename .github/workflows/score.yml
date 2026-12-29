@@ -32,6 +32,9 @@ jobs:
         run: node neighbors.js
       - name: Water temp neighbour check (warning only, never changes a score)
         run: node tempcheck.js
+      - name: Hole check (missing, stand-in or frozen readings; warning only, never changes a score)
+        continue-on-error: true
+        run: node holes.js
       - name: Kalman filter shadow run (record keeping beside the sensor trains, never changes a score)
         continue-on-error: true
         timeout-minutes: 5
