@@ -1,6 +1,6 @@
 {
  "_readme": "Water temps far off their same-facing neighbours on other sensors (tempcheck.js). Warning only, never changes a score.",
- "updated": "2026-12-29T18:34:49.038Z",
+ "updated": "2026-12-29T18:36:49.692Z",
  "checked": 172,
  "cantCheck": [
   "sand-beach-acadia-me",
