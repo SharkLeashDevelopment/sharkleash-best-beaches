@@ -50,7 +50,7 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 /* angler reports (same Apps Script as the clarity buttons) and NOAA tide stations */
 const REPORT_URL='https://script.google.com/macros/s/AKfycbzO-9-krA8DIvmFRk1N-uIw6rYV1O75beHxxIi9IRthrOnoGBBSci6MONJU9apbPecACA/exec';
 const TIDE_URL='https://raw.githubusercontent.com/SharkLeashDevelopment/sharkleash-data/main/tide-stations.json';
-const NOFLY_MPH=25,NOFLY_CAP=40; /* evening average wind at or over this: "too windy to fly", total capped */
+const NOFLY_MPH=25,NOFLY_CAP=40,WIND_NET=20; /* evening average wind at or over this: "too windy to fly", total capped */
 /* Dec 13 2026: wind as it really blows. Average wind alone scored the Treasure Coast 95-98 on Dec 12 while Lake Worth Pier measured ESE 15 mph, gusts to 25.
    1) Gusts: NWS gridpoint windGust over the window. Scored wind = average + half the gap up to the gusts (16 avg / 28 gusts scores as 22).
    2) Measured wind: on runs from 8 hours before tonight's window to its end, the nearest station's measured wind and gusts (last 3 hours) are used
@@ -190,9 +190,9 @@ function withObs(w,o){if(!w||!o||!w.start)return w;var t0=Date.parse(w.start),no
       if(dif>DIRFIX_DEG){var vx=0,vy=0;H.forEach(h=>{var d=near.indexOf(h)>=0?o.dir:h.d;if(d==null)return;vx+=h.sp*Math.sin(d*Math.PI/180);vy+=h.sp*Math.cos(d*Math.PI/180);});
         if((vx||vy)&&!(o.avg>w.avg)){var nd=Math.round((Math.atan2(vx,vy)*180/Math.PI+360)%360);x.dirFix={shadow:true,hrs:near.length,measured:Math.round(o.dir),forecast:Math.round(fd),dirDeg:nd,dir:compass(nd)};}}}}
   /* Dec 29 2026: average the forecast and the measured wind (was: whichever is higher). Taking the higher one could only push the wind up, and it carried an afternoon
-     reading through the whole evening: 3.3 mph high at 14 open-beach gauges Dec 14-28; averaged, about half that. Safety net (David): when either one alone says too windy
-     to fly (25 mph average or 35 mph gusts), use the higher one. The direction still switches to the station when it reads stronger, as before. */
-  var big=o.avg>=NOFLY_MPH||w.avg>=NOFLY_MPH||(o.gust!=null&&o.gust>=NOFLY_GUST)||(w.gust!=null&&w.gust>=NOFLY_GUST);
+     reading through the whole evening: 3.3 mph high at 14 open-beach gauges Dec 14-28; averaged, about half that. Safety net (David, who has flown at 20: "once you go too much
+     over that, it goes downhill fast"): when either one alone is over 20 mph, or gusts reach 35, use the higher one. The direction still switches to the station when it reads stronger, as before. */
+  var big=Math.round(o.avg)>WIND_NET||w.avg>WIND_NET||(o.gust!=null&&o.gust>=NOFLY_GUST)||(w.gust!=null&&w.gust>=NOFLY_GUST);
   if(o.avg>w.avg){x.dirDeg=o.dir==null?w.dirDeg:Math.round(o.dir);if(x.dirDeg!=null)x.dir=compass(x.dirDeg);}
   x.avg=Math.round(big?Math.max(o.avg,w.avg):(o.avg+w.avg)/2);
   /* NWS leaves the gust out when it's close to the average wind, so a missing one counts as the forecast average */
