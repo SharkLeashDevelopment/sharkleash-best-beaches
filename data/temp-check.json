@@ -1,7 +1,7 @@
 {
  "_readme": "Water temps far off their same-facing neighbours on other sensors (tempcheck.js). Warning only, never changes a score.",
- "updated": "2026-12-29T12:19:47.052Z",
- "checked": 160,
+ "updated": "2026-12-29T14:08:59.638Z",
+ "checked": 162,
  "cantCheck": [
   "sand-beach-acadia-me",
   "reid-state-park-me",
@@ -63,8 +63,6 @@
   "bonita-beach-fl",
   "naples-fl",
   "marco-island-fl",
-  "ship-island-ms",
-  "cat-island-ms",
   "bay-st-louis-ms",
   "pass-christian-ms",
   "long-beach-ms",
@@ -96,19 +94,19 @@
    "beach": "Bahia Honda, FL",
    "f": 79.1,
    "source": "satellite",
-   "expected": 67.7,
-   "off": 11.4,
+   "expected": 67.5,
+   "off": 11.6,
    "neighbors": [
     {
      "beach": "Marathon, FL",
      "source": "buoy VCAF1",
-     "f": 66.9,
+     "f": 66.7,
      "mi": 12
     },
     {
      "beach": "Key West, FL",
      "source": "buoy KYWF1",
-     "f": 70,
+     "f": 69.6,
      "mi": 33
     }
    ],
@@ -117,10 +115,10 @@
   {
    "id": "marathon-fl",
    "beach": "Marathon, FL",
-   "f": 66.9,
+   "f": 66.7,
    "source": "buoy VCAF1",
-   "expected": 77.2,
-   "off": -10.3,
+   "expected": 77.1,
+   "off": -10.4,
    "neighbors": [
     {
      "beach": "Bahia Honda, FL",
@@ -131,7 +129,7 @@
     {
      "beach": "Key West, FL",
      "source": "buoy KYWF1",
-     "f": 70,
+     "f": 69.6,
      "mi": 46
     }
    ],
@@ -154,7 +152,7 @@
     {
      "beach": "Jupiter Inlet, FL",
      "source": "buoy LKWF1",
-     "f": 75,
+     "f": 75.2,
      "mi": 19
     },
     {
@@ -169,10 +167,10 @@
   {
    "id": "buxton-nc",
    "beach": "Buxton, NC",
-   "f": 69.8,
+   "f": 69.6,
    "source": "buoy 41120",
-   "expected": 61.8,
-   "off": 8,
+   "expected": 61.7,
+   "off": 7.9,
    "neighbors": [
     {
      "beach": "Avon, NC",
@@ -183,7 +181,7 @@
     {
      "beach": "Rodanthe, NC",
      "source": "buoy 44095",
-     "f": 59,
+     "f": 58.6,
      "mi": 23
     }
    ],
@@ -194,13 +192,13 @@
    "beach": "Hobe Sound Beach, FL",
    "f": 80,
    "source": "satellite",
-   "expected": 72.8,
-   "off": 7.2,
+   "expected": 72.9,
+   "off": 7.1,
    "neighbors": [
     {
      "beach": "Jupiter Inlet, FL",
      "source": "buoy LKWF1",
-     "f": 75,
+     "f": 75.2,
      "mi": 8
     },
     {
@@ -212,7 +210,7 @@
     {
      "beach": "Pompano Beach, FL",
      "source": "buoy 41122",
-     "f": 76.1,
+     "f": 75.9,
      "mi": 57
     },
     {
@@ -229,8 +227,8 @@
    "beach": "Boca Grande, FL",
    "f": 71.5,
    "source": "satellite",
-   "expected": 65.5,
-   "off": 6,
+   "expected": 65.4,
+   "off": 6.1,
    "neighbors": [
     {
      "beach": "Siesta Key, FL",
@@ -241,19 +239,48 @@
     {
      "beach": "Longboat Key, FL",
      "source": "buoy 42098",
-     "f": 63.3,
+     "f": 63.1,
      "mi": 50
     }
    ],
    "since": "2026-12-28T20:38:40.743Z"
   },
   {
+   "id": "clearwater-beach-fl",
+   "beach": "Clearwater Beach, FL",
+   "f": 58.6,
+   "source": "buoy CWBF1",
+   "expected": 64.1,
+   "off": -5.5,
+   "neighbors": [
+    {
+     "beach": "Belleair Shore, FL",
+     "source": "buoy 42098",
+     "f": 63.1,
+     "mi": 4
+    },
+    {
+     "beach": "Honeymoon Island, FL",
+     "source": "satellite",
+     "f": 65.3,
+     "mi": 6
+    },
+    {
+     "beach": "Lido Key, FL",
+     "source": "buoy 42013",
+     "f": 67.3,
+     "mi": 49
+    }
+   ],
+   "since": "2026-12-29T10:08:56.278Z"
+  },
+  {
    "id": "manasota-key-fl",
    "beach": "Manasota Key, FL",
    "f": 70.8,
    "source": "satellite",
-   "expected": 65.6,
-   "off": 5.2,
+   "expected": 65.5,
+   "off": 5.3,
    "neighbors": [
     {
      "beach": "Siesta Key, FL",
@@ -264,8 +291,31 @@
     {
      "beach": "Longboat Key, FL",
      "source": "buoy 42098",
-     "f": 63.3,
+     "f": 63.1,
      "mi": 37
+    }
+   ],
+   "since": "2026-12-28T20:38:40.743Z"
+  },
+  {
+   "id": "madeira-beach-fl",
+   "beach": "Madeira Beach, FL",
+   "f": 63.1,
+   "source": "buoy 42098",
+   "expected": 68.3,
+   "off": -5.2,
+   "neighbors": [
+    {
+     "beach": "Lido Key, FL",
+     "source": "buoy 42013",
+     "f": 67.3,
+     "mi": 37
+    },
+    {
+     "beach": "Turtle Beach, FL",
+     "source": "satellite",
+     "f": 69.6,
+     "mi": 44
     }
    ],
    "since": "2026-12-28T20:38:40.743Z"
@@ -294,53 +344,24 @@
    "since": "2026-12-29T10:08:56.278Z"
   },
   {
-   "id": "clearwater-beach-fl",
-   "beach": "Clearwater Beach, FL",
-   "f": 59.2,
-   "source": "buoy CWBF1",
-   "expected": 64.2,
-   "off": -5,
-   "neighbors": [
-    {
-     "beach": "Belleair Shore, FL",
-     "source": "buoy 42098",
-     "f": 63.3,
-     "mi": 4
-    },
-    {
-     "beach": "Honeymoon Island, FL",
-     "source": "satellite",
-     "f": 65.3,
-     "mi": 6
-    },
-    {
-     "beach": "Lido Key, FL",
-     "source": "buoy 42013",
-     "f": 67.3,
-     "mi": 49
-    }
-   ],
-   "since": "2026-12-29T10:08:56.278Z"
-  },
-  {
-   "id": "madeira-beach-fl",
-   "beach": "Madeira Beach, FL",
-   "f": 63.3,
+   "id": "longboat-key-fl",
+   "beach": "Longboat Key, FL",
+   "f": 63.1,
    "source": "buoy 42098",
-   "expected": 68.3,
+   "expected": 68.1,
    "off": -5,
    "neighbors": [
     {
      "beach": "Lido Key, FL",
      "source": "buoy 42013",
      "f": 67.3,
-     "mi": 37
+     "mi": 7
     },
     {
      "beach": "Turtle Beach, FL",
      "source": "satellite",
      "f": 69.6,
-     "mi": 44
+     "mi": 14
     }
    ],
    "since": "2026-12-28T20:38:40.743Z"
@@ -392,29 +413,6 @@
    "since": "2026-12-29T10:08:56.278Z"
   },
   {
-   "id": "longboat-key-fl",
-   "beach": "Longboat Key, FL",
-   "f": 63.3,
-   "source": "buoy 42098",
-   "expected": 68.1,
-   "off": -4.8,
-   "neighbors": [
-    {
-     "beach": "Lido Key, FL",
-     "source": "buoy 42013",
-     "f": 67.3,
-     "mi": 7
-    },
-    {
-     "beach": "Turtle Beach, FL",
-     "source": "satellite",
-     "f": 69.6,
-     "mi": 14
-    }
-   ],
-   "since": "2026-12-28T20:38:40.743Z"
-  },
-  {
    "id": "venice-fl",
    "beach": "Venice, FL",
    "f": 69.9,
@@ -431,11 +429,57 @@
     {
      "beach": "Longboat Key, FL",
      "source": "buoy 42098",
-     "f": 63.3,
+     "f": 63.1,
      "mi": 25
     }
    ],
    "since": "2026-12-29T12:08:59.720Z"
+  },
+  {
+   "id": "buckroe-beach-va",
+   "beach": "Buckroe Beach, VA",
+   "f": 49.8,
+   "source": "buoy 44087",
+   "expected": 53.8,
+   "off": -4,
+   "neighbors": [
+    {
+     "beach": "Virginia Beach Oceanfront, VA",
+     "source": "buoy 44099",
+     "f": 53.8,
+     "mi": 22
+    },
+    {
+     "beach": "Corolla, NC",
+     "source": "buoy 44056",
+     "f": 53.8,
+     "mi": 52
+    }
+   ],
+   "since": "2026-12-29T14:08:59.638Z"
+  },
+  {
+   "id": "ocean-view-norfolk-va",
+   "beach": "Ocean View (Norfolk), VA",
+   "f": 49.8,
+   "source": "buoy 44087",
+   "expected": 53.8,
+   "off": -4,
+   "neighbors": [
+    {
+     "beach": "False Cape, VA",
+     "source": "buoy 44099",
+     "f": 53.8,
+     "mi": 33
+    },
+    {
+     "beach": "Corolla, NC",
+     "source": "buoy 44056",
+     "f": 53.8,
+     "mi": 46
+    }
+   ],
+   "since": "2026-12-29T14:08:59.638Z"
   }
  ]
 }
