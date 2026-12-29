@@ -1,0 +1,19 @@
+name: Wind check (no live changes)
+on:
+  push:
+    branches: [windcheck-test]
+permissions:
+  contents: write
+jobs:
+  t:
+    if: github.ref == 'refs/heads/windcheck-test'
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '24' }
+      - run: |
+          mkdir -p test-out; node windcheck.js > test-out/wc.log 2>&1; echo "exit $?" >> test-out/wc.log
+          git config user.name "sharkleash-bot"; git config user.email "actions@users.noreply.github.com"
+          git add test-out; git commit -q -m "Wind check output [skip ci]"; git push origin HEAD:windcheck-test
