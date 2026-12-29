@@ -1,0 +1,31 @@
+name: Wind average test (no live changes)
+on:
+  push:
+    branches: [windavg-test]
+permissions:
+  contents: write
+jobs:
+  t:
+    if: github.ref == 'refs/heads/windavg-test'
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '24' }
+      - run: npm install --no-save --no-audit --no-fund @napi-rs/canvas
+      - name: Same inputs, live code then wind-average code
+        env: { AM_RUN: '1' }
+        run: |
+          mkdir -p /tmp/o; cp -r data /tmp/data0; cp score.js /tmp/score.new.js
+          cp score.live.js score.js; S=$(date +%s); node score.js > /tmp/o/live.log 2>&1; echo "exit $? secs $(( $(date +%s)-S ))" >> /tmp/o/live.log
+          cp data/best-beaches.json /tmp/o/live.json; cp data/best-mornings.json /tmp/o/live.am.json
+          rm -rf data; cp -r /tmp/data0 data; cp /tmp/score.new.js score.js; S=$(date +%s)
+          node score.js > /tmp/o/new.log 2>&1; echo "exit $? secs $(( $(date +%s)-S ))" >> /tmp/o/new.log
+          cp data/best-beaches.json /tmp/o/new.json; cp data/best-mornings.json /tmp/o/new.am.json; git status --short data | grep -v post | head -40 > /tmp/o/new.files
+          node neighbors.js >> /tmp/o/new.log 2>&1; echo "neighbors $?" >> /tmp/o/new.log
+          node tempcheck.js >> /tmp/o/new.log 2>&1; echo "tempcheck $?" >> /tmp/o/new.log
+          node beachpages.js /tmp/site >> /tmp/o/new.log 2>&1; echo "pages $?" >> /tmp/o/new.log
+          git checkout -q -- .; mkdir -p test-out; cp /tmp/o/* test-out/
+          git config user.name "sharkleash-bot"; git config user.email "actions@users.noreply.github.com"
+          git add test-out; git commit -q -m "Wind average output [skip ci]"; git push origin HEAD:windavg-test

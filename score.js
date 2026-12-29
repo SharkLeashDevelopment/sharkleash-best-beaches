@@ -189,8 +189,15 @@ function withObs(w,o){if(!w||!o||!w.start)return w;var t0=Date.parse(w.start),no
     if(near.length){var fd=near[0].d,dif=Math.abs(o.dir-fd)%360;if(dif>180)dif=360-dif;
       if(dif>DIRFIX_DEG){var vx=0,vy=0;H.forEach(h=>{var d=near.indexOf(h)>=0?o.dir:h.d;if(d==null)return;vx+=h.sp*Math.sin(d*Math.PI/180);vy+=h.sp*Math.cos(d*Math.PI/180);});
         if((vx||vy)&&!(o.avg>w.avg)){var nd=Math.round((Math.atan2(vx,vy)*180/Math.PI+360)%360);x.dirFix={shadow:true,hrs:near.length,measured:Math.round(o.dir),forecast:Math.round(fd),dirDeg:nd,dir:compass(nd)};}}}}
-  if(o.avg>w.avg){x.avg=Math.round(o.avg);x.dirDeg=o.dir==null?w.dirDeg:Math.round(o.dir);if(x.dirDeg!=null)x.dir=compass(x.dirDeg);x.used='measured';}
-  if(o.gust!=null&&(w.gust==null||o.gust>w.gust)){x.gust=Math.round(o.gust);x.used='measured';}
+  /* Dec 29 2026: average the forecast and the measured wind (was: whichever is higher). Taking the higher one could only push the wind up, and it carried an afternoon
+     reading through the whole evening: 3.3 mph high at 14 open-beach gauges Dec 14-28; averaged, about half that. Safety net (David): when either one alone says too windy
+     to fly (25 mph average or 35 mph gusts), use the higher one. The direction still switches to the station when it reads stronger, as before. */
+  var big=o.avg>=NOFLY_MPH||w.avg>=NOFLY_MPH||(o.gust!=null&&o.gust>=NOFLY_GUST)||(w.gust!=null&&w.gust>=NOFLY_GUST);
+  if(o.avg>w.avg){x.dirDeg=o.dir==null?w.dirDeg:Math.round(o.dir);if(x.dirDeg!=null)x.dir=compass(x.dirDeg);}
+  x.avg=Math.round(big?Math.max(o.avg,w.avg):(o.avg+w.avg)/2);
+  /* NWS leaves the gust out when it's close to the average wind, so a missing one counts as the forecast average */
+  if(o.gust!=null){var fg=w.gust==null?w.avg:w.gust;x.gust=Math.round(big?Math.max(o.gust,fg):(o.gust+fg)/2);if(x.gust<=x.avg)x.gust=null;}
+  x.fc={avg:w.avg,gust:w.gust};x.used=big?'higher':'average';
   return x;}
 async function ndbcLatest(){try{var r=await fetch('https://www.ndbc.noaa.gov/data/latest_obs/latest_obs.txt',{headers:{'User-Agent':UA['User-Agent']},signal:AbortSignal.timeout(45000)});if(!r.ok)throw new Error('HTTP '+r.status);
   var L=(await r.text()).split('\n'),h=L[0].replace('#','').trim().split(/\s+/),iA=h.indexOf('LAT'),iO=h.indexOf('LON'),iW=h.indexOf('WVHT'),iP=h.indexOf('DPD'),iD=h.indexOf('MWD'),iT=h.indexOf('WTMP'),n=v=>v==null||v==='MM'?null:+v;
@@ -437,7 +444,7 @@ if(require.main===module)(async function(){
   await Promise.all([worker(),worker(),worker(),worker()]);
   /* measured wind: nearest station within OBS_KM that is out to sea from the beach or right at it */
   {var nObs=0;SPOTS.forEach((s,k)=>{var fc=CLB[k]&&CLB[k].faces,o=near(OBS||[],s[1],s[2],OBS_KM,p=>seaward(s[1],s[2],fc,p));if(!o)return;
-    if(W[k]){W[k]=withObs(W[k],o);if(W[k].used)nObs++;}if(AMW[k])AMW[k]=withObs(AMW[k],o);});console.log('Measured wind stronger than the forecast at '+nObs+' beaches');}
+    if(W[k]){W[k]=withObs(W[k],o);if(W[k].used)nObs++;}if(AMW[k])AMW[k]=withObs(AMW[k],o);});console.log('Measured wind averaged with the forecast at '+nObs+' beaches');}
   /* Dec 29 2026: a forecast lookup that fails for one run left the beach with no wind (31 beaches on one Dec 24 run). Stand-ins, in order: the wind this beach had for the same
      evening on a run in the last 12 hours, then the nearest beach within 40 km. w.src says which ('saved' or 'neighbor'), so a stand-in is never mistaken for its own forecast. */
   {var PB=null;try{PB=JSON.parse(fs.readFileSync('data/best-beaches.json','utf8'));}catch(e){}
