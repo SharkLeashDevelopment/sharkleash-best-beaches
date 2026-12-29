@@ -80,6 +80,9 @@ function gridAt(vals,t){if(!vals)return null;for(var i=0;i<vals.length;i++){var 
 /* Dec 17 2026 (David): the score is the chance of catching a shark, any shark that can bite a shark rig, protected or not. White sharks count too. */
 const TARGETS=['bt','sp','bu','ti','le','gh','sh','sb','st','nu','du','wh'],TARGETS_1204=['bt','sp','bu','ti','le','gh','sh','sb','st','nu'],NOTARGET_CAP=50;
 const PREF={ti:[75,84]};var OLDF=false;
+/* Dec 29 2026 (David): no hard edge on a shark's water temp range. Its share fades on an S-curve: half strength right at the listed limit, under 10% (about 2.2F past it) counts as not there. */
+const FADE_S=1,FADE_SHOW=0.5,FADE_MIN=0.1;var NOFADE=false; /* NOFADE = the hard-edge formula, only for converting saved nights */
+function fadeF(wt,t){if(wt==null)return 1;return 1/(1+Math.exp(-(wt-t[0])/FADE_S))*1/(1+Math.exp((wt-t[1])/FADE_S));}
 function prefF(code,wt,t){var p=PREF[code];if(OLDF||!p||wt==null||(wt>=p[0]&&wt<=p[1]))return 1;
   return wt<p[0]?1-0.5*Math.min(1,(p[0]-wt)/Math.max(1,p[0]-t[0])):1-0.5*Math.min(1,(wt-p[1])/Math.max(1,t[1]-p[1]));}
 /* "Bait showing tonight?" reports from the last 24 h: {"Name, ST":{counts:{yes,no},trusted}} */
@@ -267,7 +270,7 @@ function score(s,w,wv,wt,dp,MO,rk,tide,brep,wp,wd,faces){var b={};rk=rk||st(s);
   if(we!=null&&wp>0&&wp<5&&we>=2&&b.waves>0)b.waves=Math.max(0,b.waves-2);
   b.temp=wt==null?4:(wt>=66&&wt<=82)?10:Math.max(0,Math.round(10-(wt<66?66-wt:wt-82))); /* Dec 4 2026: temp 10 (was 20) */
   /* every species in its water temp range: common/peak (2-3) in list, peak first; occasional (1) in maybe; protected ones in rel */
-  var sum=0,tgt=0,got=[],prot=PROT_ALL.concat(PROT_ST[st(s)]||[]);(SPM[rk]||[]).forEach((r,ix)=>{var l=lv(r[0],s,MO,rk),sp=SPX[r[0]];if(!l||!sp)return;var fit=wt==null||(wt>=sp.t[0]&&wt<=sp.t[1]);if(!fit)return;if((OLDF?TARGETS_1204:TARGETS).indexOf(r[0])>=0){sum+=(l===3?3:l===2?2:0.5)*prefF(r[0],wt,sp.t);tgt=1;}got.push({n:sp.n,l:l,ix:ix,p:prot.indexOf(r[0])>=0});});
+  var sum=0,tgt=0,got=[],prot=PROT_ALL.concat(PROT_ST[st(s)]||[]);(SPM[rk]||[]).forEach((r,ix)=>{var l=lv(r[0],s,MO,rk),sp=SPX[r[0]];if(!l||!sp)return;var ff=OLDF||NOFADE?(wt==null||(wt>=sp.t[0]&&wt<=sp.t[1])?1:0):fadeF(wt,sp.t);if(ff<FADE_MIN)return;if((OLDF?TARGETS_1204:TARGETS).indexOf(r[0])>=0){sum+=(l===3?3:l===2?2:0.5)*prefF(r[0],wt,sp.t)*ff;tgt=Math.max(tgt,ff);}if(ff>=FADE_SHOW||OLDF||NOFADE)got.push({n:sp.n,l:l,ix:ix,p:prot.indexOf(r[0])>=0});});
   got.sort((a,b)=>b.l-a.l||a.ix-b.ix);var list=got.filter(g=>g.l>=2).map(g=>g.n),maybe=got.filter(g=>g.l===1).map(g=>g.n),rel=got.filter(g=>g.p).map(g=>g.n);
   /* bait running (baitByRegion): sharks 25 + bait 10 when bait data exists, else sharks 35 (targets only, full at a sum of 8). Bait is scaled by the temp score, so bait in cold water adds little. */
   var bt=BAIT[rk]||BAIT[st(s)],bsum=0,blist=[];
@@ -290,7 +293,7 @@ function score(s,w,wv,wt,dp,MO,rk,tide,brep,wp,wd,faces){var b={};rk=rk||st(s);
   /* Dec 23 2026 (David): the hard 6 ft cliff became a slope. A few tenths of buoy noise dropped close beaches ~35 points
      (Vero 6.2 ft = 40, Melbourne 5.9 ft = 75). The cap now eases from 100 at 5.5 ft to 40 at 6.5 ft (the wall). rough=1 only when it bites. */
   if(we!=null&&we>ROUGH_START){var rc=we>=ROUGH_FT?ROUGH_CAP:Math.round(100-(100-ROUGH_CAP)*(we-ROUGH_START)/(ROUGH_FT-ROUGH_START));if(rc<tot){b.rough=1;tot=rc;}}
-  if(!tgt){b.notarget=1;tot=Math.min(tot,NOTARGET_CAP);}
+  if(!tgt)b.notarget=1;if(tgt<1&&tot>NOTARGET_CAP)tot=Math.round(NOTARGET_CAP+(tot-NOTARGET_CAP)*tgt); /* the no-target cap fades with the best target shark's share, so a sliver of one shark can't lift it */
   /* Dec 23 2026 (David): one wave number everywhere. wvb = the height the score actually uses (buoy or model, adjusted for swell direction vs the beach and long period). The app's Waves card and tag show it. */
   return {b:b,tot:tot,we:we,list:list,maybe:maybe,rel:rel,bait:blist.map(x=>[x.n,x.l])};}
 /* One-time migration (Dec 4 2026 target-shark gate): re-scores every data/past/<beach>.json night on the new formula.
@@ -331,6 +334,22 @@ function pastMigrate(){if(!fs.existsSync('data/past'))return;var files=0,nights=
     var s=SPOTS[i],rk=REG[i];Object.keys(p.days).forEach(d=>{if(pastConv(p.days[d],d,s,rk))nights++;});
     p.formula='2026-12-04';p.fix1204=1;fs.writeFileSync(pf,JSON.stringify(p));files++;});
   if(files)console.log('Past files re-scored on the Dec 4 formula: '+files+' beaches, '+nights+' nights');}
+/* Convert saved nights to the temperature fade: swap that night's shark points for the faded ones, then the caps. Files done carry fade = the day it ran.
+   A night sitting at a cap hides its raw score, so it is rebuilt from its saved wind, surf, water temp and tide. */
+function convFade(v,d,i){if(!v||v[0]==null||v[4]==null)return 0;var MO=+d.slice(5,7)-1,wt=v[4],s=SPOTS[i],rk=REG[i],w=v[1]==null?null:{avg:v[1]};
+  var parts=()=>score(s,{avg:8},null,wt,null,MO,rk,null,null),full=()=>score(s,w,v[3],wt,DEEP[i],MO,rk,{high:!!v[5]},null).tot;
+  /* water temps are saved as whole degrees, so 67.5 reads 68. Of the temps that round to the saved one, use the one whose hard-edge score comes closest to what was saved. */
+  if(wt===Math.round(wt)){var b0=null,w0=wt;NOFADE=true;[0,-0.25,0.25,-0.45,0.45].forEach(x=>{wt=w0+x;var e=Math.abs(full()-v[0]);if(b0===null||e<b0[0]-3)b0=[e,wt];});wt=b0[1];NOFADE=false;}
+  NOFADE=true;var zo=parts().b,fo=full();NOFADE=false;var zn=parts().b,fn=full();
+  if(zo.sharks===zn.sharks&&fo===fn)return 0;
+  var lim=v[1]!=null&&v[1]>=NOFLY_MPH?NOFLY_CAP:v[3]!=null&&v[3]>ROUGH_START?(v[3]>=ROUGH_FT?ROUGH_CAP:Math.round(100-(100-ROUGH_CAP)*(v[3]-ROUGH_START)/(ROUGH_FT-ROUGH_START))):1e3,t;
+  if((zo.notarget&&v[0]===NOTARGET_CAP)||v[0]===lim||(!zo.notarget&&zn.notarget))t=v[0]+(fn-fo);
+  else{t=v[0]-zo.sharks+zn.sharks;var g=0;(SPM[rk]||[]).forEach(r=>{var sp=SPX[r[0]];if(TARGETS.indexOf(r[0])>=0&&sp&&lv(r[0],s,MO,rk)){var f=fadeF(wt,sp.t);if(f>=FADE_MIN)g=Math.max(g,f);}});if(!zo.notarget&&t>NOTARGET_CAP)t=NOTARGET_CAP+(t-NOTARGET_CAP)*g;}
+  t=Math.max(0,Math.round(Math.min(t,Math.max(lim,v[0]))));var ch=t-v[0];v[0]=t;return ch;}
+function pastFade(today){if(!fs.existsSync('data/past'))return;var files=0,up=0,down=0;
+  IDS.forEach((id,i)=>{var pf='data/past/'+id+'.json';if(!fs.existsSync(pf))return;var p;try{p=JSON.parse(fs.readFileSync(pf,'utf8'));}catch(e){return;}if(p.formula!=='2026-12-04'||p.fade)return;
+    Object.keys(p.days).forEach(d=>{var c=convFade(p.days[d],d,i);if(c>0)up++;else if(c<0)down++;});p.fade=today;fs.writeFileSync(pf,JSON.stringify(p));files++;});
+  if(files)console.log('Past files converted to the temperature fade: '+files+' beaches, '+up+' nights up, '+down+' down');}
 /* Dec 22 2026 (David: "we want integrity"): 75 beaches read tides from a lagoon/sound/creek station; tide-stations.json "beaches" now names the
    ocean-side one (TOV). Re-check every saved night for those beaches: was there a high tide inside that night's evening window at the ocean station?
    A night that gains a high gets the +5 tide points, one that loses it drops 5, then the usual caps (saved nights keep the raw score, the page caps at 100). A night sitting at a cap (40 wind, 50 no-target)
@@ -366,6 +385,7 @@ if(require.main===module)(async function(){
   var MO=+new Intl.DateTimeFormat('en-US',{month:'numeric',timeZone:TZ}).format(new Date())-1;
   var [B,S,M,BREP,,OBS]=await Promise.all([buoys(),sat(),ww3(),baitReports(),loadTides(),windObs(),loadKp()]);
   try{await pastTide1222();}catch(e){console.log('Past tide fix skipped: '+e.message);}
+  try{pastFade(new Intl.DateTimeFormat('en-CA',{timeZone:TZ}).format(new Date()));}catch(e){console.log('Past fade skipped: '+e.message);}
   S=satKeep(S);
   /* Dec 28 2026: sensor trains (trains.js). A missing or suspect ocean sensor is stood in for by its own recent readings before the satellite is used. */
   var TRAINS=trains.load();{var elig=p=>p.wt!=null&&!isNaN(p.wt)&&SPOTS.some((s,i)=>Math.abs(s[1]-p.lat)<0.5&&km(s[1],s[2],p.lat,p.lon)<=40&&seaward(s[1],s[2],CLB[i]&&CLB[i].faces,p));
@@ -512,6 +532,8 @@ function pastAppend(day,R){
       if(p.formula&&d<FORMULA_FROM&&ix>=0)pastConv(p.days[d],d,SPOTS[ix],REG[ix]);
       /* rows saved before the Dec 7 switch (the day it ran included) are on the Dec 4 formula */
       if(p.f1207&&d<=p.f1207&&ix>=0)conv1207(p.days[d],d,ix);
+      /* rows saved before the fade went in are on the hard-edge formula. Put the fade live in the morning: that day's row is saved after noon */
+      if(p.fade&&d<p.fade&&ix>=0)convFade(p.days[d],d,ix);
       if(!p.liveFrom)p.liveFrom=d;p.to=d;add++;}
     /* today's row can change until 5 PM (a later afternoon run replaces it): keep the file in step */
     var m=month(day.slice(0,7)),row=m[day]&&m[day][r.name];
@@ -521,4 +543,4 @@ function pastAppend(day,R){
   console.log('Past files: '+files+' beaches updated, '+nights+' nights added or refreshed');
 }
 /* for the history backfill: same scorer, same tables */
-module.exports={score,applyShared,sunsetMs,seaward,near,km,st,waveEff,EVE_PRE,EVE_HRS,G:()=>({SPOTS,IDS,DEEP,REG,CLB,LBAN,PARK,PRIV,BAN})};
+module.exports={score,applyShared,sunsetMs,seaward,near,km,st,waveEff,EVE_PRE,EVE_HRS,convFade,setNoFade:x=>{NOFADE=x;},G:()=>({SPOTS,IDS,DEEP,REG,CLB,LBAN,PARK,PRIV,BAN})};
