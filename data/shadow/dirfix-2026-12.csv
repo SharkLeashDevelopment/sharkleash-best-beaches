@@ -961,3 +961,9 @@ run_utc,window,beach,score_live,score_with_fix,change,forecast_deg,measured_deg,
 2026-12-29T00:08:46.104Z,evening,"Boca Raton, FL",104,104,0,315,8,8,LKWF1,315,340,3,
 2026-12-29T00:08:46.104Z,evening,"Deerfield Beach, FL",103,104,1,315,8,8,LKWF1,315,340,3,
 2026-12-29T00:08:46.104Z,evening,TOP5,,,,,,,,,,,"live: Miami Beach, FL; Palm Beach, FL; Boca Raton, FL; Pompano Beach, FL; Fort Lauderdale, FL | with fix: Palm Beach, FL; Miami Beach, FL; Boca Raton, FL; Deerfield Beach, FL; Pompano Beach, FL"
+2026-12-29T00:57:45.515Z,evening,"Palm Beach, FL",104,105,1,315,360,8,LKWF1,315,337,3,
+2026-12-29T00:57:45.515Z,evening,"Lake Worth Beach, FL",102,102,0,315,360,8,LKWF1,315,336,3,
+2026-12-29T00:57:45.515Z,evening,"Delray Beach, FL",98,99,1,315,360,8,LKWF1,315,337,3,
+2026-12-29T00:57:45.515Z,evening,"Boca Raton, FL",104,104,0,315,360,8,LKWF1,315,337,3,
+2026-12-29T00:57:45.515Z,evening,"Deerfield Beach, FL",103,104,1,315,360,8,LKWF1,315,337,3,
+2026-12-29T00:57:45.515Z,evening,TOP5,,,,,,,,,,,"live: Stuart Beach, FL; Juno Beach, FL; Miami Beach, FL; Sebastian Inlet, FL; Jensen Beach, FL | with fix: Stuart Beach, FL; Juno Beach, FL; Palm Beach, FL; Miami Beach, FL; Sebastian Inlet, FL"
