@@ -73,7 +73,7 @@ function grade(runs, pos, hiddenToo) {                         // rows of [kind,
   const m = model(pos), z = runs.length - 1, now = runs[z].t, at = {}, rows = [], lastSeen = {};
   runs.slice(0, z).forEach((q, i) => { for (const id in q.r) lastSeen[id] = i; });
   const want = new Set(); if (hiddenToo) GAPS.forEach(g => { const a = runs.findIndex(q => q.t > now - (g + 0.5) * H); if (a > 0 && a <= z) { at[g] = a; want.add(a); } });
-  const back = Object.keys(runs[z].r).filter(id => id in lastSeen && now - runs[lastSeen[id]].t > REAL_H * H && now - runs[lastSeen[id]].t <= 96 * H), gone = Object.keys(lastSeen).filter(id => !(id in runs[z].r) && now - runs[lastSeen[id]].t <= 96 * H);
+  const back = Object.keys(runs[z].r).filter(id => id in lastSeen && lastSeen[id] < z - 1 /* missing while others reported, not just a gap between runs */ && now - runs[lastSeen[id]].t > REAL_H * H && now - runs[lastSeen[id]].t <= 96 * H), gone = Object.keys(lastSeen).filter(id => !(id in runs[z].r) && now - runs[lastSeen[id]].t <= 96 * H);
   back.concat(gone).forEach(id => want.add(lastSeen[id] + 1));
   const f = start(m), T = {}, snap = {};
   for (let i = 0; i <= z; i++) { if (want.has(i)) snap[i] = [copy(f), JSON.parse(JSON.stringify(T))]; if (i < z) { step(m, f, runs[i]); trains.apply(asStations(runs[i], pos), T, runs[i].t); } }
