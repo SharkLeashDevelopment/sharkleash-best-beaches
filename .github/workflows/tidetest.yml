@@ -1,0 +1,21 @@
+name: Tide station trial (no live changes)
+on: {push: {branches: [tidefix-test], paths: ['tide-new.json','.github/workflows/tidetest.yml']}}
+permissions: {contents: write}
+jobs:
+  t:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: '24'}
+      - run: npm install --no-save --no-audit --no-fund @napi-rs/canvas
+      - run: |
+          mkdir -p /tmp/o; cp -r . /tmp/a; cp -r . /tmp/b
+          (cd /tmp/a && node score.js > /tmp/o/a.log 2>&1) || true
+          (cd /tmp/b && TNEW_TEST=1 node score.js > /tmp/o/b.log 2>&1) || true
+          (cd /tmp/b && git status --porcelain > /tmp/o/b.changed)
+          for x in a b; do mkdir -p /tmp/o/$x; cp /tmp/$x/data/*.json /tmp/o/$x/ ; done
+          tar czf /tmp/o/pastb.tgz -C /tmp/b/data past
+          mkdir -p test-out; cp -r /tmp/o/* test-out/
+          git config user.name t; git config user.email t@users.noreply.github.com
+          git add -f test-out; git commit -qm "trial output"; git push
