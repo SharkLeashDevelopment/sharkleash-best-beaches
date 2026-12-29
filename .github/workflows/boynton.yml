@@ -1,0 +1,19 @@
+name: Boynton Beach measurements (no live changes)
+on:
+  push:
+    branches: [boynton-test]
+permissions:
+  contents: write
+jobs:
+  t:
+    if: github.ref == 'refs/heads/boynton-test'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '24' }
+      - run: node boynton.js
+      - run: |
+          git config user.name "sharkleash-bot"; git config user.email "actions@users.noreply.github.com"
+          git add test-out; git commit -q -m "Boynton output [skip ci]"; git push origin HEAD:boynton-test
