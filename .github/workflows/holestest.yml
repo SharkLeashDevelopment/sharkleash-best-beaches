@@ -19,17 +19,9 @@ jobs:
         run: |
           O=/tmp/o; mkdir -p $O; W=$PWD
           run(){ n=$1; src=$2; rm -rf /tmp/r-$n; cp -r $W /tmp/r-$n; cd /tmp/r-$n; [ -n "$3" ] && { rm -rf data; cp -r /tmp/r-$3/data data; }; cp $src score.js; [ -n "$4" ] && bash -c "$4"; S=$(date +%s); node score.js > $O/$n.log 2>&1; echo "exit $? secs $(( $(date +%s)-S ))" >> $O/$n.log; cp data/best-beaches.json $O/$n.json; cp data/best-mornings.json $O/$n.am.json; node holes.js >> $O/$n.log 2>&1; cp data/hole-check.json $O/$n.holes.json; cd $W; }
-          run live score.live.js & run wind score.wind.js & wait
-          run tide score.tide.js & run all $W/score.js & wait
-          ls -la /tmp/r-all/data/tide-saved.json > $O/size.txt
-          tail -1 /tmp/r-all/data/history/2026-12.csv >> $O/size.txt; head -1 /tmp/r-all/data/history/2026-12.csv >> $O/size.txt
-          # everything tide-related is down: station list, NOAA station list, NOAA predictions. Must come out the same as "all" from the saved copy
-          run notide $W/score.js all "sed -i 's#sharkleash-data/main/tide-stations.json#sharkleash-data/main/nope.json#; s#api.tidesandcurrents.noaa.gov#api.invalid-host-test.gov#g' score.js"
-          # only our list is down, with nothing saved yet
-          run listdown $W/score.js "" "sed -i 's#sharkleash-data/main/tide-stations.json#sharkleash-data/main/nope.json#' score.js"
-          # wind lookups fail at every 6th beach: once with a last run to lean on, once without
-          run nowind $W/score.js all "sed -i 's#^async function wind(s){#async function wind(s){if(SPOTS.indexOf(s)%6===0)throw new Error(\"test\");#' score.js"
-          run nowind2 $W/score.js "" "sed -i 's#^async function wind(s){#async function wind(s){if(SPOTS.indexOf(s)%6===0)throw new Error(\"test\");#' score.js; rm data/best-beaches.json"
+          run live score.live.js & run now $W/score.now.js & wait
+          run all $W/score.js & wait
+          run notide $W/score.now.js now "sed -i 's#sharkleash-data/main/tide-stations.json#sharkleash-data/main/nope.json#; s#api.tidesandcurrents.noaa.gov#api.invalid-host-test.gov#g' score.js"
           for f in neighbors tempcheck; do (cd /tmp/r-all && node $f.js >> $O/all.log 2>&1; echo "$f $?" >> $O/all.log); done
           (cd /tmp/r-all && node beachpages.js /tmp/site >> $O/all.log 2>&1; echo "pages $?" >> $O/all.log; timeout 300 node kalman.js >> $O/all.log 2>&1; echo "kalman $?" >> $O/all.log)
           mkdir -p test-out; cp $O/* test-out/

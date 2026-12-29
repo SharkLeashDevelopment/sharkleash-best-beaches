@@ -142,7 +142,9 @@ async function tideHi(st,startIso,hrs){var d=new Date(startIso),key=st.id+'_'+d.
   if(!(key in TCACHE)){var sv=from(TSV.pred[st.id]);
     if(covers(sv,W0,W1+2*864e5)){TOLD++;TCACHE[key]=Promise.resolve(sv);}
     else{var bd=new Date(W0-30*36e5).toISOString().slice(0,10).replace(/-/g,'');
-      TCACHE[key]=getJ('https://api.tidesandcurrents.noaa.gov/api/prod/datagetter?product=predictions&interval=hilo&datum=MLLW&time_zone=gmt&units=english&format=json&application=SharkLeash&range=288&station='+st.id+'&begin_date='+bd,{'User-Agent':UA['User-Agent']},3)
+      var ask=rg=>getJ('https://api.tidesandcurrents.noaa.gov/api/prod/datagetter?product=predictions&interval=hilo&datum=MLLW&time_zone=gmt&units=english&format=json&application=SharkLeash&range='+rg+'&station='+st.id+'&begin_date='+bd,{'User-Agent':UA['User-Agent']},3).then(j=>{if(!(j.predictions||[]).length)throw new Error(String(j.error&&j.error.message||'no predictions').slice(0,90));return j;});
+      /* NOAA now and then answers "no predictions" for a station that has them: ask again, then ask for fewer days */
+      TCACHE[key]=ask(288).catch(()=>sleep(1500).then(()=>ask(288))).catch(()=>sleep(1500).then(()=>ask(72)))
         .then(j=>{var L=(j.predictions||[]).map(p=>({t:Date.parse(p.t.replace(' ','T')+'Z'),type:p.type,v:+p.v}));if(!covers(L,W0,W1))throw new Error('no predictions');
           TSV.pred[st.id]={p:L.map(p=>[Math.round(p.t/6e4),p.type,p.v])};TNEW++;return L;})
         .catch(e=>{console.log('Tide lookup failed at '+st.id+' ('+e.message+')'+(covers(sv,W0,W1)?', using the saved copy':''));return covers(sv,W0,W1)?sv:null;});}}
