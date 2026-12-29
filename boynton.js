@@ -11,5 +11,5 @@ async function line(lat,lon,az,m,step){const n=Math.round(m/step)+1,a=az*Math.PI
  for(const[n,la,lo]of lines)out.T[n]={lat:la,lon:lo,step:8,v:await line(la,lo,90,n[0]==='b'?1700:1000,8)};
  out.nws=await J('https://api.weather.gov/points/26.5270,-80.0465',{Accept:'application/geo+json'});
  out.tidest=((await J('https://api.tidesandcurrents.noaa.gov/mdapi/prod/webapi/stations.json?type=tidepredictions'))||{stations:[]}).stations.filter(s=>Math.abs(s.lat-26.527)<.2&&Math.abs(s.lng+80.04)<.1).map(s=>[s.id,s.name,s.lat,s.lng]);
- fs.writeFileSync('test-out/boynton.json',JSON.stringify(out));
+ fs.mkdirSync('test-out',{recursive:true});fs.writeFileSync('test-out/boynton.json',JSON.stringify(out));
 })();
