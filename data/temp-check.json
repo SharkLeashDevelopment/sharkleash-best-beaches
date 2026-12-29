@@ -1,7 +1,7 @@
 {
  "_readme": "Water temps far off their same-facing neighbours on other sensors (tempcheck.js). Warning only, never changes a score.",
- "updated": "2026-12-29T14:54:20.873Z",
- "checked": 172,
+ "updated": "2026-12-29T15:04:31.428Z",
+ "checked": 168,
  "cantCheck": [
   "sand-beach-acadia-me",
   "reid-state-park-me",
@@ -57,6 +57,10 @@
   "bonita-beach-fl",
   "naples-fl",
   "marco-island-fl",
+  "bay-st-louis-ms",
+  "pass-christian-ms",
+  "long-beach-ms",
+  "biloxi-beach-ms",
   "grand-isle-la",
   "elmer-s-island-la",
   "fourchon-beach-la",
@@ -142,7 +146,7 @@
     {
      "beach": "Jupiter Inlet, FL",
      "source": "buoy LKWF1",
-     "f": 75.2,
+     "f": 74.8,
      "mi": 19
     },
     {
@@ -182,13 +186,13 @@
    "beach": "Hobe Sound Beach, FL",
    "f": 80,
    "source": "satellite",
-   "expected": 72.9,
-   "off": 7.1,
+   "expected": 72.7,
+   "off": 7.3,
    "neighbors": [
     {
      "beach": "Jupiter Inlet, FL",
      "source": "buoy LKWF1",
-     "f": 75.2,
+     "f": 74.8,
      "mi": 8
     },
     {
@@ -200,7 +204,7 @@
     {
      "beach": "Pompano Beach, FL",
      "source": "buoy 41122",
-     "f": 76.1,
+     "f": 75.9,
      "mi": 57
     },
     {
@@ -236,29 +240,6 @@
    "since": "2026-12-28T20:38:40.743Z"
   },
   {
-   "id": "biloxi-beach-ms",
-   "beach": "Biloxi beach, MS",
-   "f": 55.9,
-   "source": "buoy 42066",
-   "expected": 61.6,
-   "off": -5.7,
-   "neighbors": [
-    {
-     "beach": "Ship Island, MS",
-     "source": "satellite",
-     "f": 62,
-     "mi": 12
-    },
-    {
-     "beach": "Petit Bois Island, MS",
-     "source": "buoy 42357",
-     "f": 60.4,
-     "mi": 33
-    }
-   ],
-   "since": "2026-12-29T14:54:20.873Z"
-  },
-  {
    "id": "clearwater-beach-fl",
    "beach": "Clearwater Beach, FL",
    "f": 58.5,
@@ -286,29 +267,6 @@
     }
    ],
    "since": "2026-12-29T10:08:56.278Z"
-  },
-  {
-   "id": "bay-st-louis-ms",
-   "beach": "Bay St. Louis, MS",
-   "f": 52,
-   "source": "buoy WYCM6",
-   "expected": 57.5,
-   "off": -5.5,
-   "neighbors": [
-    {
-     "beach": "Pass Christian, MS",
-     "source": "buoy 42066",
-     "f": 55.9,
-     "mi": 5
-    },
-    {
-     "beach": "Cat Island, MS",
-     "source": "satellite",
-     "f": 62,
-     "mi": 15
-    }
-   ],
-   "since": "2026-12-29T14:54:20.873Z"
   },
   {
    "id": "manasota-key-fl",
@@ -378,6 +336,52 @@
     }
    ],
    "since": "2026-12-28T20:38:40.743Z"
+  },
+  {
+   "id": "fort-morgan-al",
+   "beach": "Fort Morgan, AL",
+   "f": 60.4,
+   "source": "buoy 42357",
+   "expected": 65.4,
+   "off": -5,
+   "neighbors": [
+    {
+     "beach": "Gulf Shores public beach, AL",
+     "source": "buoy 42012",
+     "f": 65.7,
+     "mi": 15
+    },
+    {
+     "beach": "Orange Beach, AL",
+     "source": "satellite",
+     "f": 64.8,
+     "mi": 26
+    }
+   ],
+   "since": "2026-12-29T15:04:31.428Z"
+  },
+  {
+   "id": "dauphin-island-al",
+   "beach": "Dauphin Island, AL",
+   "f": 60.4,
+   "source": "buoy 42357",
+   "expected": 65.3,
+   "off": -4.9,
+   "neighbors": [
+    {
+     "beach": "Gulf Shores public beach, AL",
+     "source": "buoy 42012",
+     "f": 65.7,
+     "mi": 22
+    },
+    {
+     "beach": "Orange Beach, AL",
+     "source": "satellite",
+     "f": 64.8,
+     "mi": 33
+    }
+   ],
+   "since": "2026-12-29T15:04:31.428Z"
   },
   {
    "id": "longboat-key-fl",
