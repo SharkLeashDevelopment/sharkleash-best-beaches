@@ -1,6 +1,6 @@
 {
  "_readme": "Water temps far off their same-facing neighbours on other sensors (tempcheck.js). Warning only, never changes a score.",
- "updated": "2026-12-29T18:36:49.692Z",
+ "updated": "2026-12-29T20:08:47.022Z",
  "checked": 172,
  "cantCheck": [
   "sand-beach-acadia-me",
@@ -9,6 +9,7 @@
   "higgins-beach-me",
   "race-point-ma",
   "sandy-neck-ma",
+  "chatham-ma",
   "great-point-nantucket-ma",
   "block-island-crescent-beach-ri",
   "silver-sands-ct",
@@ -25,7 +26,6 @@
   "garden-city-beach-south-sc",
   "huntington-beach-state-park-sc",
   "litchfield-beach-sc",
-  "tybee-island-ga",
   "st-simons-island-ga",
   "fort-lauderdale-fl",
   "hollywood-beach-fl",
@@ -84,8 +84,8 @@
    "beach": "Bahia Honda, FL",
    "f": 76.5,
    "source": "satellite",
-   "expected": 67.4,
-   "off": 9.1,
+   "expected": 67.3,
+   "off": 9.2,
    "neighbors": [
     {
      "beach": "Marathon, FL",
@@ -96,7 +96,7 @@
     {
      "beach": "Key West, FL",
      "source": "buoy KYWF1",
-     "f": 69.4,
+     "f": 69.3,
      "mi": 33
     }
    ],
@@ -119,11 +119,40 @@
     {
      "beach": "Key West, FL",
      "source": "buoy KYWF1",
-     "f": 69.4,
+     "f": 69.3,
      "mi": 46
     }
    ],
    "since": "2026-12-29T12:08:59.720Z"
+  },
+  {
+   "id": "stuart-beach-fl",
+   "beach": "Stuart Beach, FL",
+   "f": 78.5,
+   "source": "satellite",
+   "expected": 70.2,
+   "off": 8.3,
+   "neighbors": [
+    {
+     "beach": "Hutchinson Island, FL",
+     "source": "buoy 41114",
+     "f": 69.3,
+     "mi": 4
+    },
+    {
+     "beach": "Jupiter Inlet, FL",
+     "source": "buoy LKWF1",
+     "f": 74.8,
+     "mi": 19
+    },
+    {
+     "beach": "Sebastian Inlet, FL",
+     "source": "buoy 41068",
+     "f": 69.6,
+     "mi": 49
+    }
+   ],
+   "since": "2026-12-29T20:08:47.022Z"
   },
   {
    "id": "buxton-nc",
@@ -149,29 +178,75 @@
    "since": "2026-12-29T12:08:59.720Z"
   },
   {
+   "id": "boca-grande-fl",
+   "beach": "Boca Grande, FL",
+   "f": 70.1,
+   "source": "satellite",
+   "expected": 63.5,
+   "off": 6.6,
+   "neighbors": [
+    {
+     "beach": "Siesta Key, FL",
+     "source": "buoy 42013",
+     "f": 64.2,
+     "mi": 40
+    },
+    {
+     "beach": "Longboat Key, FL",
+     "source": "buoy 42098",
+     "f": 62.6,
+     "mi": 50
+    }
+   ],
+   "since": "2026-12-28T20:38:40.743Z"
+  },
+  {
+   "id": "manasota-key-fl",
+   "beach": "Manasota Key, FL",
+   "f": 69.8,
+   "source": "satellite",
+   "expected": 63.5,
+   "off": 6.3,
+   "neighbors": [
+    {
+     "beach": "Siesta Key, FL",
+     "source": "buoy 42013",
+     "f": 64.2,
+     "mi": 26
+    },
+    {
+     "beach": "Longboat Key, FL",
+     "source": "buoy 42098",
+     "f": 62.6,
+     "mi": 37
+    }
+   ],
+   "since": "2026-12-28T20:38:40.743Z"
+  },
+  {
    "id": "hobe-sound-beach-fl",
    "beach": "Hobe Sound Beach, FL",
    "f": 78.7,
    "source": "satellite",
-   "expected": 72.6,
-   "off": 6.1,
+   "expected": 72.8,
+   "off": 5.9,
    "neighbors": [
     {
      "beach": "Jupiter Inlet, FL",
      "source": "buoy LKWF1",
-     "f": 75.2,
+     "f": 74.8,
      "mi": 8
     },
     {
-     "beach": "Stuart Beach, FL",
+     "beach": "Hutchinson Island, FL",
      "source": "buoy 41114",
      "f": 69.3,
-     "mi": 10
+     "mi": 14
     },
     {
      "beach": "Pompano Beach, FL",
      "source": "buoy 41122",
-     "f": 76.1,
+     "f": 76.3,
      "mi": 57
     },
     {
@@ -184,58 +259,87 @@
    "since": "2026-12-28T20:38:40.743Z"
   },
   {
-   "id": "madeira-beach-fl",
-   "beach": "Madeira Beach, FL",
-   "f": 62.6,
-   "source": "buoy 42098",
-   "expected": 68.1,
-   "off": -5.5,
+   "id": "venice-fl",
+   "beach": "Venice, FL",
+   "f": 69.4,
+   "source": "satellite",
+   "expected": 63.6,
+   "off": 5.8,
    "neighbors": [
     {
-     "beach": "Lido Key, FL",
+     "beach": "Siesta Key, FL",
      "source": "buoy 42013",
-     "f": 67.1,
-     "mi": 37
+     "f": 64.2,
+     "mi": 14
     },
     {
-     "beach": "Turtle Beach, FL",
-     "source": "satellite",
-     "f": 69.2,
-     "mi": 44
+     "beach": "Longboat Key, FL",
+     "source": "buoy 42098",
+     "f": 62.6,
+     "mi": 25
     }
    ],
-   "since": "2026-12-28T20:38:40.743Z"
+   "since": "2026-12-29T20:08:47.022Z"
   },
   {
-   "id": "longboat-key-fl",
-   "beach": "Longboat Key, FL",
-   "f": 62.6,
-   "source": "buoy 42098",
-   "expected": 67.8,
-   "off": -5.2,
+   "id": "turtle-beach-fl",
+   "beach": "Turtle Beach, FL",
+   "f": 69.2,
+   "source": "satellite",
+   "expected": 63.6,
+   "off": 5.6,
    "neighbors": [
     {
-     "beach": "Lido Key, FL",
+     "beach": "Siesta Key, FL",
      "source": "buoy 42013",
-     "f": 67.1,
-     "mi": 7
+     "f": 64.2,
+     "mi": 4
     },
     {
-     "beach": "Turtle Beach, FL",
-     "source": "satellite",
-     "f": 69.2,
+     "beach": "Longboat Key, FL",
+     "source": "buoy 42098",
+     "f": 62.6,
      "mi": 14
+    },
+    {
+     "beach": "Clearwater Beach, FL",
+     "source": "buoy CWBF1",
+     "f": 59.2,
+     "mi": 56
     }
    ],
-   "since": "2026-12-28T20:38:40.743Z"
+   "since": "2026-12-29T20:08:47.022Z"
+  },
+  {
+   "id": "casey-key-fl",
+   "beach": "Casey Key, FL",
+   "f": 69.2,
+   "source": "satellite",
+   "expected": 63.7,
+   "off": 5.5,
+   "neighbors": [
+    {
+     "beach": "Siesta Key, FL",
+     "source": "buoy 42013",
+     "f": 64.2,
+     "mi": 11
+    },
+    {
+     "beach": "Longboat Key, FL",
+     "source": "buoy 42098",
+     "f": 62.6,
+     "mi": 22
+    }
+   ],
+   "since": "2026-12-29T20:08:47.022Z"
   },
   {
    "id": "fort-tilden-ny",
    "beach": "Fort Tilden, NY",
-   "f": 46.4,
+   "f": 46.6,
    "source": "buoy SDHN4",
    "expected": 51.4,
-   "off": -5,
+   "off": -4.8,
    "neighbors": [
     {
      "beach": "Breezy Point, NY",
@@ -253,40 +357,17 @@
    "since": "2026-12-29T10:08:56.278Z"
   },
   {
-   "id": "boca-grande-fl",
-   "beach": "Boca Grande, FL",
-   "f": 70.1,
-   "source": "satellite",
-   "expected": 65.1,
-   "off": 5,
-   "neighbors": [
-    {
-     "beach": "Siesta Key, FL",
-     "source": "buoy 42013",
-     "f": 67.1,
-     "mi": 40
-    },
-    {
-     "beach": "Longboat Key, FL",
-     "source": "buoy 42098",
-     "f": 62.6,
-     "mi": 50
-    }
-   ],
-   "since": "2026-12-28T20:38:40.743Z"
-  },
-  {
    "id": "north-topsail-beach-nc",
    "beach": "North Topsail Beach, NC",
    "f": 61.6,
    "source": "satellite",
-   "expected": 57,
-   "off": 4.6,
+   "expected": 57.3,
+   "off": 4.3,
    "neighbors": [
     {
      "beach": "Surf City, NC",
      "source": "buoy JMPN7",
-     "f": 57,
+     "f": 57.4,
      "mi": 9
     },
     {
@@ -307,10 +388,10 @@
   {
    "id": "clearwater-beach-fl",
    "beach": "Clearwater Beach, FL",
-   "f": 58.8,
+   "f": 59.2,
    "source": "buoy CWBF1",
-   "expected": 63.4,
-   "off": -4.6,
+   "expected": 63.3,
+   "off": -4.1,
    "neighbors": [
     {
      "beach": "Belleair Shore, FL",
@@ -327,57 +408,11 @@
     {
      "beach": "Lido Key, FL",
      "source": "buoy 42013",
-     "f": 67.1,
+     "f": 64.2,
      "mi": 49
     }
    ],
    "since": "2026-12-29T10:08:56.278Z"
-  },
-  {
-   "id": "manasota-key-fl",
-   "beach": "Manasota Key, FL",
-   "f": 69.8,
-   "source": "satellite",
-   "expected": 65.2,
-   "off": 4.6,
-   "neighbors": [
-    {
-     "beach": "Siesta Key, FL",
-     "source": "buoy 42013",
-     "f": 67.1,
-     "mi": 26
-    },
-    {
-     "beach": "Longboat Key, FL",
-     "source": "buoy 42098",
-     "f": 62.6,
-     "mi": 37
-    }
-   ],
-   "since": "2026-12-28T20:38:40.743Z"
-  },
-  {
-   "id": "bay-st-louis-ms",
-   "beach": "Bay St. Louis, MS",
-   "f": 52.3,
-   "source": "buoy WYCM6",
-   "expected": 56.4,
-   "off": -4.1,
-   "neighbors": [
-    {
-     "beach": "Pass Christian, MS",
-     "source": "buoy 42066",
-     "f": 56.1,
-     "mi": 5
-    },
-    {
-     "beach": "Cat Island, MS",
-     "source": "satellite",
-     "f": 57.1,
-     "mi": 15
-    }
-   ],
-   "since": "2026-12-29T16:26:49.472Z"
   }
  ]
 }
