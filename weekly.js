@@ -164,4 +164,4 @@ async function main() {
   fs.writeFileSync(OUT, JSON.stringify({ week, updated: new Date().toISOString(), beaches: out }));
 }
 if (require.main === module) main().catch(e => { console.error(e); process.exit(1); });
-module.exports = { engine };
+module.exports = { engine, get, pullBeach, station, tides, nights, pool, RAW, setEngine: e => { E = e; } }; // forecastlog.js uses the same steps
