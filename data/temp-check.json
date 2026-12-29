@@ -1,6 +1,6 @@
 {
  "_readme": "Water temps far off their same-facing neighbours on other sensors (tempcheck.js). Warning only, never changes a score.",
- "updated": "2026-12-29T18:08:31.340Z",
+ "updated": "2026-12-29T18:34:49.038Z",
  "checked": 172,
  "cantCheck": [
   "sand-beach-acadia-me",
@@ -171,7 +171,7 @@
     {
      "beach": "Pompano Beach, FL",
      "source": "buoy 41122",
-     "f": 75.9,
+     "f": 76.1,
      "mi": 57
     },
     {
@@ -186,10 +186,10 @@
   {
    "id": "madeira-beach-fl",
    "beach": "Madeira Beach, FL",
-   "f": 62.4,
+   "f": 62.6,
    "source": "buoy 42098",
    "expected": 68.1,
-   "off": -5.7,
+   "off": -5.5,
    "neighbors": [
     {
      "beach": "Lido Key, FL",
@@ -209,10 +209,10 @@
   {
    "id": "longboat-key-fl",
    "beach": "Longboat Key, FL",
-   "f": 62.4,
+   "f": 62.6,
    "source": "buoy 42098",
    "expected": 67.8,
-   "off": -5.4,
+   "off": -5.2,
    "neighbors": [
     {
      "beach": "Lido Key, FL",
@@ -230,40 +230,17 @@
    "since": "2026-12-28T20:38:40.743Z"
   },
   {
-   "id": "boca-grande-fl",
-   "beach": "Boca Grande, FL",
-   "f": 70.1,
-   "source": "satellite",
-   "expected": 65,
-   "off": 5.1,
-   "neighbors": [
-    {
-     "beach": "Siesta Key, FL",
-     "source": "buoy 42013",
-     "f": 67.1,
-     "mi": 40
-    },
-    {
-     "beach": "Longboat Key, FL",
-     "source": "buoy 42098",
-     "f": 62.4,
-     "mi": 50
-    }
-   ],
-   "since": "2026-12-28T20:38:40.743Z"
-  },
-  {
    "id": "fort-tilden-ny",
    "beach": "Fort Tilden, NY",
-   "f": 46.2,
+   "f": 46.4,
    "source": "buoy SDHN4",
-   "expected": 51.2,
+   "expected": 51.4,
    "off": -5,
    "neighbors": [
     {
      "beach": "Breezy Point, NY",
      "source": "buoy 44065",
-     "f": 51.1,
+     "f": 51.3,
      "mi": 2
     },
     {
@@ -276,17 +253,40 @@
    "since": "2026-12-29T10:08:56.278Z"
   },
   {
+   "id": "boca-grande-fl",
+   "beach": "Boca Grande, FL",
+   "f": 70.1,
+   "source": "satellite",
+   "expected": 65.1,
+   "off": 5,
+   "neighbors": [
+    {
+     "beach": "Siesta Key, FL",
+     "source": "buoy 42013",
+     "f": 67.1,
+     "mi": 40
+    },
+    {
+     "beach": "Longboat Key, FL",
+     "source": "buoy 42098",
+     "f": 62.6,
+     "mi": 50
+    }
+   ],
+   "since": "2026-12-28T20:38:40.743Z"
+  },
+  {
    "id": "north-topsail-beach-nc",
    "beach": "North Topsail Beach, NC",
    "f": 61.6,
    "source": "satellite",
-   "expected": 56.8,
-   "off": 4.8,
+   "expected": 57,
+   "off": 4.6,
    "neighbors": [
     {
      "beach": "Surf City, NC",
      "source": "buoy JMPN7",
-     "f": 56.7,
+     "f": 57,
      "mi": 9
     },
     {
@@ -305,40 +305,17 @@
    "since": "2026-12-29T16:26:49.472Z"
   },
   {
-   "id": "manasota-key-fl",
-   "beach": "Manasota Key, FL",
-   "f": 69.8,
-   "source": "satellite",
-   "expected": 65.1,
-   "off": 4.7,
-   "neighbors": [
-    {
-     "beach": "Siesta Key, FL",
-     "source": "buoy 42013",
-     "f": 67.1,
-     "mi": 26
-    },
-    {
-     "beach": "Longboat Key, FL",
-     "source": "buoy 42098",
-     "f": 62.4,
-     "mi": 37
-    }
-   ],
-   "since": "2026-12-28T20:38:40.743Z"
-  },
-  {
    "id": "clearwater-beach-fl",
    "beach": "Clearwater Beach, FL",
    "f": 58.8,
    "source": "buoy CWBF1",
-   "expected": 63.3,
-   "off": -4.5,
+   "expected": 63.4,
+   "off": -4.6,
    "neighbors": [
     {
      "beach": "Belleair Shore, FL",
      "source": "buoy 42098",
-     "f": 62.4,
+     "f": 62.6,
      "mi": 4
     },
     {
@@ -357,12 +334,35 @@
    "since": "2026-12-29T10:08:56.278Z"
   },
   {
+   "id": "manasota-key-fl",
+   "beach": "Manasota Key, FL",
+   "f": 69.8,
+   "source": "satellite",
+   "expected": 65.2,
+   "off": 4.6,
+   "neighbors": [
+    {
+     "beach": "Siesta Key, FL",
+     "source": "buoy 42013",
+     "f": 67.1,
+     "mi": 26
+    },
+    {
+     "beach": "Longboat Key, FL",
+     "source": "buoy 42098",
+     "f": 62.6,
+     "mi": 37
+    }
+   ],
+   "since": "2026-12-28T20:38:40.743Z"
+  },
+  {
    "id": "bay-st-louis-ms",
    "beach": "Bay St. Louis, MS",
-   "f": 52.2,
+   "f": 52.3,
    "source": "buoy WYCM6",
    "expected": 56.4,
-   "off": -4.2,
+   "off": -4.1,
    "neighbors": [
     {
      "beach": "Pass Christian, MS",
@@ -378,29 +378,6 @@
     }
    ],
    "since": "2026-12-29T16:26:49.472Z"
-  },
-  {
-   "id": "venice-fl",
-   "beach": "Venice, FL",
-   "f": 69.4,
-   "source": "satellite",
-   "expected": 65.4,
-   "off": 4,
-   "neighbors": [
-    {
-     "beach": "Siesta Key, FL",
-     "source": "buoy 42013",
-     "f": 67.1,
-     "mi": 14
-    },
-    {
-     "beach": "Longboat Key, FL",
-     "source": "buoy 42098",
-     "f": 62.4,
-     "mi": 25
-    }
-   ],
-   "since": "2026-12-29T18:08:31.340Z"
   }
  ]
 }
