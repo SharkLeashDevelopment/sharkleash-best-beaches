@@ -389,7 +389,9 @@ if(require.main===module)(async function(){
   S=satKeep(S);
   /* Dec 28 2026: sensor trains (trains.js). A missing or suspect ocean sensor is stood in for by its own recent readings before the satellite is used. */
   var TRAINS=trains.load();{var elig=p=>p.wt!=null&&!isNaN(p.wt)&&SPOTS.some((s,i)=>Math.abs(s[1]-p.lat)<0.5&&km(s[1],s[2],p.lat,p.lon)<=40&&seaward(s[1],s[2],CLB[i]&&CLB[i].faces,p));
-    var own=B.filter(p=>elig(p)||TRAINS[p.id]),rest=B.filter(p=>own.indexOf(p)<0),tr=trains.apply(own,TRAINS);B=rest.concat(tr.stations);
+    var own=B.filter(p=>elig(p)||TRAINS[p.id]),rest=B.filter(p=>own.indexOf(p)<0),RAW=own.filter(p=>p.wt!=null&&!isNaN(p.wt)).map(p=>({id:p.id,lat:p.lat,lon:p.lon,f:Math.round((p.wt*9/5+32)*100)/100})),tr=trains.apply(own,TRAINS);B=rest.concat(tr.stations);
+    /* Dec 29 2026: the same raw readings for the Kalman shadow run (kalman.js). Record keeping only, no score uses it */
+    try{fs.mkdirSync('data/shadow',{recursive:true});fs.writeFileSync('data/shadow/sensors-now.json',JSON.stringify({t:Date.now(),raw:RAW}));}catch(e){console.log('Kalman readings not saved: '+e.message);}
     console.log('Sensor trains: '+tr.log.used+' readings used, '+tr.log.filled.length+' missing sensors estimated, '+tr.log.held.length+' suspect readings held'+(tr.log.held.length?' ('+tr.log.held.map(x=>x.id+' '+x.read+'F, using '+x.using).join('; ')+')':''));}
   /* if NOAA buoys or satellite are down, reuse the last good surf / water temp (up to 12 hours old) instead of scoring blind */
   var PREV={},PREV_ENV=null,LGALL={},NOW=Date.now(),FRESH=t=>t&&NOW-new Date(t).getTime()<12*36e5;try{var lg=JSON.parse(fs.readFileSync('data/last-good-readings.json','utf8'));PREV_ENV=lg.at;LGALL=lg.beaches||{};
