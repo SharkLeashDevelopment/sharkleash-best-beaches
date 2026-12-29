@@ -6,6 +6,7 @@
  M data/last-satellite.json
  M data/past/alligator-point-fl.json
  M data/past/amelia-island-fl.json
+ M data/past/anna-maria-island-fl.json
  M data/past/asbury-park-nj.json
  M data/past/assateague-md.json
  M data/past/atlantic-beach-nc.json
@@ -17,6 +18,7 @@
  M data/past/barnegat-light-nj.json
  M data/past/bay-st-louis-ms.json
  M data/past/beach-haven-lbi-nj.json
+ M data/past/belleair-shore-fl.json
  M data/past/bethany-beach-de.json
  M data/past/biloxi-beach-ms.json
  M data/past/block-island-crescent-beach-ri.json
@@ -36,5 +38,3 @@
  M data/past/cape-may-nj.json
  M data/past/cape-san-blas-fl.json
  M data/past/captiva-fl.json
- M data/past/carolina-beach-nc.json
- M data/past/caswell-beach-nc.json
