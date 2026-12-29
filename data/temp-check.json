@@ -1,6 +1,6 @@
 {
  "_readme": "Water temps far off their same-facing neighbours on other sensors (tempcheck.js). Warning only, never changes a score.",
- "updated": "2026-12-29T23:09:18.866Z",
+ "updated": "2026-12-29T23:15:10.541Z",
  "checked": 183,
  "cantCheck": [
   "sand-beach-acadia-me",
@@ -9,6 +9,7 @@
   "higgins-beach-me",
   "race-point-ma",
   "sandy-neck-ma",
+  "chatham-ma",
   "great-point-nantucket-ma",
   "block-island-crescent-beach-ri",
   "silver-sands-ct",
@@ -25,7 +26,6 @@
   "garden-city-beach-south-sc",
   "huntington-beach-state-park-sc",
   "litchfield-beach-sc",
-  "tybee-island-ga",
   "st-simons-island-ga",
   "fort-lauderdale-fl",
   "hollywood-beach-fl",
@@ -93,6 +93,35 @@
    "since": "2026-12-29T10:08:56.278Z"
   },
   {
+   "id": "stuart-beach-fl",
+   "beach": "Stuart Beach, FL",
+   "f": 78.5,
+   "source": "satellite",
+   "expected": 69.9,
+   "off": 8.6,
+   "neighbors": [
+    {
+     "beach": "Hutchinson Island, FL",
+     "source": "buoy 41114",
+     "f": 68.9,
+     "mi": 4
+    },
+    {
+     "beach": "Jupiter Inlet, FL",
+     "source": "buoy LKWF1",
+     "f": 74.7,
+     "mi": 19
+    },
+    {
+     "beach": "Sebastian Inlet, FL",
+     "source": "buoy 41068",
+     "f": 69.4,
+     "mi": 49
+    }
+   ],
+   "since": "2026-12-29T23:15:10.541Z"
+  },
+  {
    "id": "marathon-fl",
    "beach": "Marathon, FL",
    "f": 66.7,
@@ -137,41 +166,6 @@
     }
    ],
    "since": "2026-12-29T12:08:59.720Z"
-  },
-  {
-   "id": "hobe-sound-beach-fl",
-   "beach": "Hobe Sound Beach, FL",
-   "f": 78.7,
-   "source": "satellite",
-   "expected": 72.2,
-   "off": 6.5,
-   "neighbors": [
-    {
-     "beach": "Jupiter Inlet, FL",
-     "source": "buoy LKWF1",
-     "f": 74.7,
-     "mi": 8
-    },
-    {
-     "beach": "Stuart Beach, FL",
-     "source": "buoy 41114",
-     "f": 68.9,
-     "mi": 10
-    },
-    {
-     "beach": "Pompano Beach, FL",
-     "source": "buoy 41122",
-     "f": 76.3,
-     "mi": 57
-    },
-    {
-     "beach": "Sebastian Inlet, FL",
-     "source": "buoy 41068",
-     "f": 69.4,
-     "mi": 59
-    }
-   ],
-   "since": "2026-12-28T20:38:40.743Z"
   },
   {
    "id": "boca-grande-fl",
@@ -244,6 +238,41 @@
      "source": "buoy 42098",
      "f": 62.8,
      "mi": 37
+    }
+   ],
+   "since": "2026-12-28T20:38:40.743Z"
+  },
+  {
+   "id": "hobe-sound-beach-fl",
+   "beach": "Hobe Sound Beach, FL",
+   "f": 78.7,
+   "source": "satellite",
+   "expected": 72.6,
+   "off": 6.1,
+   "neighbors": [
+    {
+     "beach": "Jupiter Inlet, FL",
+     "source": "buoy LKWF1",
+     "f": 74.7,
+     "mi": 8
+    },
+    {
+     "beach": "Hutchinson Island, FL",
+     "source": "buoy 41114",
+     "f": 68.9,
+     "mi": 14
+    },
+    {
+     "beach": "Pompano Beach, FL",
+     "source": "buoy 41122",
+     "f": 76.3,
+     "mi": 57
+    },
+    {
+     "beach": "Sebastian Inlet, FL",
+     "source": "buoy 41068",
+     "f": 69.4,
+     "mi": 59
     }
    ],
    "since": "2026-12-28T20:38:40.743Z"
@@ -420,6 +449,29 @@
     }
    ],
    "since": "2026-12-29T22:08:33.832Z"
+  },
+  {
+   "id": "biloxi-beach-ms",
+   "beach": "Biloxi beach, MS",
+   "f": 54.1,
+   "source": "buoy 42416",
+   "expected": 58.1,
+   "off": -4,
+   "neighbors": [
+    {
+     "beach": "Ship Island, MS",
+     "source": "satellite",
+     "f": 57.2,
+     "mi": 12
+    },
+    {
+     "beach": "Petit Bois Island, MS",
+     "source": "buoy 42357",
+     "f": 60.6,
+     "mi": 33
+    }
+   ],
+   "since": "2026-12-29T23:15:10.541Z"
   },
   {
    "id": "padre-island-ns-tx",
