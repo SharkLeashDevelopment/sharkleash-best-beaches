@@ -14,6 +14,6 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: '24' }
       - run: |
-          mkdir -p test-out; node refill.js > test-out/refill.log 2>&1; echo "exit $?" >> test-out/refill.log
+          mkdir -p test-out; node cand.js > test-out/refill.log 2>&1; echo "exit $?" >> test-out/refill.log
           git config user.name "sharkleash-bot"; git config user.email "actions@users.noreply.github.com"
           git add test-out; git commit -q -m "Refill test output [skip ci]"; git push origin HEAD:refill-test
