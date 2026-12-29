@@ -1,0 +1,71 @@
+Loaded 246 beaches (88 no-drone parks), 20 species tables; drone bans: MA, NY, NJ
+Ocean-side tide overrides: 75
+Kp (24 h max): 4
+Tide stations: 506 listed + 1624 NOAA fallback
+Wave model failed on upwell (HTTP 403)
+Measured wind unavailable from CoastWatch (HTTP 403); trying NDBC latest observations
+Measured wind (NDBC latest): 279 stations
+Wave model failed on coastwatch (HTTP 403)
+Satellite water temp failed (HTTP 403)
+CoastWatch buoys failed (HTTP 403); trying NDBC latest observations
+NDBC latest observations: 402 stations
+Satellite feed is down: using the saved copy from 0.3 h ago
+Sensor trains: 73 readings used, 4 missing sensors estimated, 0 suspect readings held
+Wind from the raw NWS square: Crescent Beach, FL
+Wind from the raw NWS square: St. Joseph Peninsula, FL
+Wind from the raw NWS square: Ship Island, MS
+Wind from the raw NWS square: Horn Island, MS
+Wind from the raw NWS square: Petit Bois Island, MS
+Wind from the raw NWS square: Cat Island, MS
+Wind from the raw NWS square: Pass Christian, MS
+Wind from the raw NWS square: Isles Dernieres, LA
+Measured wind stronger than the forecast at 81 beaches
+Tides: 246 beaches, 178 stations (0 from the saved copy); bait reports for 0 beaches
+Water temp: 67 beaches skipped a station behind or beside the beach; 3 buoy readings dropped for disagreeing with the satellite by more than 6F; 12 kept because nearby buoys show the satellite is off
+Clarity outlook: 245 of 246 beaches
+Red tide: 15 FWC samples, 0 medium or high
+Red tide warnings: 0 beaches
+History: saved 246 beaches for 2026-12-29 to data/history/2026-12.csv
+Past files: 201 beaches updated, 201 nights added or refreshed
+Did you know drawn: 2026-12-04 FL
+Post images drawn
+Satellite map tiles: saved copy is fresh, skipped
+Top 5:
+1. Naples, FL 100
+2. Bonita Beach, FL 100
+3. Marco Island, FL 100
+4. Juno Beach, FL 98
+5. Miami Beach, FL 98
+Forecast failures: 0
+Morning post images drawn
+Morning Top 5 (5-11 AM):
+1. Naples, FL 99
+2. Juno Beach, FL 98
+3. Bonita Beach, FL 98
+4. Singer Island, FL 96
+5. Marco Island, FL 95
+Wind direction fix (shadow): 11 beach-windows where the fix applies; logged to data/shadow/dirfix-2026-12.csv
+exit 0 secs 92
+Hole check: wind 0, tide 0, waves 1, temp 0, score 0, clarity 1 blank; stand-ins wind 0, tide 0, waves 55, temp 0
+::warning title=Hole check::waves is a stand-in at 55 beaches
+Neighbours: 246 beaches written to data/neighbors.csv
+neighbors 0
+Temp check: 172 beaches checked, 74 without enough other sensors nearby, 13 flagged
+  Bahia Honda, FL 76.5F (satellite), neighbours say about 67.4F
+  Marathon, FL 66.6F (buoy VCAF1), neighbours say about 75F
+  Buxton, NC 70.7F (buoy 41120), neighbours say about 62.5F
+  Stuart Beach, FL 78.5F (satellite), neighbours say about 70.3F
+  Hobe Sound Beach, FL 78.7F (satellite), neighbours say about 73F
+  Madeira Beach, FL 62.6F (buoy 42098), neighbours say about 68.1F
+  Longboat Key, FL 62.6F (buoy 42098), neighbours say about 67.8F
+  Fort Tilden, NY 46.4F (buoy SDHN4), neighbours say about 51.4F
+  Boca Grande, FL 70.1F (satellite), neighbours say about 65.1F
+  North Topsail Beach, NC 61.6F (satellite), neighbours say about 57F
+  Clearwater Beach, FL 58.8F (buoy CWBF1), neighbours say about 63.4F
+  Manasota Key, FL 69.8F (satellite), neighbours say about 65.2F
+  Bay St. Louis, MS 52.3F (buoy WYCM6), neighbours say about 56.4F
+tempcheck 0
+Beach pages written: 267 pages
+pages 0
+Kalman shadow: 197 runs replayed, 0 guesses graded, 8 sensors missing now, 1 days graded, ready to cut over: no
+kalman 0
