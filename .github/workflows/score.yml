@@ -43,6 +43,10 @@ jobs:
         continue-on-error: true
         timeout-minutes: 3
         run: node spc.js
+      - name: El Nino / La Nina list from NOAA (once a day, labels only, never changes a score)
+        continue-on-error: true
+        timeout-minutes: 2
+        run: node enso.js
       - name: Save results
         run: |
           git config user.name "sharkleash-bot"
