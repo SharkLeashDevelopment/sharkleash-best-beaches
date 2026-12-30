@@ -229,7 +229,7 @@ ${T.flag ? `<div class="flag">⚠️ ${esc(T.flag)}</div>` : ''}
     if (dp.to10ftYd != null || dp.to15ftYd != null) {
       const yd = v => String(v).startsWith('>') ? `more than ${String(v).slice(1)} yards` : `about ${v} yards`;
       body += `<h2>How far out is the deep water?</h2><p>From the low-tide waterline at ${esc(b.name)}, the bottom reaches 10 feet ${dp.to10ftYd != null ? yd(dp.to10ftYd) : 'at an unknown distance'} out${dp.to15ftYd != null ? ` and 15 feet ${yd(dp.to15ftYd)} out` : ''}.${num(b.faces) != null ? ` The beach faces ${compass(b.faces)}, so ${compass(b.faces)} winds blow straight onshore.` : ''}</p>
-<p class="muted">Measured from NOAA seafloor depth data${dp.confidence ? ` (confidence: ${esc(dp.confidence)})` : ''}. Sandbars move, so use it as a guide for how far to drop or kayak a bait.</p>`;
+<p class="muted">Measured from ${dp.src ? `${esc(dp.src)}${dp.srcFor ? ' (10 ft) and the NOAA seafloor map (15 ft)' : ''}` : 'NOAA seafloor depth data'}${dp.confidence ? ` (confidence: ${esc(dp.confidence)})` : ''}. Sandbars move, so use it as a guide for how far to drop or kayak a bait.</p>`;
     }
 
     // sharks by month
