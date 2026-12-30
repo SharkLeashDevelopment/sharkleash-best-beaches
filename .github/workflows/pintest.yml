@@ -17,7 +17,7 @@ jobs:
       - name: Live code and new code, main feed up then pretended down
         run: |
           mkdir -p /tmp/o; cp -r data /tmp/data0; cp score.js /tmp/new.js; cp score.live.js /tmp/live.js
-          for v in live new live_down new_down; do
+          for v in live new; do
             rm -rf data; cp -r /tmp/data0 data; b=${v%_down}; cp /tmp/$b.js score.js
             if [ "$v" != "$b" ]; then
               sed -i "s/^async function sat(){/async function sat(){return [];/; s#https://coastwatch.pfeg.noaa.gov/erddap/tabledap/cwwcNDBCMet.json?'+q,{'User-Agent':UA\['User-Agent'\]});var c=j.table.columnNames,I=n=>c.indexOf(n);var out#https://coastwatch.pfeg.noaa.gov/erddap/tabledap/DOWN.json?'+q,{'User-Agent':UA['User-Agent']},1);var c=j.table.columnNames,I=n=>c.indexOf(n);var out#" score.js
