@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-30T21:07:56.435Z",
+ "updated": "2026-12-30T23:07:01.091Z",
  "note": "SHADOW ONLY, no scores use this. miss = average F off from the real reading; lean + = ran warm; over3F = % of guesses more than 3F off; cpk uses a spec of +/- 2F. Hidden = the sensor was hidden on purpose for that long. Hidden tests repeat every 12 h.",
  "started": "2026-12-29",
  "daysGraded": 2,
@@ -11,7 +11,7 @@
   "No worse than the train at 6 and 12 hours (within 0.05F)": true,
   "No more big misses (over 3F) than the train": true,
   "Wins at least 7 days in 10": true,
-  "At least 30 real dropouts, and no worse on them (within 0.05F)": false,
+  "At least 30 real dropouts, and no worse on them (within 0.05F)": true,
   "Its stated range holds at least 93% of the time": true
  },
  "hidden": {
@@ -82,21 +82,21 @@
  },
  "realDropouts": {
   "train": {
-   "n": 29,
-   "miss": 0.65,
-   "lean": 0.36,
-   "over3F": 3.45,
-   "cpk": 0.53
+   "n": 32,
+   "miss": 0.61,
+   "lean": 0.34,
+   "over3F": 3.13,
+   "cpk": 0.56
   },
   "filter": {
-   "n": 29,
-   "miss": 0.54,
-   "lean": 0.32,
+   "n": 32,
+   "miss": 0.5,
+   "lean": 0.3,
    "over3F": 0,
-   "cpk": 0.72
+   "cpk": 0.76
   }
  },
- "statedRangeHeldPct": 94.08,
+ "statedRangeHeldPct": 94.11,
  "trainHadGivenUp": {
   "n": 77,
   "filter": {
@@ -319,6 +319,12 @@
    "filter": 0.77
   },
   {
+   "id": "44020",
+   "n": 4,
+   "train": 0.26,
+   "filter": 0.12
+  },
+  {
    "id": "41038",
    "n": 12,
    "train": 0.53,
@@ -335,12 +341,6 @@
    "n": 8,
    "train": 0.65,
    "filter": 0.5
-  },
-  {
-   "id": "44020",
-   "n": 3,
-   "train": 0.28,
-   "filter": 0.12
   },
   {
    "id": "LKWF1",
@@ -427,6 +427,12 @@
    "filter": 0.41
   },
   {
+   "id": "44013",
+   "n": 11,
+   "train": 0.47,
+   "filter": 0.23
+  },
+  {
    "id": "44095",
    "n": 7,
    "train": 1.19,
@@ -451,28 +457,22 @@
    "filter": 0.66
   },
   {
-   "id": "44013",
-   "n": 10,
-   "train": 0.5,
-   "filter": 0.24
-  },
-  {
    "id": "44085",
    "n": 10,
    "train": 0.53,
    "filter": 0.27
   },
   {
+   "id": "42033",
+   "n": 3,
+   "train": 0.51,
+   "filter": 0.22
+  },
+  {
    "id": "MTKN6",
    "n": 11,
    "train": 0.47,
    "filter": 0.17
-  },
-  {
-   "id": "42033",
-   "n": 2,
-   "train": 0.49,
-   "filter": 0.19
   },
   {
    "id": "42098",
