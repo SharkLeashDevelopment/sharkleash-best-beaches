@@ -39,6 +39,10 @@ jobs:
         continue-on-error: true
         timeout-minutes: 5
         run: node kalman.js
+      - name: Water temp trends (adds the trend line for the beach page, never changes a score)
+        continue-on-error: true
+        timeout-minutes: 3
+        run: node spc.js
       - name: Save results
         run: |
           git config user.name "sharkleash-bot"
