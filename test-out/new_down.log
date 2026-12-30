@@ -1,0 +1,47 @@
+1
+Loaded 247 beaches (88 no-drone parks), 20 species tables; drone bans: MA, NY, NJ
+Ocean-side tide overrides: 123
+Kp (24 h max): 4.33
+Tide stations: 506 listed + 1624 NOAA fallback
+Wave model: 1307 ocean cells from upwell (2026-12-30T13:00:00Z)
+CoastWatch buoys failed (fetch failed); trying NDBC latest observations
+NDBC latest observations: 398 stations
+Station positions: 47 set to their saved spot, 0 new saved
+Measured wind unavailable from CoastWatch (fetch failed); trying NDBC latest observations
+Measured wind (NDBC latest): 276 stations
+Satellite feed is down: using the saved copy from 8 h ago
+Sensor trains: 50 readings used, 27 missing sensors estimated, 1 suspect readings held (41120 62.1F, using 66.2)
+Wind from the raw NWS square: Crescent Beach, FL
+Wind from the raw NWS square: St. Joseph Peninsula, FL
+Wind from the raw NWS square: Ship Island, MS
+Wind from the raw NWS square: Horn Island, MS
+Wind from the raw NWS square: Petit Bois Island, MS
+Wind from the raw NWS square: Cat Island, MS
+Wind from the raw NWS square: Pass Christian, MS
+Wind from the raw NWS square: Isles Dernieres, LA
+Measured wind stronger than the forecast at 87 beaches
+Tides: 247 beaches, 155 stations (155 from the saved copy); bait reports for 0 beaches
+Water temp: 29 beaches skipped a station behind or beside the beach; 3 buoy readings dropped for disagreeing with the satellite by more than 6F; 11 kept because nearby buoys show the satellite is off
+Clarity outlook: 246 of 247 beaches
+Red tide: 52 FWC samples, 2 medium or high
+Red tide warnings: 2 beaches
+History: not saved this run (saves start at noon Eastern)
+Did you know drawn: 2026-12-05 LA
+Post images drawn
+Satellite map tiles: saved copy is fresh, skipped
+Top 5:
+1. Naples, FL 100
+2. Bonita Beach, FL 100
+3. Venice, FL 97
+4. Marco Island, FL 97
+5. Turtle Beach, FL 94
+Forecast failures: 0
+Morning post images drawn
+Morning Top 5 (5-11 AM):
+1. Miami Beach, FL 97
+2. Palm Beach, FL 96
+3. Delray Beach, FL 95
+4. Fort Lauderdale, FL 95
+5. Juno Beach, FL 94
+Wind direction fix (shadow): 7 beach-windows where the fix applies; logged to data/shadow/dirfix-2026-12.csv
+exit 0
