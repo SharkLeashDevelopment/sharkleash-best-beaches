@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-30T13:18:24.964Z",
+ "updated": "2026-12-30T15:07:57.258Z",
  "note": "SHADOW ONLY, no scores use this. miss = average F off from the real reading; lean + = ran warm; over3F = % of guesses more than 3F off; cpk uses a spec of +/- 2F. Hidden = the sensor was hidden on purpose for that long. Hidden tests repeat every 12 h.",
  "started": "2026-12-29",
  "daysGraded": 2,
@@ -17,66 +17,66 @@
  "hidden": {
   "6h": {
    "train": {
-    "n": 112,
-    "miss": 0.66,
-    "lean": 0.16,
-    "over3F": 2.68,
-    "cpk": 0.47
+    "n": 179,
+    "miss": 0.71,
+    "lean": 0.37,
+    "over3F": 2.79,
+    "cpk": 0.39
    },
    "filter": {
-    "n": 112,
+    "n": 179,
     "miss": 0.63,
-    "lean": -0.08,
-    "over3F": 3.57,
-    "cpk": 0.49
+    "lean": 0.03,
+    "over3F": 3.91,
+    "cpk": 0.48
    }
   },
   "12h": {
    "train": {
-    "n": 109,
-    "miss": 0.79,
-    "lean": 0.01,
-    "over3F": 4.59,
-    "cpk": 0.5
+    "n": 179,
+    "miss": 0.88,
+    "lean": 0.03,
+    "over3F": 4.47,
+    "cpk": 0.42
    },
    "filter": {
-    "n": 109,
-    "miss": 0.71,
-    "lean": 0.12,
-    "over3F": 1.83,
-    "cpk": 0.6
+    "n": 179,
+    "miss": 0.74,
+    "lean": 0.15,
+    "over3F": 3.35,
+    "cpk": 0.47
    }
   },
   "24h": {
    "train": {
-    "n": 84,
-    "miss": 0.89,
-    "lean": 0.16,
-    "over3F": 1.19,
+    "n": 130,
+    "miss": 0.85,
+    "lean": 0.33,
+    "over3F": 0.77,
     "cpk": 0.51
    },
    "filter": {
-    "n": 84,
-    "miss": 0.75,
+    "n": 130,
+    "miss": 0.71,
     "lean": -0.03,
-    "over3F": 1.19,
-    "cpk": 0.64
+    "over3F": 0.77,
+    "cpk": 0.69
    }
   },
   "36h": {
    "train": {
-    "n": 38,
-    "miss": 1.06,
-    "lean": 0.41,
-    "over3F": 7.89,
-    "cpk": 0.38
+    "n": 65,
+    "miss": 1.07,
+    "lean": 0.65,
+    "over3F": 4.62,
+    "cpk": 0.37
    },
    "filter": {
-    "n": 38,
-    "miss": 0.88,
-    "lean": 0.1,
-    "over3F": 2.63,
-    "cpk": 0.51
+    "n": 65,
+    "miss": 0.75,
+    "lean": 0.04,
+    "over3F": 1.54,
+    "cpk": 0.61
    }
   }
  },
@@ -96,59 +96,41 @@
    "cpk": 0.66
   }
  },
- "statedRangeHeldPct": 93.22,
+ "statedRangeHeldPct": 94.05,
  "trainHadGivenUp": {
-  "n": 45,
+  "n": 77,
   "filter": {
-   "n": 45,
-   "miss": 1.2,
-   "lean": -0.06,
-   "over3F": 4.44,
-   "cpk": 0.34
+   "n": 77,
+   "miss": 1.32,
+   "lean": 0.27,
+   "over3F": 6.49,
+   "cpk": 0.28
   }
  },
  "sensorsFilterWorstFirst": [
   {
-   "id": "41025",
-   "n": 1,
-   "train": 1.62,
-   "filter": 2.34
-  },
-  {
-   "id": "KPTV2",
-   "n": 1,
-   "train": 0.54,
-   "filter": 1.13
-  },
-  {
    "id": "NTKM3",
-   "n": 4,
-   "train": 0.7,
-   "filter": 1.15
+   "n": 8,
+   "train": 0.41,
+   "filter": 1.11
+  },
+  {
+   "id": "42013",
+   "n": 11,
+   "train": 1.5,
+   "filter": 2.03
   },
   {
    "id": "41029",
-   "n": 7,
-   "train": 0.77,
-   "filter": 1.15
-  },
-  {
-   "id": "41110",
-   "n": 6,
-   "train": 0.24,
-   "filter": 0.55
-  },
-  {
-   "id": "CWBF1",
-   "n": 4,
-   "train": 0.61,
+   "n": 10,
+   "train": 0.62,
    "filter": 0.91
   },
   {
-   "id": "GNJT2",
-   "n": 4,
-   "train": 0.49,
-   "filter": 0.74
+   "id": "41033",
+   "n": 10,
+   "train": 0.27,
+   "filter": 0.54
   },
   {
    "id": "42416",
@@ -157,64 +139,34 @@
    "filter": 1.3
   },
   {
-   "id": "42013",
-   "n": 7,
-   "train": 1.64,
-   "filter": 1.85
+   "id": "41110",
+   "n": 8,
+   "train": 0.35,
+   "filter": 0.55
   },
   {
-   "id": "WYCM6",
-   "n": 4,
-   "train": 1.85,
-   "filter": 2.05
+   "id": "44091",
+   "n": 11,
+   "train": 0.68,
+   "filter": 0.86
   },
   {
-   "id": "CKYF1",
-   "n": 4,
-   "train": 0.4,
-   "filter": 0.57
+   "id": "44100",
+   "n": 3,
+   "train": 0.31,
+   "filter": 0.46
   },
   {
-   "id": "41120",
-   "n": 5,
-   "train": 3.95,
-   "filter": 4.11
+   "id": "41067",
+   "n": 8,
+   "train": 0.41,
+   "filter": 0.52
   },
   {
-   "id": "GTOT2",
-   "n": 1,
-   "train": 0.18,
-   "filter": 0.34
-  },
-  {
-   "id": "41033",
-   "n": 6,
-   "train": 0.29,
-   "filter": 0.4
-  },
-  {
-   "id": "41112",
-   "n": 7,
-   "train": 0.87,
-   "filter": 0.98
-  },
-  {
-   "id": "RTAT2",
-   "n": 1,
-   "train": 0.54,
-   "filter": 0.64
-  },
-  {
-   "id": "HCGN7",
-   "n": 2,
-   "train": 1.81,
-   "filter": 1.91
-  },
-  {
-   "id": "41113",
-   "n": 5,
-   "train": 0.12,
-   "filter": 0.21
+   "id": "AWRT2",
+   "n": 3,
+   "train": 0.82,
+   "filter": 0.91
   },
   {
    "id": "42357",
@@ -223,100 +175,64 @@
    "filter": 0.34
   },
   {
-   "id": "LKWF1",
-   "n": 4,
-   "train": 0.64,
-   "filter": 0.7
-  },
-  {
-   "id": "AWRT2",
-   "n": 1,
-   "train": 0.9,
-   "filter": 0.95
-  },
-  {
-   "id": "44091",
-   "n": 7,
-   "train": 0.71,
-   "filter": 0.75
-  },
-  {
-   "id": "41122",
-   "n": 5,
-   "train": 0.4,
-   "filter": 0.44
-  },
-  {
    "id": "41069",
-   "n": 6,
-   "train": 0.63,
-   "filter": 0.66
+   "n": 9,
+   "train": 0.49,
+   "filter": 0.57
   },
   {
-   "id": "RCPT2",
-   "n": 4,
-   "train": 0.51,
-   "filter": 0.53
+   "id": "41112",
+   "n": 10,
+   "train": 0.93,
+   "filter": 0.96
   },
   {
    "id": "42035",
-   "n": 6,
-   "train": 0.47,
-   "filter": 0.48
+   "n": 9,
+   "train": 0.37,
+   "filter": 0.39
   },
   {
-   "id": "ACYN4",
+   "id": "KPTV2",
+   "n": 3,
+   "train": 0.72,
+   "filter": 0.73
+  },
+  {
+   "id": "41120",
    "n": 7,
-   "train": 0.2,
-   "filter": 0.21
+   "train": 4.89,
+   "filter": 4.88
+  },
+  {
+   "id": "CWBF1",
+   "n": 8,
+   "train": 0.94,
+   "filter": 0.93
+  },
+  {
+   "id": "44087",
+   "n": 12,
+   "train": 0.29,
+   "filter": 0.27
+  },
+  {
+   "id": "CKYF1",
+   "n": 7,
+   "train": 0.55,
+   "filter": 0.53
   },
   {
    "id": "41076",
-   "n": 8,
-   "train": 1.36,
-   "filter": 1.36
+   "n": 11,
+   "train": 1.15,
+   "filter": 1.12
   },
   {
-   "id": "NWHC3",
-   "n": 4,
-   "train": 0.3,
-   "filter": 0.29
-  },
-  {
-   "id": "44007",
-   "n": 6,
-   "train": 1.02,
-   "filter": 1
-  },
-  {
-   "id": "44065",
-   "n": 7,
-   "train": 0.56,
-   "filter": 0.54
-  },
-  {
-   "id": "44086",
-   "n": 6,
-   "train": 0.89,
-   "filter": 0.87
-  },
-  {
-   "id": "41067",
-   "n": 5,
-   "train": 0.38,
-   "filter": 0.35
-  },
-  {
-   "id": "44099",
-   "n": 7,
-   "train": 1.43,
-   "filter": 1.4
-  },
-  {
-   "id": "41024",
-   "n": 7,
-   "train": 0.38,
-   "filter": 0.34
+   "id": "GTOT2",
+   "n": 3,
+   "train": 0.46,
+   "filter": 0.43
   },
   {
    "id": "44032",
@@ -325,76 +241,76 @@
    "filter": 0.62
   },
   {
-   "id": "41038",
+   "id": "41070",
+   "n": 3,
+   "train": 0.65,
+   "filter": 0.6
+  },
+  {
+   "id": "JKYF1",
+   "n": 3,
+   "train": 1.59,
+   "filter": 1.53
+  },
+  {
+   "id": "FPST2",
+   "n": 7,
+   "train": 0.63,
+   "filter": 0.56
+  },
+  {
+   "id": "41113",
    "n": 8,
-   "train": 0.26,
+   "train": 0.29,
    "filter": 0.21
   },
   {
-   "id": "44087",
+   "id": "NWHC3",
    "n": 8,
-   "train": 0.34,
-   "filter": 0.29
-  },
-  {
-   "id": "42095",
-   "n": 3,
    "train": 0.39,
-   "filter": 0.32
+   "filter": 0.31
   },
   {
-   "id": "MYPF1",
-   "n": 3,
-   "train": 1.37,
-   "filter": 1.3
-  },
-  {
-   "id": "VCAF1",
-   "n": 4,
-   "train": 1.14,
-   "filter": 1.06
-  },
-  {
-   "id": "KYWF1",
-   "n": 4,
-   "train": 0.62,
-   "filter": 0.53
+   "id": "44099",
+   "n": 10,
+   "train": 1.24,
+   "filter": 1.16
   },
   {
    "id": "44090",
-   "n": 8,
-   "train": 0.22,
-   "filter": 0.13
+   "n": 12,
+   "train": 0.24,
+   "filter": 0.14
   },
   {
-   "id": "SSBN7",
-   "n": 8,
-   "train": 0.4,
-   "filter": 0.3
+   "id": "ACYN4",
+   "n": 11,
+   "train": 0.25,
+   "filter": 0.15
   },
   {
-   "id": "PKYF1",
-   "n": 2,
-   "train": 0.36,
-   "filter": 0.23
+   "id": "WYCM6",
+   "n": 6,
+   "train": 1.99,
+   "filter": 1.87
   },
   {
-   "id": "44084",
-   "n": 7,
-   "train": 0.34,
-   "filter": 0.21
+   "id": "41024",
+   "n": 11,
+   "train": 0.38,
+   "filter": 0.26
   },
   {
-   "id": "41117",
-   "n": 7,
-   "train": 0.37,
-   "filter": 0.23
+   "id": "44065",
+   "n": 11,
+   "train": 0.61,
+   "filter": 0.48
   },
   {
-   "id": "44085",
-   "n": 7,
-   "train": 0.43,
-   "filter": 0.29
+   "id": "44007",
+   "n": 9,
+   "train": 0.91,
+   "filter": 0.77
   },
   {
    "id": "LWSD1",
@@ -403,94 +319,148 @@
    "filter": 0.53
   },
   {
-   "id": "MTKN6",
-   "n": 7,
-   "train": 0.28,
-   "filter": 0.13
+   "id": "41038",
+   "n": 12,
+   "train": 0.53,
+   "filter": 0.38
   },
   {
-   "id": "44100",
-   "n": 1,
-   "train": 0.36,
-   "filter": 0.19
+   "id": "SSBN7",
+   "n": 12,
+   "train": 0.4,
+   "filter": 0.25
   },
   {
-   "id": "42098",
-   "n": 7,
-   "train": 0.89,
-   "filter": 0.72
-  },
-  {
-   "id": "MROS1",
-   "n": 4,
-   "train": 0.27,
-   "filter": 0.09
-  },
-  {
-   "id": "41066",
-   "n": 2,
-   "train": 0.81,
-   "filter": 0.63
-  },
-  {
-   "id": "44013",
-   "n": 7,
-   "train": 0.3,
-   "filter": 0.11
-  },
-  {
-   "id": "44056",
+   "id": "GNJT2",
    "n": 8,
-   "train": 1.44,
-   "filter": 1.24
-  },
-  {
-   "id": "41068",
-   "n": 7,
-   "train": 0.37,
-   "filter": 0.16
-  },
-  {
-   "id": "41114",
-   "n": 5,
-   "train": 0.38,
-   "filter": 0.17
+   "train": 0.65,
+   "filter": 0.5
   },
   {
    "id": "44020",
-   "n": 2,
-   "train": 0.33,
+   "n": 3,
+   "train": 0.28,
    "filter": 0.12
   },
   {
-   "id": "41070",
-   "n": 1,
-   "train": 1.08,
+   "id": "LKWF1",
+   "n": 8,
+   "train": 0.78,
+   "filter": 0.62
+  },
+  {
+   "id": "44086",
+   "n": 9,
+   "train": 0.85,
+   "filter": 0.68
+  },
+  {
+   "id": "41122",
+   "n": 8,
+   "train": 0.6,
+   "filter": 0.43
+  },
+  {
+   "id": "44084",
+   "n": 11,
+   "train": 0.37,
+   "filter": 0.2
+  },
+  {
+   "id": "44056",
+   "n": 11,
+   "train": 1.24,
+   "filter": 1.05
+  },
+  {
+   "id": "42095",
+   "n": 5,
+   "train": 0.43,
+   "filter": 0.24
+  },
+  {
+   "id": "LRKF1",
+   "n": 3,
+   "train": 1.06,
    "filter": 0.87
   },
   {
-   "id": "41108",
-   "n": 8,
-   "train": 0.69,
-   "filter": 0.46
+   "id": "41066",
+   "n": 4,
+   "train": 0.59,
+   "filter": 0.38
   },
   {
-   "id": "LUIT2",
-   "n": 4,
-   "train": 1.5,
-   "filter": 1.27
+   "id": "MYPF1",
+   "n": 5,
+   "train": 1.28,
+   "filter": 1.06
   },
   {
    "id": "JMPN7",
-   "n": 4,
-   "train": 0.54,
-   "filter": 0.31
+   "n": 7,
+   "train": 0.46,
+   "filter": 0.24
   },
   {
-   "id": "FPST2",
-   "n": 4,
-   "train": 0.8,
-   "filter": 0.53
+   "id": "44072",
+   "n": 3,
+   "train": 0.73,
+   "filter": 0.5
+  },
+  {
+   "id": "41068",
+   "n": 10,
+   "train": 0.39,
+   "filter": 0.16
+  },
+  {
+   "id": "41117",
+   "n": 11,
+   "train": 0.46,
+   "filter": 0.23
+  },
+  {
+   "id": "41108",
+   "n": 12,
+   "train": 0.64,
+   "filter": 0.41
+  },
+  {
+   "id": "44095",
+   "n": 7,
+   "train": 1.19,
+   "filter": 0.95
+  },
+  {
+   "id": "MROS1",
+   "n": 7,
+   "train": 0.33,
+   "filter": 0.09
+  },
+  {
+   "id": "RTAT2",
+   "n": 3,
+   "train": 0.59,
+   "filter": 0.34
+  },
+  {
+   "id": "44013",
+   "n": 10,
+   "train": 0.5,
+   "filter": 0.24
+  },
+  {
+   "id": "44085",
+   "n": 10,
+   "train": 0.53,
+   "filter": 0.27
+  },
+  {
+   "id": "MTKN6",
+   "n": 11,
+   "train": 0.47,
+   "filter": 0.17
   },
   {
    "id": "42033",
@@ -499,28 +469,52 @@
    "filter": 0.19
   },
   {
-   "id": "44029",
-   "n": 9,
-   "train": 0.48,
-   "filter": 0.18
+   "id": "42098",
+   "n": 11,
+   "train": 0.86,
+   "filter": 0.55
   },
   {
-   "id": "44095",
-   "n": 5,
-   "train": 1.2,
-   "filter": 0.88
+   "id": "KYWF1",
+   "n": 8,
+   "train": 0.68,
+   "filter": 0.37
+  },
+  {
+   "id": "LUIT2",
+   "n": 7,
+   "train": 1.76,
+   "filter": 1.4
+  },
+  {
+   "id": "44029",
+   "n": 11,
+   "train": 0.53,
+   "filter": 0.16
+  },
+  {
+   "id": "41114",
+   "n": 9,
+   "train": 0.53,
+   "filter": 0.15
   },
   {
    "id": "SDHN4",
-   "n": 4,
-   "train": 0.85,
-   "filter": 0.51
+   "n": 8,
+   "train": 1.11,
+   "filter": 0.73
   },
   {
-   "id": "JKYF1",
-   "n": 2,
-   "train": 1.44,
-   "filter": 1.06
+   "id": "RCPT2",
+   "n": 8,
+   "train": 0.78,
+   "filter": 0.38
+  },
+  {
+   "id": "VCAF1",
+   "n": 7,
+   "train": 1.28,
+   "filter": 0.87
   },
   {
    "id": "42066",
@@ -529,52 +523,58 @@
    "filter": 0.67
   },
   {
-   "id": "CMAN4",
-   "n": 1,
-   "train": 0.72,
-   "filter": 0.26
+   "id": "HCGN7",
+   "n": 4,
+   "train": 1.83,
+   "filter": 1.34
+  },
+  {
+   "id": "PKYF1",
+   "n": 3,
+   "train": 0.88,
+   "filter": 0.38
   },
   {
    "id": "NWPR1",
-   "n": 1,
-   "train": 0.54,
-   "filter": 0.01
+   "n": 3,
+   "train": 1.18,
+   "filter": 0.65
   },
   {
-   "id": "LRKF1",
-   "n": 2,
-   "train": 0.99,
-   "filter": 0.31
+   "id": "41025",
+   "n": 3,
+   "train": 1.57,
+   "filter": 1.04
   },
   {
-   "id": "SEIM1",
-   "n": 4,
-   "train": 1.63,
-   "filter": 0.83
-  },
-  {
-   "id": "PPTA1",
-   "n": 4,
-   "train": 4.73,
-   "filter": 3.93
-  },
-  {
-   "id": "44072",
-   "n": 1,
-   "train": 1.26,
-   "filter": 0.39
+   "id": "CMAN4",
+   "n": 3,
+   "train": 0.93,
+   "filter": 0.4
   },
   {
    "id": "42012",
-   "n": 8,
-   "train": 1.74,
-   "filter": 0.8
+   "n": 12,
+   "train": 1.45,
+   "filter": 0.89
   },
   {
    "id": "MUKF1",
-   "n": 4,
-   "train": 1.81,
-   "filter": 0.58
+   "n": 5,
+   "train": 1.71,
+   "filter": 1.13
+  },
+  {
+   "id": "SEIM1",
+   "n": 6,
+   "train": 1.38,
+   "filter": 0.67
+  },
+  {
+   "id": "PPTA1",
+   "n": 6,
+   "train": 6.38,
+   "filter": 5.56
   }
  ]
 }
