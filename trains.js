@@ -56,11 +56,11 @@ function apply(B, S, now) {
   const out = B.map(p => {
     const v = verdict[p.id]; if (v !== 'held') return p;
     const e = estimate(S, p.id, now, cur); log.held.push({ id: p.id, read: Math.round(cur[p.id] * 10) / 10, using: e ? Math.round(e.f * 10) / 10 : null });
-    return Object.assign({}, p, { wt: e ? (e.f - 32) * 5 / 9 : null, est: e ? true : undefined, estAge: e ? e.age : undefined });
+    return Object.assign({}, p, { wt: e ? (e.f - 32) * 5 / 9 : null, est: e ? true : undefined, estAge: e ? e.age : undefined, estMoved: e && e.moved || undefined, held: e ? true : undefined });
   });
   for (const id in S) {                                        // sensors with no reading this run
     if (cur[id] != null) continue; const e = estimate(S, id, now, cur); if (!e) continue;
-    const i = out.findIndex(p => p.id === id), x = { wt: (e.f - 32) * 5 / 9, est: true, estAge: e.age };
+    const i = out.findIndex(p => p.id === id), x = { wt: (e.f - 32) * 5 / 9, est: true, estAge: e.age, estMoved: e.moved || undefined };
     if (i >= 0) out[i] = Object.assign({}, out[i], x); else out.push(Object.assign({ id, lat: S[id].lat, lon: S[id].lon, wv: null, wp: null, wd: null }, x));
     log.filled.push({ id, f: Math.round(e.f * 10) / 10, age: Math.round(e.age), grade: e.grade });
   }
