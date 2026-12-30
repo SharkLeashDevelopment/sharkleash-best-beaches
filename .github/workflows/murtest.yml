@@ -1,0 +1,15 @@
+name: Satellite water temps back to 2002 (test, no live changes)
+on: {push: {branches: [mur-test], paths: ['murtest.js']}}
+permissions: {contents: write}
+jobs:
+  t:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: '24'}
+      - run: node murtest.js
+      - run: |
+          curl -s https://www.cpc.ncep.noaa.gov/data/indices/RONI.ascii.txt > test-out/roni.txt || true
+          git config user.name t; git config user.email t@users.noreply.github.com; git add -f test-out; git commit -qm out; git push
