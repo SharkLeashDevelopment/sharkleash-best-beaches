@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-30T07:07:26.451Z",
+ "updated": "2026-12-30T09:07:20.627Z",
  "note": "SHADOW ONLY, no scores use this. miss = average F off from the real reading; lean + = ran warm; over3F = % of guesses more than 3F off; cpk uses a spec of +/- 2F. Hidden = the sensor was hidden on purpose for that long. Hidden tests repeat every 12 h.",
  "started": "2026-12-29",
  "daysGraded": 2,
@@ -82,21 +82,21 @@
  },
  "realDropouts": {
   "train": {
-   "n": 18,
-   "miss": 0.61,
-   "lean": 0.17,
-   "over3F": 5.56,
-   "cpk": null
+   "n": 24,
+   "miss": 0.74,
+   "lean": 0.41,
+   "over3F": 4.17,
+   "cpk": 0.47
   },
   "filter": {
-   "n": 18,
-   "miss": 0.67,
-   "lean": 0.4,
+   "n": 24,
+   "miss": 0.6,
+   "lean": 0.39,
    "over3F": 0,
-   "cpk": null
+   "cpk": 0.65
   }
  },
- "statedRangeHeldPct": 93.35,
+ "statedRangeHeldPct": 93.2,
  "trainHadGivenUp": {
   "n": 45,
   "filter": {
@@ -131,12 +131,6 @@
    "n": 7,
    "train": 0.77,
    "filter": 1.15
-  },
-  {
-   "id": "PKYF1",
-   "n": 1,
-   "train": 0,
-   "filter": 0.36
   },
   {
    "id": "41110",
@@ -343,12 +337,6 @@
    "filter": 0.29
   },
   {
-   "id": "JKYF1",
-   "n": 1,
-   "train": 0.72,
-   "filter": 0.66
-  },
-  {
    "id": "42095",
    "n": 3,
    "train": 0.39,
@@ -383,6 +371,12 @@
    "n": 8,
    "train": 0.4,
    "filter": 0.3
+  },
+  {
+   "id": "PKYF1",
+   "n": 2,
+   "train": 0.36,
+   "filter": 0.23
   },
   {
    "id": "44084",
@@ -505,22 +499,34 @@
    "filter": 0.19
   },
   {
+   "id": "44029",
+   "n": 9,
+   "train": 0.48,
+   "filter": 0.18
+  },
+  {
    "id": "44095",
    "n": 5,
    "train": 1.2,
    "filter": 0.88
   },
   {
-   "id": "44029",
-   "n": 8,
-   "train": 0.49,
-   "filter": 0.16
-  },
-  {
    "id": "SDHN4",
    "n": 4,
    "train": 0.85,
    "filter": 0.51
+  },
+  {
+   "id": "JKYF1",
+   "n": 2,
+   "train": 1.44,
+   "filter": 1.06
+  },
+  {
+   "id": "42066",
+   "n": 4,
+   "train": 1.09,
+   "filter": 0.67
   },
   {
    "id": "CMAN4",
@@ -536,15 +542,9 @@
   },
   {
    "id": "LRKF1",
-   "n": 1,
-   "train": 0.72,
-   "filter": 0.17
-  },
-  {
-   "id": "42066",
-   "n": 3,
-   "train": 1.46,
-   "filter": 0.9
+   "n": 2,
+   "train": 0.99,
+   "filter": 0.31
   },
   {
    "id": "SEIM1",
@@ -559,12 +559,6 @@
    "filter": 3.93
   },
   {
-   "id": "MUKF1",
-   "n": 3,
-   "train": 1.63,
-   "filter": 0.77
-  },
-  {
    "id": "44072",
    "n": 1,
    "train": 1.26,
@@ -575,6 +569,12 @@
    "n": 8,
    "train": 1.74,
    "filter": 0.8
+  },
+  {
+   "id": "MUKF1",
+   "n": 4,
+   "train": 1.81,
+   "filter": 0.58
   }
  ]
 }
