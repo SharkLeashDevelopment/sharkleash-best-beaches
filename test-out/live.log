@@ -5,16 +5,16 @@ Tide stations: 506 listed + 1624 NOAA fallback
 Wave model: 1307 ocean cells from upwell (2026-12-30T13:00:00Z)
 Measured wind unavailable from CoastWatch (fetch failed); trying NDBC latest observations
 Measured wind (NDBC latest): 276 stations
-Satellite water temp failed (fetch failed)
 CoastWatch buoys failed (fetch failed); trying NDBC latest observations
+Satellite water temp failed (fetch failed)
 NDBC latest observations: 398 stations
-Satellite feed is down: using the saved copy from 7.9 h ago
+Satellite feed is down: using the saved copy from 8.1 h ago
 Sensor trains: 50 readings used, 27 missing sensors estimated, 1 suspect readings held (41120 62.1F, using 66.2)
 Wind from the raw NWS square: Crescent Beach, FL
 Wind from the raw NWS square: St. Joseph Peninsula, FL
 Wind from the raw NWS square: Ship Island, MS
-Wind from the raw NWS square: Horn Island, MS
 Wind from the raw NWS square: Petit Bois Island, MS
+Wind from the raw NWS square: Horn Island, MS
 Wind from the raw NWS square: Cat Island, MS
 Wind from the raw NWS square: Pass Christian, MS
 Wind from the raw NWS square: Isles Dernieres, LA
