@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-30T03:26:28.971Z",
+ "updated": "2026-12-30T05:07:19.201Z",
  "note": "SHADOW ONLY, no scores use this. miss = average F off from the real reading; lean + = ran warm; over3F = % of guesses more than 3F off; cpk uses a spec of +/- 2F. Hidden = the sensor was hidden on purpose for that long. Hidden tests repeat every 12 h.",
  "started": "2026-12-29",
  "daysGraded": 2,
@@ -82,21 +82,21 @@
  },
  "realDropouts": {
   "train": {
-   "n": 16,
-   "miss": 0.63,
-   "lean": 0.15,
-   "over3F": 6.25,
+   "n": 17,
+   "miss": 0.6,
+   "lean": 0.13,
+   "over3F": 5.88,
    "cpk": null
   },
   "filter": {
-   "n": 16,
+   "n": 17,
    "miss": 0.68,
-   "lean": 0.38,
+   "lean": 0.39,
    "over3F": 0,
    "cpk": null
   }
  },
- "statedRangeHeldPct": 93.32,
+ "statedRangeHeldPct": 93.33,
  "trainHadGivenUp": {
   "n": 45,
   "filter": {
@@ -541,6 +541,12 @@
    "filter": 0.17
   },
   {
+   "id": "42066",
+   "n": 3,
+   "train": 1.46,
+   "filter": 0.9
+  },
+  {
    "id": "SEIM1",
    "n": 4,
    "train": 1.63,
@@ -569,12 +575,6 @@
    "n": 8,
    "train": 1.74,
    "filter": 0.8
-  },
-  {
-   "id": "42066",
-   "n": 2,
-   "train": 2.1,
-   "filter": 1
   }
  ]
 }
