@@ -1,7 +1,7 @@
 {
  "_readme": "Water temps far off their same-facing neighbours on other sensors (tempcheck.js). Warning only, never changes a score.",
- "updated": "2026-12-30T12:32:42.371Z",
- "checked": 179,
+ "updated": "2026-12-30T13:19:26.974Z",
+ "checked": 178,
  "cantCheck": [
   "sand-beach-acadia-me",
   "reid-state-park-me",
@@ -27,6 +27,7 @@
   "garden-city-beach-south-sc",
   "huntington-beach-state-park-sc",
   "litchfield-beach-sc",
+  "tybee-island-ga",
   "st-simons-island-ga",
   "fort-lauderdale-fl",
   "hollywood-beach-fl",
@@ -78,19 +79,19 @@
    "beach": "Bahia Honda, FL",
    "f": 76.5,
    "source": "satellite",
-   "expected": 66,
-   "off": 10.5,
+   "expected": 65.8,
+   "off": 10.7,
    "neighbors": [
     {
      "beach": "Marathon, FL",
      "source": "buoy VCAF1",
-     "f": 64.8,
+     "f": 64.6,
      "mi": 12
     },
     {
      "beach": "Key West, FL",
      "source": "buoy KYWF1",
-     "f": 69.3,
+     "f": 68.9,
      "mi": 33
     }
    ],
@@ -99,10 +100,10 @@
   {
    "id": "marathon-fl",
    "beach": "Marathon, FL",
-   "f": 64.8,
+   "f": 64.6,
    "source": "buoy VCAF1",
-   "expected": 75,
-   "off": -10.2,
+   "expected": 74.9,
+   "off": -10.3,
    "neighbors": [
     {
      "beach": "Bahia Honda, FL",
@@ -113,7 +114,7 @@
     {
      "beach": "Key West, FL",
      "source": "buoy KYWF1",
-     "f": 69.3,
+     "f": 68.9,
      "mi": 46
     }
    ],
@@ -143,41 +144,12 @@
    "since": "2026-12-30T07:08:52.929Z"
   },
   {
-   "id": "stuart-beach-fl",
-   "beach": "Stuart Beach, FL",
-   "f": 78.5,
-   "source": "satellite",
-   "expected": 69.6,
-   "off": 8.9,
-   "neighbors": [
-    {
-     "beach": "Hutchinson Island, FL",
-     "source": "buoy 41114",
-     "f": 68.4,
-     "mi": 4
-    },
-    {
-     "beach": "Jupiter Inlet, FL",
-     "source": "buoy LKWF1",
-     "f": 75.4,
-     "mi": 19
-    },
-    {
-     "beach": "Sebastian Inlet, FL",
-     "source": "buoy 41068",
-     "f": 68.9,
-     "mi": 49
-    }
-   ],
-   "since": "2026-12-30T07:08:52.929Z"
-  },
-  {
    "id": "hobe-sound-beach-fl",
    "beach": "Hobe Sound Beach, FL",
    "f": 78.7,
    "source": "satellite",
-   "expected": 72.7,
-   "off": 6,
+   "expected": 72.2,
+   "off": 6.5,
    "neighbors": [
     {
      "beach": "Jupiter Inlet, FL",
@@ -186,10 +158,10 @@
      "mi": 8
     },
     {
-     "beach": "Hutchinson Island, FL",
+     "beach": "Stuart Beach, FL",
      "source": "buoy 41114",
      "f": 68.4,
-     "mi": 14
+     "mi": 10
     },
     {
      "beach": "Pompano Beach, FL",
@@ -211,8 +183,8 @@
    "beach": "North Topsail Beach, NC",
    "f": 61.6,
    "source": "satellite",
-   "expected": 55.9,
-   "off": 5.7,
+   "expected": 55.8,
+   "off": 5.8,
    "neighbors": [
     {
      "beach": "Surf City, NC",
@@ -223,7 +195,7 @@
     {
      "beach": "Carolina Beach, NC",
      "source": "buoy 41038",
-     "f": 56.7,
+     "f": 56.5,
      "mi": 42
     },
     {
@@ -328,6 +300,29 @@
    "since": "2026-12-29T22:08:33.832Z"
   },
   {
+   "id": "biloxi-beach-ms",
+   "beach": "Biloxi beach, MS",
+   "f": 53.2,
+   "source": "buoy 42416",
+   "expected": 58,
+   "off": -4.8,
+   "neighbors": [
+    {
+     "beach": "Ship Island, MS",
+     "source": "satellite",
+     "f": 57.2,
+     "mi": 12
+    },
+    {
+     "beach": "Petit Bois Island, MS",
+     "source": "buoy 42357",
+     "f": 60.1,
+     "mi": 33
+    }
+   ],
+   "since": "2026-12-30T13:19:26.974Z"
+  },
+  {
    "id": "boca-grande-fl",
    "beach": "Boca Grande, FL",
    "f": 70.1,
@@ -349,6 +344,35 @@
     }
    ],
    "since": "2026-12-28T20:38:40.743Z"
+  },
+  {
+   "id": "clearwater-beach-fl",
+   "beach": "Clearwater Beach, FL",
+   "f": 59,
+   "source": "buoy CWBF1",
+   "expected": 63.6,
+   "off": -4.6,
+   "neighbors": [
+    {
+     "beach": "Belleair Shore, FL",
+     "source": "buoy 42098",
+     "f": 62.8,
+     "mi": 4
+    },
+    {
+     "beach": "Honeymoon Island, FL",
+     "source": "satellite",
+     "f": 64.4,
+     "mi": 6
+    },
+    {
+     "beach": "Lido Key, FL",
+     "source": "buoy 42013",
+     "f": 67.5,
+     "mi": 49
+    }
+   ],
+   "since": "2026-12-30T11:45:02.185Z"
   },
   {
    "id": "padre-island-ns-mile-5-tx",
@@ -418,35 +442,6 @@
     }
    ],
    "since": "2026-12-28T20:38:40.743Z"
-  },
-  {
-   "id": "clearwater-beach-fl",
-   "beach": "Clearwater Beach, FL",
-   "f": 59.4,
-   "source": "buoy CWBF1",
-   "expected": 63.6,
-   "off": -4.2,
-   "neighbors": [
-    {
-     "beach": "Belleair Shore, FL",
-     "source": "buoy 42098",
-     "f": 62.8,
-     "mi": 4
-    },
-    {
-     "beach": "Honeymoon Island, FL",
-     "source": "satellite",
-     "f": 64.4,
-     "mi": 6
-    },
-    {
-     "beach": "Lido Key, FL",
-     "source": "buoy 42013",
-     "f": 67.5,
-     "mi": 49
-    }
-   ],
-   "since": "2026-12-30T11:45:02.185Z"
   }
  ]
 }
