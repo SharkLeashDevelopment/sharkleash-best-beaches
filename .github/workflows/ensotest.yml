@@ -1,0 +1,14 @@
+name: El Nino list trial (no live changes)
+on: {push: {branches: [enso-test], paths: ['enso.js','.github/workflows/ensotest.yml']}}
+permissions: {contents: write}
+jobs:
+  t:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: '24'}
+      - run: |
+          FORCE=1 node enso.js; mkdir -p test-out; cp data/enso.json test-out/ || true
+          curl -s https://www.cpc.ncep.noaa.gov/data/indices/RONI.ascii.txt | tail -90 > test-out/roni.txt || true
+          git config user.name t; git config user.email t@users.noreply.github.com; git add -f test-out; git commit -qm out; git push
