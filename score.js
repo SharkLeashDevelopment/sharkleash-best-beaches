@@ -162,8 +162,18 @@ function fillTemps(main,extra){var by={},n=0;main.forEach(p=>{by[String(p.id).to
   (extra||[]).forEach(e=>{if(e.wt==null||isNaN(e.wt))return;var p=by[String(e.id).toUpperCase()];
     if(!p){main.push({id:e.id,lat:e.lat,lon:e.lon,wv:null,wp:null,wd:null,wt:e.wt});n++;}else if(p.wt==null||isNaN(p.wt)){p.wt=e.wt;n++;}});
   if(n)console.log('Water temp: '+n+' stations filled from NDBC latest observations');return main;}
+/* Dec 30 2026: NOAA's two feeds list the same buoy in slightly different spots. Buoy 41114 is 39.4 km from Stuart Beach in one and 40.7 in the other, so with a 40 km limit
+   Stuart swapped the buoy (69F) for the satellite (78F) every time the main feed went down. Each station now keeps one saved position, whichever feed is up.
+   A station more than SPOT_MOVED_KM from its saved spot has really been moved: use the feed's position and say so. New stations on the main feed are added to the file. */
+const SPOT_FILE='data/buoy-spots.json',SPOT_MOVED_KM=15;
+function pinSpots(list,mainIds){try{var j=JSON.parse(fs.readFileSync(SPOT_FILE,'utf8')),P=j.spots,add=0,pin=0,M={};(mainIds||[]).forEach(id=>{M[id]=1;});
+    list.forEach(p=>{if(p.lat==null||p.lon==null)return;var q=P[p.id];if(!q){if(M[p.id]){P[p.id]=[p.lat,p.lon];add++;}return;}
+      var d=km(p.lat,p.lon,q[0],q[1]);if(d>SPOT_MOVED_KM){console.log('Station '+p.id+' is '+Math.round(d)+' km from its saved spot; using the feed position. Update '+SPOT_FILE+' if it was moved for good.');return;}
+      if(d>0){p.lat=q[0];p.lon=q[1];pin++;}});
+    if(add){var ks=Object.keys(P).sort();fs.writeFileSync(SPOT_FILE,'{\n "_readme": '+JSON.stringify(j._readme)+',\n "spots": {\n'+ks.map(k=>'  '+JSON.stringify(k)+': ['+P[k][0]+', '+P[k][1]+']').join(',\n')+'\n }\n}\n');}
+    console.log('Station positions: '+pin+' set to their saved spot, '+add+' new saved');}catch(e){console.log('Saved station positions not used ('+e.message+')');}return list;}
 async function buoys(){var q=['station,latitude,longitude,time,WVHT,DPD,MWD,WTMP','time>=now-6hours','latitude>=24','latitude<=45.5','longitude>=-98','longitude<=-66','orderByMax("station,time")'].map(encodeURIComponent).join('&');
-  try{var j=await getJ('https://coastwatch.pfeg.noaa.gov/erddap/tabledap/cwwcNDBCMet.json?'+q,{'User-Agent':UA['User-Agent']});var c=j.table.columnNames,I=n=>c.indexOf(n);var out=j.table.rows.map(r=>({id:r[I('station')],lat:r[I('latitude')],lon:r[I('longitude')],wv:r[I('WVHT')],wp:r[I('DPD')],wd:r[I('MWD')],wt:r[I('WTMP')]}));return fillTemps(out,await ndbcLatest());}catch(e){console.log('CoastWatch buoys failed ('+e.message+'); trying NDBC latest observations');return await ndbcLatest();}}
+  try{var j=await getJ('https://coastwatch.pfeg.noaa.gov/erddap/tabledap/cwwcNDBCMet.json?'+q,{'User-Agent':UA['User-Agent']});var c=j.table.columnNames,I=n=>c.indexOf(n);var out=j.table.rows.map(r=>({id:r[I('station')],lat:r[I('latitude')],lon:r[I('longitude')],wv:r[I('WVHT')],wp:r[I('DPD')],wd:r[I('MWD')],wt:r[I('WTMP')]}));return pinSpots(fillTemps(out,await ndbcLatest()),out.map(p=>p.id));}catch(e){console.log('CoastWatch buoys failed ('+e.message+'); trying NDBC latest observations');return pinSpots(await ndbcLatest());}}
 /* measured wind and gusts, last 3 hours, every NDBC/C-MAN station (m/s in the feed). One average per station. */
 async function windObs(){var q=['station,latitude,longitude,time,WD,WSPD,GST','time>=now-3hours','latitude>=24','latitude<=45.5','longitude>=-98','longitude<=-66'].map(encodeURIComponent).join('&');
   try{var j=await getJ('https://coastwatch.pfeg.noaa.gov/erddap/tabledap/cwwcNDBCMet.json?'+q,{'User-Agent':UA['User-Agent']},2);var c=j.table.columnNames,I=n=>c.indexOf(n),S={};

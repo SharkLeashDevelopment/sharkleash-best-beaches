@@ -1,0 +1,31 @@
+name: Buoy position test (no live changes)
+on:
+  push:
+    branches: [pin-test]
+permissions:
+  contents: write
+jobs:
+  t:
+    if: github.ref == 'refs/heads/pin-test'
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '24' }
+      - run: npm install --no-save --no-audit --no-fund @napi-rs/canvas
+      - name: Live code and new code, main feed up then pretended down
+        run: |
+          mkdir -p /tmp/o; cp -r data /tmp/data0; cp score.js /tmp/new.js; cp score.live.js /tmp/live.js
+          for v in live new live_down new_down; do
+            rm -rf data; cp -r /tmp/data0 data; b=${v%_down}; cp /tmp/$b.js score.js
+            if [ "$v" != "$b" ]; then
+              sed -i "s/^async function sat(){/async function sat(){return [];/; s#https://coastwatch.pfeg.noaa.gov/erddap/tabledap/cwwcNDBCMet.json?'+q,{'User-Agent':UA\['User-Agent'\]});var c=j.table.columnNames,I=n=>c.indexOf(n);var out#https://coastwatch.pfeg.noaa.gov/erddap/tabledap/DOWN.json?'+q,{'User-Agent':UA['User-Agent']},1);var c=j.table.columnNames,I=n=>c.indexOf(n);var out#" score.js
+              grep -c "DOWN.json" score.js > /tmp/o/$v.log
+            fi
+            node score.js >> /tmp/o/$v.log 2>&1; echo "exit $?" >> /tmp/o/$v.log
+            cp data/best-beaches.json /tmp/o/$v.json; cp data/buoy-spots.json /tmp/o/$v.spots.json; cp data/shadow/sensors-now.json /tmp/o/$v.sensors.json
+          done
+          git checkout -q -- .; mkdir -p test-out; cp /tmp/o/* test-out/
+          git config user.name "sharkleash-bot"; git config user.email "actions@users.noreply.github.com"
+          git add test-out; git commit -q -m "Buoy position test output [skip ci]"; git push origin HEAD:pin-test
