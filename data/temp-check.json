@@ -1,6 +1,6 @@
 {
  "_readme": "Water temps far off their same-facing neighbours on other sensors (tempcheck.js). Warning only, never changes a score.",
- "updated": "2026-12-30T01:11:04.788Z",
+ "updated": "2026-12-30T03:08:28.525Z",
  "checked": 183,
  "cantCheck": [
   "sand-beach-acadia-me",
@@ -74,13 +74,13 @@
    "beach": "Bahia Honda, FL",
    "f": 76.5,
    "source": "satellite",
-   "expected": 67.4,
-   "off": 9.1,
+   "expected": 67.2,
+   "off": 9.3,
    "neighbors": [
     {
      "beach": "Marathon, FL",
      "source": "buoy VCAF1",
-     "f": 66.4,
+     "f": 66.2,
      "mi": 12
     },
     {
@@ -95,10 +95,10 @@
   {
    "id": "marathon-fl",
    "beach": "Marathon, FL",
-   "f": 66.4,
+   "f": 66.2,
    "source": "buoy VCAF1",
    "expected": 75.1,
-   "off": -8.7,
+   "off": -8.9,
    "neighbors": [
     {
      "beach": "Bahia Honda, FL",
@@ -132,7 +132,7 @@
     {
      "beach": "Rodanthe, NC",
      "source": "buoy 44095",
-     "f": 57.9,
+     "f": 57.7,
      "mi": 23
     }
    ],
@@ -143,8 +143,8 @@
    "beach": "Boca Grande, FL",
    "f": 70.1,
    "source": "satellite",
-   "expected": 63.6,
-   "off": 6.5,
+   "expected": 63.2,
+   "off": 6.9,
    "neighbors": [
     {
      "beach": "Siesta Key, FL",
@@ -155,8 +155,31 @@
     {
      "beach": "Longboat Key, FL",
      "source": "buoy 42098",
-     "f": 63.1,
+     "f": 62.2,
      "mi": 50
+    }
+   ],
+   "since": "2026-12-28T20:38:40.743Z"
+  },
+  {
+   "id": "manasota-key-fl",
+   "beach": "Manasota Key, FL",
+   "f": 69.8,
+   "source": "satellite",
+   "expected": 63.2,
+   "off": 6.6,
+   "neighbors": [
+    {
+     "beach": "Siesta Key, FL",
+     "source": "buoy 42013",
+     "f": 64,
+     "mi": 26
+    },
+    {
+     "beach": "Longboat Key, FL",
+     "source": "buoy 42098",
+     "f": 62.2,
+     "mi": 37
     }
    ],
    "since": "2026-12-28T20:38:40.743Z"
@@ -166,8 +189,8 @@
    "beach": "Hobe Sound Beach, FL",
    "f": 78.7,
    "source": "satellite",
-   "expected": 72.3,
-   "off": 6.4,
+   "expected": 72.2,
+   "off": 6.5,
    "neighbors": [
     {
      "beach": "Jupiter Inlet, FL",
@@ -190,31 +213,8 @@
     {
      "beach": "Sebastian Inlet, FL",
      "source": "buoy 41068",
-     "f": 69.4,
+     "f": 69.3,
      "mi": 59
-    }
-   ],
-   "since": "2026-12-28T20:38:40.743Z"
-  },
-  {
-   "id": "manasota-key-fl",
-   "beach": "Manasota Key, FL",
-   "f": 69.8,
-   "source": "satellite",
-   "expected": 63.6,
-   "off": 6.2,
-   "neighbors": [
-    {
-     "beach": "Siesta Key, FL",
-     "source": "buoy 42013",
-     "f": 64,
-     "mi": 26
-    },
-    {
-     "beach": "Longboat Key, FL",
-     "source": "buoy 42098",
-     "f": 63.1,
-     "mi": 37
     }
    ],
    "since": "2026-12-28T20:38:40.743Z"
@@ -224,8 +224,8 @@
    "beach": "Venice, FL",
    "f": 69.4,
    "source": "satellite",
-   "expected": 63.7,
-   "off": 5.7,
+   "expected": 63.3,
+   "off": 6.1,
    "neighbors": [
     {
      "beach": "Siesta Key, FL",
@@ -236,7 +236,7 @@
     {
      "beach": "Longboat Key, FL",
      "source": "buoy 42098",
-     "f": 63.1,
+     "f": 62.2,
      "mi": 25
     }
    ],
@@ -247,8 +247,8 @@
    "beach": "Turtle Beach, FL",
    "f": 69.2,
    "source": "satellite",
-   "expected": 63.6,
-   "off": 5.6,
+   "expected": 63.4,
+   "off": 5.8,
    "neighbors": [
     {
      "beach": "Siesta Key, FL",
@@ -259,13 +259,13 @@
     {
      "beach": "Longboat Key, FL",
      "source": "buoy 42098",
-     "f": 63.1,
+     "f": 62.2,
      "mi": 14
     },
     {
      "beach": "Clearwater Beach, FL",
      "source": "buoy CWBF1",
-     "f": 60.4,
+     "f": 60.1,
      "mi": 56
     }
    ],
@@ -276,8 +276,8 @@
    "beach": "Casey Key, FL",
    "f": 69.2,
    "source": "satellite",
-   "expected": 63.7,
-   "off": 5.5,
+   "expected": 63.4,
+   "off": 5.8,
    "neighbors": [
     {
      "beach": "Siesta Key, FL",
@@ -288,7 +288,7 @@
     {
      "beach": "Longboat Key, FL",
      "source": "buoy 42098",
-     "f": 63.1,
+     "f": 62.2,
      "mi": 22
     }
    ],
@@ -297,10 +297,10 @@
   {
    "id": "fort-tilden-ny",
    "beach": "Fort Tilden, NY",
-   "f": 46.2,
+   "f": 46,
    "source": "buoy SDHN4",
    "expected": 51.2,
-   "off": -5,
+   "off": -5.2,
    "neighbors": [
     {
      "beach": "Breezy Point, NY",
@@ -316,6 +316,35 @@
     }
    ],
    "since": "2026-12-29T10:08:56.278Z"
+  },
+  {
+   "id": "north-topsail-beach-nc",
+   "beach": "North Topsail Beach, NC",
+   "f": 61.6,
+   "source": "satellite",
+   "expected": 56.6,
+   "off": 5,
+   "neighbors": [
+    {
+     "beach": "Surf City, NC",
+     "source": "buoy JMPN7",
+     "f": 56.5,
+     "mi": 9
+    },
+    {
+     "beach": "Carolina Beach, NC",
+     "source": "buoy 41038",
+     "f": 57.7,
+     "mi": 42
+    },
+    {
+     "beach": "Fort Fisher, NC",
+     "source": "buoy 41108",
+     "f": 55.8,
+     "mi": 47
+    }
+   ],
+   "since": "2026-12-29T16:26:49.472Z"
   },
   {
    "id": "padre-island-ns-mile-15-tx",
@@ -334,40 +363,34 @@
     {
      "beach": "Rockport Beach, TX",
      "source": "buoy RCPT2",
-     "f": 60.1,
+     "f": 59.9,
      "mi": 59
     }
    ],
    "since": "2026-12-29T22:08:33.832Z"
   },
   {
-   "id": "north-topsail-beach-nc",
-   "beach": "North Topsail Beach, NC",
-   "f": 61.6,
+   "id": "padre-island-ns-mile-5-tx",
+   "beach": "Padre Island NS – Mile 5, TX",
+   "f": 64.9,
    "source": "satellite",
-   "expected": 56.9,
-   "off": 4.7,
+   "expected": 60.7,
+   "off": 4.2,
    "neighbors": [
     {
-     "beach": "Surf City, NC",
-     "source": "buoy JMPN7",
-     "f": 56.8,
-     "mi": 9
+     "beach": "Bob Hall Pier / North Padre, TX",
+     "source": "buoy 42033",
+     "f": 61,
+     "mi": 17
     },
     {
-     "beach": "Carolina Beach, NC",
-     "source": "buoy 41038",
-     "f": 58.1,
-     "mi": 42
-    },
-    {
-     "beach": "Fort Fisher, NC",
-     "source": "buoy 41108",
-     "f": 55.8,
-     "mi": 47
+     "beach": "Rockport Beach, TX",
+     "source": "buoy RCPT2",
+     "f": 59.9,
+     "mi": 50
     }
    ],
-   "since": "2026-12-29T16:26:49.472Z"
+   "since": "2026-12-29T22:08:33.832Z"
   },
   {
    "id": "padre-island-ns-tx",
@@ -386,31 +409,8 @@
     {
      "beach": "Rockport Beach, TX",
      "source": "buoy RCPT2",
-     "f": 60.1,
+     "f": 59.9,
      "mi": 45
-    }
-   ],
-   "since": "2026-12-29T22:08:33.832Z"
-  },
-  {
-   "id": "padre-island-ns-mile-5-tx",
-   "beach": "Padre Island NS – Mile 5, TX",
-   "f": 64.9,
-   "source": "satellite",
-   "expected": 60.8,
-   "off": 4.1,
-   "neighbors": [
-    {
-     "beach": "Bob Hall Pier / North Padre, TX",
-     "source": "buoy 42033",
-     "f": 61,
-     "mi": 17
-    },
-    {
-     "beach": "Rockport Beach, TX",
-     "source": "buoy RCPT2",
-     "f": 60.1,
-     "mi": 50
     }
    ],
    "since": "2026-12-29T22:08:33.832Z"
