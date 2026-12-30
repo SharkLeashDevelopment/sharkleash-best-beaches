@@ -1,6 +1,6 @@
 {
  "_readme": "Water temps far off their same-facing neighbours on other sensors (tempcheck.js). Warning only, never changes a score.",
- "updated": "2026-12-30T11:45:02.185Z",
+ "updated": "2026-12-30T12:32:42.371Z",
  "checked": 179,
  "cantCheck": [
   "sand-beach-acadia-me",
@@ -90,7 +90,7 @@
     {
      "beach": "Key West, FL",
      "source": "buoy KYWF1",
-     "f": 69.4,
+     "f": 69.3,
      "mi": 33
     }
    ],
@@ -113,7 +113,7 @@
     {
      "beach": "Key West, FL",
      "source": "buoy KYWF1",
-     "f": 69.4,
+     "f": 69.3,
      "mi": 46
     }
    ],
@@ -136,7 +136,7 @@
     {
      "beach": "Duck, NC",
      "source": "buoy 44056",
-     "f": 52.2,
+     "f": 52.3,
      "mi": 58
     }
    ],
@@ -147,19 +147,19 @@
    "beach": "Stuart Beach, FL",
    "f": 78.5,
    "source": "satellite",
-   "expected": 69.7,
-   "off": 8.8,
+   "expected": 69.6,
+   "off": 8.9,
    "neighbors": [
     {
      "beach": "Hutchinson Island, FL",
      "source": "buoy 41114",
-     "f": 68.5,
+     "f": 68.4,
      "mi": 4
     },
     {
      "beach": "Jupiter Inlet, FL",
      "source": "buoy LKWF1",
-     "f": 75.6,
+     "f": 75.4,
      "mi": 19
     },
     {
@@ -176,25 +176,25 @@
    "beach": "Hobe Sound Beach, FL",
    "f": 78.7,
    "source": "satellite",
-   "expected": 72.8,
-   "off": 5.9,
+   "expected": 72.7,
+   "off": 6,
    "neighbors": [
     {
      "beach": "Jupiter Inlet, FL",
      "source": "buoy LKWF1",
-     "f": 75.6,
+     "f": 75.4,
      "mi": 8
     },
     {
      "beach": "Hutchinson Island, FL",
      "source": "buoy 41114",
-     "f": 68.5,
+     "f": 68.4,
      "mi": 14
     },
     {
      "beach": "Pompano Beach, FL",
      "source": "buoy 41122",
-     "f": 75.4,
+     "f": 75.2,
      "mi": 57
     },
     {
@@ -211,13 +211,13 @@
    "beach": "North Topsail Beach, NC",
    "f": 61.6,
    "source": "satellite",
-   "expected": 56,
-   "off": 5.6,
+   "expected": 55.9,
+   "off": 5.7,
    "neighbors": [
     {
      "beach": "Surf City, NC",
      "source": "buoy JMPN7",
-     "f": 55.9,
+     "f": 55.8,
      "mi": 9
     },
     {
@@ -229,11 +229,34 @@
     {
      "beach": "Fort Fisher, NC",
      "source": "buoy 41108",
-     "f": 55.4,
+     "f": 55.2,
      "mi": 47
     }
    ],
    "since": "2026-12-29T16:26:49.472Z"
+  },
+  {
+   "id": "fort-tilden-ny",
+   "beach": "Fort Tilden, NY",
+   "f": 45.7,
+   "source": "buoy SDHN4",
+   "expected": 51.2,
+   "off": -5.5,
+   "neighbors": [
+    {
+     "beach": "Breezy Point, NY",
+     "source": "buoy 44065",
+     "f": 51.1,
+     "mi": 2
+    },
+    {
+     "beach": "Robert Moses SP, NY",
+     "source": "satellite",
+     "f": 52.1,
+     "mi": 33
+    }
+   ],
+   "since": "2026-12-29T10:08:56.278Z"
   },
   {
    "id": "madeira-beach-fl",
@@ -257,29 +280,6 @@
     }
    ],
    "since": "2026-12-30T07:08:52.929Z"
-  },
-  {
-   "id": "fort-tilden-ny",
-   "beach": "Fort Tilden, NY",
-   "f": 45.9,
-   "source": "buoy SDHN4",
-   "expected": 51.2,
-   "off": -5.3,
-   "neighbors": [
-    {
-     "beach": "Breezy Point, NY",
-     "source": "buoy 44065",
-     "f": 51.1,
-     "mi": 2
-    },
-    {
-     "beach": "Robert Moses SP, NY",
-     "source": "satellite",
-     "f": 52.1,
-     "mi": 33
-    }
-   ],
-   "since": "2026-12-29T10:08:56.278Z"
   },
   {
    "id": "longboat-key-fl",
@@ -420,35 +420,12 @@
    "since": "2026-12-28T20:38:40.743Z"
   },
   {
-   "id": "montauk-ny",
-   "beach": "Montauk, NY",
-   "f": 52.2,
-   "source": "satellite",
-   "expected": 48.1,
-   "off": 4.1,
-   "neighbors": [
-    {
-     "beach": "Misquamicut, RI",
-     "source": "buoy MTKN6",
-     "f": 48,
-     "mi": 18
-    },
-    {
-     "beach": "Narragansett, RI",
-     "source": "buoy 44085",
-     "f": 48.2,
-     "mi": 32
-    }
-   ],
-   "since": "2026-12-30T11:08:37.250Z"
-  },
-  {
    "id": "clearwater-beach-fl",
    "beach": "Clearwater Beach, FL",
-   "f": 59.5,
+   "f": 59.4,
    "source": "buoy CWBF1",
    "expected": 63.6,
-   "off": -4.1,
+   "off": -4.2,
    "neighbors": [
     {
      "beach": "Belleair Shore, FL",
