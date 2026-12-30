@@ -536,7 +536,9 @@ function saveHistory(R){
     'bait_src','bait_yes','bait_no','saved','beach_id','wind_gust','wind_used','pts_onshore','pts_tidewind','tide_fall',
     'moon_illum','moon_phase','moon_dist_km','kp_24h',
     /* Dec 29 2026: where each reading came from, so a stand-in or a blank is never read as a real measurement later */
-    'wind_src','waves_src','water_src','tide_src'];
+    'wind_src','waves_src','water_src','tide_src',
+    /* Dec 29 2026 (David: "a data tag on that data each time"): NOAA's El Nino / La Nina index for that month. Blank here; enso.js fills it in once NOAA posts the month */
+    'enso_index','enso_type'];
   fs.mkdirSync('data/history',{recursive:true});
   var f='data/history/'+day.slice(0,7)+'.csv',L=fs.existsSync(f)?fs.readFileSync(f,'utf8').split('\n'):[],oldN=L.length?csvSplit(L[0]).length:H.length;
   var have=L.slice(1).some(l=>l.slice(0,10)===day),late=hr>=17;
@@ -551,7 +553,7 @@ function saveHistory(R){
     b.wind,b.waves,b.temp,b.sharks,b.bait,b.deep,b.front,b.tide,(r.sharks||[]).join('; '),(r.bait||[]).map(x=>Array.isArray(x)?x[0]:x).join('; '),r.flag?1:0,now,
     bsrc(r),c.yes||0,c.no||0,late?'late':'window',r.id||'',r.w&&r.w.gust!=null?r.w.gust:'',r.w&&r.w.used?r.w.used:'forecast',b.onshore||0,b.tidewind||0,r.tide&&r.tide.fall!=null?r.tide.fall:'',
     ...(mn=>[mn.illum,mn.phase,mn.distKm])(moonAt((r.w&&Date.parse(r.w.start)||Date.now())+3*36e5)),KP24==null?'':KP24,
-    !r.w?'none':r.w.src||'forecast',r.wv==null?'none':r.wvOld?'saved':r.wsrc||'',r.wt==null?'none':r.wtKind+(r.wtFrom?': '+r.wtFrom:''),!r.tide||r.tide.fall==null?'none':r.tide.near?'neighbor':'station'].map(q).join(',');});
+    !r.w?'none':r.w.src||'forecast',r.wv==null?'none':r.wvOld?'saved':r.wsrc||'',r.wt==null?'none':r.wtKind+(r.wtFrom?': '+r.wtFrom:''),!r.tide||r.tide.fall==null?'none':r.tide.near?'neighbor':'station','',''].map(q).join(',');});
   /* rows saved before these columns existed get blank cells for them, so every row lines up with the header */
   var pad=H.length>oldN?','.repeat(H.length-oldN):'';
   var keep=L.slice(1).filter(l=>l&&(keepDay||l.slice(0,10)!==day)).map(l=>l+pad);
