@@ -1,6 +1,6 @@
 {
  "_readme": "Water temps far off their same-facing neighbours on other sensors (tempcheck.js). Warning only, never changes a score.",
- "updated": "2026-12-30T19:08:38.763Z",
+ "updated": "2026-12-30T19:24:25.637Z",
  "checked": 178,
  "cantCheck": [
   "sand-beach-acadia-me",
@@ -143,7 +143,7 @@
     {
      "beach": "Fort Fisher, NC",
      "source": "buoy 41108",
-     "f": 54.9,
+     "f": 55,
      "mi": 47
     }
    ],
@@ -171,29 +171,6 @@
     }
    ],
    "since": "2026-12-30T07:08:52.929Z"
-  },
-  {
-   "id": "padre-island-ns-mile-15-tx",
-   "beach": "Padre Island NS – Mile 15, TX",
-   "f": 65.7,
-   "source": "satellite",
-   "expected": 60.3,
-   "off": 5.4,
-   "neighbors": [
-    {
-     "beach": "Bob Hall Pier / North Padre, TX",
-     "source": "buoy 42033",
-     "f": 60.5,
-     "mi": 26
-    },
-    {
-     "beach": "Rockport Beach, TX",
-     "source": "buoy RCPT2",
-     "f": 59.7,
-     "mi": 59
-    }
-   ],
-   "since": "2026-12-29T22:08:33.832Z"
   },
   {
    "id": "fort-tilden-ny",
@@ -242,12 +219,35 @@
    "since": "2026-12-30T07:08:52.929Z"
   },
   {
+   "id": "padre-island-ns-mile-15-tx",
+   "beach": "Padre Island NS – Mile 15, TX",
+   "f": 65.7,
+   "source": "satellite",
+   "expected": 60.4,
+   "off": 5.3,
+   "neighbors": [
+    {
+     "beach": "Bob Hall Pier / North Padre, TX",
+     "source": "buoy 42033",
+     "f": 60.6,
+     "mi": 26
+    },
+    {
+     "beach": "Rockport Beach, TX",
+     "source": "buoy RCPT2",
+     "f": 59.9,
+     "mi": 59
+    }
+   ],
+   "since": "2026-12-29T22:08:33.832Z"
+  },
+  {
    "id": "biloxi-beach-ms",
    "beach": "Biloxi beach, MS",
-   "f": 53.1,
+   "f": 53,
    "source": "buoy 42416",
    "expected": 58.1,
-   "off": -5,
+   "off": -5.1,
    "neighbors": [
     {
      "beach": "Ship Island, MS",
@@ -288,47 +288,47 @@
    "since": "2026-12-30T17:08:34.200Z"
   },
   {
-   "id": "padre-island-ns-tx",
-   "beach": "Padre Island NS, TX",
-   "f": 65.1,
-   "source": "satellite",
-   "expected": 60.3,
-   "off": 4.8,
-   "neighbors": [
-    {
-     "beach": "Bob Hall Pier / North Padre, TX",
-     "source": "buoy 42033",
-     "f": 60.5,
-     "mi": 12
-    },
-    {
-     "beach": "Rockport Beach, TX",
-     "source": "buoy RCPT2",
-     "f": 59.7,
-     "mi": 45
-    }
-   ],
-   "since": "2026-12-29T22:08:33.832Z"
-  },
-  {
    "id": "padre-island-ns-mile-5-tx",
    "beach": "Padre Island NS – Mile 5, TX",
    "f": 65.1,
    "source": "satellite",
-   "expected": 60.3,
-   "off": 4.8,
+   "expected": 60.4,
+   "off": 4.7,
    "neighbors": [
     {
      "beach": "Bob Hall Pier / North Padre, TX",
      "source": "buoy 42033",
-     "f": 60.5,
+     "f": 60.6,
      "mi": 17
     },
     {
      "beach": "Rockport Beach, TX",
      "source": "buoy RCPT2",
-     "f": 59.7,
+     "f": 59.9,
      "mi": 50
+    }
+   ],
+   "since": "2026-12-29T22:08:33.832Z"
+  },
+  {
+   "id": "padre-island-ns-tx",
+   "beach": "Padre Island NS, TX",
+   "f": 65.1,
+   "source": "satellite",
+   "expected": 60.5,
+   "off": 4.6,
+   "neighbors": [
+    {
+     "beach": "Bob Hall Pier / North Padre, TX",
+     "source": "buoy 42033",
+     "f": 60.6,
+     "mi": 12
+    },
+    {
+     "beach": "Rockport Beach, TX",
+     "source": "buoy RCPT2",
+     "f": 59.9,
+     "mi": 45
     }
    ],
    "since": "2026-12-29T22:08:33.832Z"
@@ -336,10 +336,10 @@
   {
    "id": "clearwater-beach-fl",
    "beach": "Clearwater Beach, FL",
-   "f": 58.3,
+   "f": 58.5,
    "source": "buoy CWBF1",
    "expected": 62.9,
-   "off": -4.6,
+   "off": -4.4,
    "neighbors": [
     {
      "beach": "Belleair Shore, FL",
@@ -363,41 +363,41 @@
    "since": "2026-12-30T11:45:02.185Z"
   },
   {
-   "id": "hampton-beach-nh",
-   "beach": "Hampton Beach, NH",
-   "f": 42.8,
-   "source": "buoy SEIM1",
-   "expected": 47.3,
-   "off": -4.5,
+   "id": "barnegat-light-nj",
+   "beach": "Barnegat Light, NJ",
+   "f": 53.4,
+   "source": "buoy 44091",
+   "expected": 49.1,
+   "off": 4.3,
    "neighbors": [
     {
-     "beach": "Salisbury Beach, MA",
+     "beach": "Beach Haven (LBI), NJ",
      "source": "satellite",
-     "f": 47.3,
-     "mi": 5
+     "f": 48.8,
+     "mi": 16
     },
     {
-     "beach": "Plum Island, MA",
-     "source": "buoy 44029",
-     "f": 47.3,
-     "mi": 10
+     "beach": "Asbury Park, NJ",
+     "source": "buoy 44065",
+     "f": 50.9,
+     "mi": 32
     },
     {
-     "beach": "Nantasket Beach, MA",
-     "source": "buoy 44013",
-     "f": 47.1,
-     "mi": 44
+     "beach": "Atlantic City, NJ",
+     "source": "buoy ACYN4",
+     "f": 47.8,
+     "mi": 33
     }
    ],
-   "since": "2026-12-30T19:08:38.763Z"
+   "since": "2026-12-30T17:08:34.200Z"
   },
   {
    "id": "avon-nc",
    "beach": "Avon, NC",
-   "f": 61.2,
+   "f": 61,
    "source": "buoy 41120",
    "expected": 56.7,
-   "off": 4.5,
+   "off": 4.3,
    "neighbors": [
     {
      "beach": "Rodanthe, NC",
@@ -484,35 +484,6 @@
    "since": "2026-12-30T19:08:38.763Z"
   },
   {
-   "id": "barnegat-light-nj",
-   "beach": "Barnegat Light, NJ",
-   "f": 53.2,
-   "source": "buoy 44091",
-   "expected": 49.1,
-   "off": 4.1,
-   "neighbors": [
-    {
-     "beach": "Beach Haven (LBI), NJ",
-     "source": "satellite",
-     "f": 48.8,
-     "mi": 16
-    },
-    {
-     "beach": "Asbury Park, NJ",
-     "source": "buoy 44065",
-     "f": 50.9,
-     "mi": 32
-    },
-    {
-     "beach": "Atlantic City, NJ",
-     "source": "buoy ACYN4",
-     "f": 47.8,
-     "mi": 33
-    }
-   ],
-   "since": "2026-12-30T17:08:34.200Z"
-  },
-  {
    "id": "flagler-beach-fl",
    "beach": "Flagler Beach, FL",
    "f": 67.5,
@@ -523,7 +494,7 @@
     {
      "beach": "Matanzas Inlet, FL",
      "source": "buoy 41117",
-     "f": 63.9,
+     "f": 64,
      "mi": 18
     },
     {
