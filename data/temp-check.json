@@ -1,6 +1,6 @@
 {
  "_readme": "Water temps far off their same-facing neighbours on other sensors (tempcheck.js). Warning only, never changes a score.",
- "updated": "2026-12-30T15:09:20.655Z",
+ "updated": "2026-12-30T17:08:34.200Z",
  "checked": 178,
  "cantCheck": [
   "sand-beach-acadia-me",
@@ -77,15 +77,15 @@
   {
    "id": "bahia-honda-fl",
    "beach": "Bahia Honda, FL",
-   "f": 76.5,
+   "f": 76.6,
    "source": "satellite",
-   "expected": 65.8,
-   "off": 10.7,
+   "expected": 65.6,
+   "off": 11,
    "neighbors": [
     {
      "beach": "Marathon, FL",
      "source": "buoy VCAF1",
-     "f": 64.6,
+     "f": 64.4,
      "mi": 12
     },
     {
@@ -100,15 +100,15 @@
   {
    "id": "marathon-fl",
    "beach": "Marathon, FL",
-   "f": 64.6,
+   "f": 64.4,
    "source": "buoy VCAF1",
-   "expected": 74.9,
-   "off": -10.3,
+   "expected": 75,
+   "off": -10.6,
    "neighbors": [
     {
      "beach": "Bahia Honda, FL",
      "source": "satellite",
-     "f": 76.5,
+     "f": 76.6,
      "mi": 12
     },
     {
@@ -121,52 +121,46 @@
    "since": "2026-12-30T09:08:43.663Z"
   },
   {
-   "id": "hobe-sound-beach-fl",
-   "beach": "Hobe Sound Beach, FL",
-   "f": 78.7,
+   "id": "stuart-beach-fl",
+   "beach": "Stuart Beach, FL",
+   "f": 76.9,
    "source": "satellite",
-   "expected": 71.6,
-   "off": 7.1,
+   "expected": 69.5,
+   "off": 7.4,
    "neighbors": [
+    {
+     "beach": "Hutchinson Island, FL",
+     "source": "buoy 41114",
+     "f": 68.4,
+     "mi": 4
+    },
     {
      "beach": "Jupiter Inlet, FL",
      "source": "buoy LKWF1",
-     "f": 74.1,
-     "mi": 8
-    },
-    {
-     "beach": "Stuart Beach, FL",
-     "source": "buoy 41114",
-     "f": 68.4,
-     "mi": 10
-    },
-    {
-     "beach": "Pompano Beach, FL",
-     "source": "buoy 41122",
-     "f": 75.4,
-     "mi": 57
+     "f": 74.8,
+     "mi": 19
     },
     {
      "beach": "Sebastian Inlet, FL",
      "source": "buoy 41068",
      "f": 68.9,
-     "mi": 59
+     "mi": 49
     }
    ],
-   "since": "2026-12-28T20:38:40.743Z"
+   "since": "2026-12-30T17:08:34.200Z"
   },
   {
    "id": "north-topsail-beach-nc",
    "beach": "North Topsail Beach, NC",
-   "f": 61.6,
+   "f": 61.7,
    "source": "satellite",
-   "expected": 55.7,
+   "expected": 55.8,
    "off": 5.9,
    "neighbors": [
     {
      "beach": "Surf City, NC",
      "source": "buoy JMPN7",
-     "f": 55.6,
+     "f": 55.8,
      "mi": 9
     },
     {
@@ -178,34 +172,11 @@
     {
      "beach": "Fort Fisher, NC",
      "source": "buoy 41108",
-     "f": 55,
+     "f": 54.9,
      "mi": 47
     }
    ],
    "since": "2026-12-29T16:26:49.472Z"
-  },
-  {
-   "id": "madeira-beach-fl",
-   "beach": "Madeira Beach, FL",
-   "f": 62.4,
-   "source": "buoy 42098",
-   "expected": 68.2,
-   "off": -5.8,
-   "neighbors": [
-    {
-     "beach": "Lido Key, FL",
-     "source": "buoy 42013",
-     "f": 67.3,
-     "mi": 37
-    },
-    {
-     "beach": "Turtle Beach, FL",
-     "source": "satellite",
-     "f": 69.2,
-     "mi": 44
-    }
-   ],
-   "since": "2026-12-30T07:08:52.929Z"
   },
   {
    "id": "fort-tilden-ny",
@@ -231,81 +202,35 @@
    "since": "2026-12-29T10:08:56.278Z"
   },
   {
-   "id": "avon-nc",
-   "beach": "Avon, NC",
-   "f": 62.1,
-   "source": "buoy 41120",
-   "expected": 56.6,
-   "off": 5.5,
-   "neighbors": [
-    {
-     "beach": "Rodanthe, NC",
-     "source": "buoy 44095",
-     "f": 57.9,
-     "mi": 17
-    },
-    {
-     "beach": "Duck, NC",
-     "source": "buoy 44056",
-     "f": 52.3,
-     "mi": 58
-    }
-   ],
-   "since": "2026-12-30T07:08:52.929Z"
-  },
-  {
-   "id": "longboat-key-fl",
-   "beach": "Longboat Key, FL",
-   "f": 62.4,
+   "id": "madeira-beach-fl",
+   "beach": "Madeira Beach, FL",
+   "f": 62.2,
    "source": "buoy 42098",
-   "expected": 67.9,
+   "expected": 67.7,
    "off": -5.5,
    "neighbors": [
     {
      "beach": "Lido Key, FL",
      "source": "buoy 42013",
      "f": 67.3,
-     "mi": 7
+     "mi": 37
     },
     {
      "beach": "Turtle Beach, FL",
      "source": "satellite",
-     "f": 69.2,
-     "mi": 14
+     "f": 68.2,
+     "mi": 44
     }
    ],
    "since": "2026-12-30T07:08:52.929Z"
   },
   {
-   "id": "biloxi-beach-ms",
-   "beach": "Biloxi beach, MS",
-   "f": 52.6,
-   "source": "buoy 42416",
-   "expected": 58,
-   "off": -5.4,
-   "neighbors": [
-    {
-     "beach": "Ship Island, MS",
-     "source": "satellite",
-     "f": 57.2,
-     "mi": 12
-    },
-    {
-     "beach": "Petit Bois Island, MS",
-     "source": "buoy 42357",
-     "f": 60.1,
-     "mi": 33
-    }
-   ],
-   "since": "2026-12-30T13:19:26.974Z"
-  },
-  {
    "id": "padre-island-ns-mile-15-tx",
    "beach": "Padre Island NS – Mile 15, TX",
-   "f": 65.5,
+   "f": 65.7,
    "source": "satellite",
    "expected": 60.2,
-   "off": 5.3,
+   "off": 5.5,
    "neighbors": [
     {
      "beach": "Bob Hall Pier / North Padre, TX",
@@ -323,64 +248,81 @@
    "since": "2026-12-29T22:08:33.832Z"
   },
   {
-   "id": "boca-grande-fl",
-   "beach": "Boca Grande, FL",
-   "f": 70.1,
-   "source": "satellite",
-   "expected": 65.1,
-   "off": 5,
+   "id": "longboat-key-fl",
+   "beach": "Longboat Key, FL",
+   "f": 62.2,
+   "source": "buoy 42098",
+   "expected": 67.6,
+   "off": -5.4,
    "neighbors": [
-    {
-     "beach": "Siesta Key, FL",
-     "source": "buoy 42013",
-     "f": 67.3,
-     "mi": 40
-    },
-    {
-     "beach": "Longboat Key, FL",
-     "source": "buoy 42098",
-     "f": 62.4,
-     "mi": 50
-    }
-   ],
-   "since": "2026-12-28T20:38:40.743Z"
-  },
-  {
-   "id": "clearwater-beach-fl",
-   "beach": "Clearwater Beach, FL",
-   "f": 58.6,
-   "source": "buoy CWBF1",
-   "expected": 63.3,
-   "off": -4.7,
-   "neighbors": [
-    {
-     "beach": "Belleair Shore, FL",
-     "source": "buoy 42098",
-     "f": 62.4,
-     "mi": 4
-    },
-    {
-     "beach": "Honeymoon Island, FL",
-     "source": "satellite",
-     "f": 64.4,
-     "mi": 6
-    },
     {
      "beach": "Lido Key, FL",
      "source": "buoy 42013",
      "f": 67.3,
-     "mi": 49
+     "mi": 7
+    },
+    {
+     "beach": "Turtle Beach, FL",
+     "source": "satellite",
+     "f": 68.2,
+     "mi": 14
     }
    ],
-   "since": "2026-12-30T11:45:02.185Z"
+   "since": "2026-12-30T07:08:52.929Z"
+  },
+  {
+   "id": "biloxi-beach-ms",
+   "beach": "Biloxi beach, MS",
+   "f": 52.9,
+   "source": "buoy 42416",
+   "expected": 58,
+   "off": -5.1,
+   "neighbors": [
+    {
+     "beach": "Ship Island, MS",
+     "source": "satellite",
+     "f": 57.3,
+     "mi": 12
+    },
+    {
+     "beach": "Petit Bois Island, MS",
+     "source": "buoy 42357",
+     "f": 59.9,
+     "mi": 33
+    }
+   ],
+   "since": "2026-12-30T13:19:26.974Z"
+  },
+  {
+   "id": "avon-nc",
+   "beach": "Avon, NC",
+   "f": 61.5,
+   "source": "buoy 41120",
+   "expected": 56.7,
+   "off": 4.8,
+   "neighbors": [
+    {
+     "beach": "Rodanthe, NC",
+     "source": "buoy 44095",
+     "f": 57.9,
+     "mi": 17
+    },
+    {
+     "beach": "Duck, NC",
+     "source": "buoy 44056",
+     "f": 52.5,
+     "mi": 58
+    }
+   ],
+   "since": "2026-12-30T07:08:52.929Z"
   },
   {
    "id": "padre-island-ns-mile-5-tx",
    "beach": "Padre Island NS – Mile 5, TX",
-   "f": 64.9,
+   "f": 65.1,
    "source": "satellite",
    "expected": 60.3,
-   "off": 4.6,
+   "off": 4.8,
    "neighbors": [
     {
      "beach": "Bob Hall Pier / North Padre, TX",
@@ -398,35 +340,12 @@
    "since": "2026-12-29T22:08:33.832Z"
   },
   {
-   "id": "manasota-key-fl",
-   "beach": "Manasota Key, FL",
-   "f": 69.8,
-   "source": "satellite",
-   "expected": 65.3,
-   "off": 4.5,
-   "neighbors": [
-    {
-     "beach": "Siesta Key, FL",
-     "source": "buoy 42013",
-     "f": 67.3,
-     "mi": 26
-    },
-    {
-     "beach": "Longboat Key, FL",
-     "source": "buoy 42098",
-     "f": 62.4,
-     "mi": 37
-    }
-   ],
-   "since": "2026-12-28T20:38:40.743Z"
-  },
-  {
    "id": "padre-island-ns-tx",
    "beach": "Padre Island NS, TX",
-   "f": 64.9,
+   "f": 65.1,
    "source": "satellite",
    "expected": 60.4,
-   "off": 4.5,
+   "off": 4.7,
    "neighbors": [
     {
      "beach": "Bob Hall Pier / North Padre, TX",
@@ -444,27 +363,85 @@
    "since": "2026-12-29T22:08:33.832Z"
   },
   {
-   "id": "montauk-ny",
-   "beach": "Montauk, NY",
-   "f": 52.2,
-   "source": "satellite",
-   "expected": 48,
+   "id": "clearwater-beach-fl",
+   "beach": "Clearwater Beach, FL",
+   "f": 58.5,
+   "source": "buoy CWBF1",
+   "expected": 62.9,
+   "off": -4.4,
+   "neighbors": [
+    {
+     "beach": "Belleair Shore, FL",
+     "source": "buoy 42098",
+     "f": 62.2,
+     "mi": 4
+    },
+    {
+     "beach": "Honeymoon Island, FL",
+     "source": "satellite",
+     "f": 63.5,
+     "mi": 6
+    },
+    {
+     "beach": "Lido Key, FL",
+     "source": "buoy 42013",
+     "f": 67.3,
+     "mi": 49
+    }
+   ],
+   "since": "2026-12-30T11:45:02.185Z"
+  },
+  {
+   "id": "gulf-shores-public-beach-al",
+   "beach": "Gulf Shores public beach, AL",
+   "f": 65.8,
+   "source": "buoy 42012",
+   "expected": 61.6,
    "off": 4.2,
    "neighbors": [
     {
-     "beach": "Misquamicut, RI",
-     "source": "buoy MTKN6",
-     "f": 47.7,
-     "mi": 18
+     "beach": "Orange Beach, AL",
+     "source": "satellite",
+     "f": 62.8,
+     "mi": 11
     },
     {
-     "beach": "Narragansett, RI",
-     "source": "buoy 44085",
-     "f": 48.6,
-     "mi": 32
+     "beach": "Fort Morgan, AL",
+     "source": "buoy 42357",
+     "f": 59.9,
+     "mi": 15
     }
    ],
-   "since": "2026-12-30T15:09:20.655Z"
+   "since": "2026-12-30T17:08:34.200Z"
+  },
+  {
+   "id": "barnegat-light-nj",
+   "beach": "Barnegat Light, NJ",
+   "f": 53.2,
+   "source": "buoy 44091",
+   "expected": 49.1,
+   "off": 4.1,
+   "neighbors": [
+    {
+     "beach": "Beach Haven (LBI), NJ",
+     "source": "satellite",
+     "f": 48.8,
+     "mi": 16
+    },
+    {
+     "beach": "Asbury Park, NJ",
+     "source": "buoy 44065",
+     "f": 50.9,
+     "mi": 32
+    },
+    {
+     "beach": "Atlantic City, NJ",
+     "source": "buoy ACYN4",
+     "f": 47.8,
+     "mi": 33
+    }
+   ],
+   "since": "2026-12-30T17:08:34.200Z"
   }
  ]
 }
