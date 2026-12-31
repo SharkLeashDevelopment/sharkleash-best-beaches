@@ -1,78 +1,110 @@
 {
- "at": "2026-12-31T05:07:17.719Z",
+ "at": "2026-12-31T07:07:14.041Z",
  "note": "SHADOW ONLY",
  "missing": [
   {
-   "id": "41066",
+   "id": "42033",
    "hours": 2,
-   "last": 57.2,
-   "train": 57.2,
-   "filter": 57,
-   "pm": 0.96
-  },
-  {
-   "id": "42066",
-   "hours": 2,
-   "last": 56.66,
-   "train": 56.66,
-   "filter": 56.73,
+   "last": 60.62,
+   "train": 60.62,
+   "filter": 60.66,
    "pm": 0.98
   },
   {
+   "id": "42066",
+   "hours": 4,
+   "last": 56.66,
+   "train": 56.66,
+   "filter": 56.5,
+   "pm": 1.11
+  },
+  {
+   "id": "42357",
+   "hours": 2,
+   "last": 59.9,
+   "train": 59.9,
+   "filter": 59.79,
+   "pm": 1.06
+  },
+  {
    "id": "42416",
-   "hours": 28.45,
+   "hours": 30.45,
    "last": 54.14,
-   "train": 53.42,
-   "filter": 53.84,
-   "pm": 2.18
+   "train": 54.14,
+   "filter": 53.58,
+   "pm": 2.26
+  },
+  {
+   "id": "44029",
+   "hours": 2,
+   "last": 46.94,
+   "train": 46.94,
+   "filter": 46.78,
+   "pm": 0.78
+  },
+  {
+   "id": "44032",
+   "hours": 2,
+   "last": 46.04,
+   "train": 46.04,
+   "filter": 46.15,
+   "pm": 0.78
   },
   {
    "id": "44034",
-   "hours": 71.98,
+   "hours": 73.97,
    "last": 47.1,
    "train": null,
-   "filter": 46.68,
-   "pm": 1.35
+   "filter": 46.61,
+   "pm": 1.37
   },
   {
    "id": "44073",
-   "hours": 45.04,
+   "hours": 47.04,
    "last": 47.7,
    "train": 47.7,
-   "filter": 45.11,
-   "pm": 2.4
+   "filter": 44.68,
+   "pm": 2.45
+  },
+  {
+   "id": "PPTA1",
+   "hours": 2,
+   "last": 57.56,
+   "train": 64.04,
+   "filter": 63.68,
+   "pm": 1.56
   },
   {
    "id": "MUKF1",
-   "hours": 2,
+   "hours": 4,
    "last": 62.06,
    "train": 62.06,
-   "filter": 62.09,
-   "pm": 1.88
+   "filter": 62.03,
+   "pm": 2.45
   },
   {
    "id": "JKYF1",
-   "hours": 2,
+   "hours": 4,
    "last": 60.8,
    "train": 60.8,
-   "filter": 60.89,
-   "pm": 0.97
+   "filter": 60.87,
+   "pm": 1.1
   },
   {
    "id": "LRKF1",
-   "hours": 2,
+   "hours": 4,
    "last": 60.08,
    "train": 60.08,
-   "filter": 60.05,
-   "pm": 0.97
+   "filter": 60.03,
+   "pm": 1.1
   },
   {
    "id": "PKYF1",
-   "hours": 2,
+   "hours": 4,
    "last": 63.68,
    "train": 63.68,
-   "filter": 63.73,
-   "pm": 0.97
+   "filter": 63.72,
+   "pm": 1.1
   }
  ]
 }
