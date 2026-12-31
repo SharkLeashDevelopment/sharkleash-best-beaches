@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-30T23:07:01.091Z",
+ "updated": "2026-12-31T00:58:14.978Z",
  "note": "SHADOW ONLY, no scores use this. miss = average F off from the real reading; lean + = ran warm; over3F = % of guesses more than 3F off; cpk uses a spec of +/- 2F. Hidden = the sensor was hidden on purpose for that long. Hidden tests repeat every 12 h.",
  "started": "2026-12-29",
  "daysGraded": 2,
