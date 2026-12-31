@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-31T07:07:14.041Z",
+ "updated": "2026-12-31T07:50:48.560Z",
  "note": "SHADOW ONLY, no scores use this. miss = average F off from the real reading; lean + = ran warm; over3F = % of guesses more than 3F off; cpk uses a spec of +/- 2F. Hidden = the sensor was hidden on purpose for that long. Hidden tests repeat every 12 h.",
  "started": "2026-12-29",
  "daysGraded": 3,
@@ -82,18 +82,18 @@
  },
  "realDropouts": {
   "train": {
-   "n": 33,
-   "miss": 0.61,
-   "lean": 0.32,
-   "over3F": 3.03,
-   "cpk": 0.57
+   "n": 34,
+   "miss": 0.59,
+   "lean": 0.3,
+   "over3F": 2.94,
+   "cpk": 0.58
   },
   "filter": {
-   "n": 33,
-   "miss": 0.51,
-   "lean": 0.27,
+   "n": 34,
+   "miss": 0.5,
+   "lean": 0.25,
    "over3F": 0,
-   "cpk": 0.76
+   "cpk": 0.78
   }
  },
  "statedRangeHeldPct": 94.16,
@@ -535,6 +535,12 @@
    "filter": 0.52
   },
   {
+   "id": "44029",
+   "n": 14,
+   "train": 0.51,
+   "filter": 0.16
+  },
+  {
    "id": "VCAF1",
    "n": 9,
    "train": 1.05,
@@ -545,12 +551,6 @@
    "n": 6,
    "train": 1.51,
    "filter": 1.15
-  },
-  {
-   "id": "44029",
-   "n": 13,
-   "train": 0.53,
-   "filter": 0.15
   },
   {
    "id": "LUIT2",

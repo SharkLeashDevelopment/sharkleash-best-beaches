@@ -1,6 +1,6 @@
 {
  "_readme": "Water temps far off their same-facing neighbours on other sensors (tempcheck.js). Warning only, never changes a score.",
- "updated": "2026-12-31T07:08:32.384Z",
+ "updated": "2026-12-31T07:51:48.299Z",
  "checked": 179,
  "cantCheck": [
   "sand-beach-acadia-me",
@@ -113,7 +113,7 @@
     {
      "beach": "Carolina Beach, NC",
      "source": "buoy 41038",
-     "f": 56.8,
+     "f": 57,
      "mi": 42
     },
     {
@@ -142,13 +142,13 @@
     {
      "beach": "Jupiter Inlet, FL",
      "source": "buoy LKWF1",
-     "f": 73.8,
+     "f": 74.1,
      "mi": 19
     },
     {
      "beach": "Sebastian Inlet, FL",
      "source": "buoy 41068",
-     "f": 68.9,
+     "f": 68.7,
      "mi": 49
     }
    ],
@@ -178,52 +178,6 @@
    "since": "2026-12-29T10:08:56.278Z"
   },
   {
-   "id": "madeira-beach-fl",
-   "beach": "Madeira Beach, FL",
-   "f": 61.5,
-   "source": "buoy 42098",
-   "expected": 67,
-   "off": -5.5,
-   "neighbors": [
-    {
-     "beach": "Lido Key, FL",
-     "source": "buoy 42013",
-     "f": 66.6,
-     "mi": 37
-    },
-    {
-     "beach": "Turtle Beach, FL",
-     "source": "satellite",
-     "f": 67.5,
-     "mi": 44
-    }
-   ],
-   "since": "2026-12-30T07:08:52.929Z"
-  },
-  {
-   "id": "longboat-key-fl",
-   "beach": "Longboat Key, FL",
-   "f": 61.5,
-   "source": "buoy 42098",
-   "expected": 66.9,
-   "off": -5.4,
-   "neighbors": [
-    {
-     "beach": "Lido Key, FL",
-     "source": "buoy 42013",
-     "f": 66.6,
-     "mi": 7
-    },
-    {
-     "beach": "Turtle Beach, FL",
-     "source": "satellite",
-     "f": 67.5,
-     "mi": 14
-    }
-   ],
-   "since": "2026-12-30T07:08:52.929Z"
-  },
-  {
    "id": "padre-island-ns-mile-15-tx",
    "beach": "Padre Island NS – Mile 15, TX",
    "f": 65.7,
@@ -245,6 +199,81 @@
     }
    ],
    "since": "2026-12-29T22:08:33.832Z"
+  },
+  {
+   "id": "madeira-beach-fl",
+   "beach": "Madeira Beach, FL",
+   "f": 61.7,
+   "source": "buoy 42098",
+   "expected": 66.9,
+   "off": -5.2,
+   "neighbors": [
+    {
+     "beach": "Lido Key, FL",
+     "source": "buoy 42013",
+     "f": 66.4,
+     "mi": 37
+    },
+    {
+     "beach": "Turtle Beach, FL",
+     "source": "satellite",
+     "f": 67.5,
+     "mi": 44
+    }
+   ],
+   "since": "2026-12-30T07:08:52.929Z"
+  },
+  {
+   "id": "longboat-key-fl",
+   "beach": "Longboat Key, FL",
+   "f": 61.7,
+   "source": "buoy 42098",
+   "expected": 66.8,
+   "off": -5.1,
+   "neighbors": [
+    {
+     "beach": "Lido Key, FL",
+     "source": "buoy 42013",
+     "f": 66.4,
+     "mi": 7
+    },
+    {
+     "beach": "Turtle Beach, FL",
+     "source": "satellite",
+     "f": 67.5,
+     "mi": 14
+    }
+   ],
+   "since": "2026-12-30T07:08:52.929Z"
+  },
+  {
+   "id": "clearwater-beach-fl",
+   "beach": "Clearwater Beach, FL",
+   "f": 57.2,
+   "source": "buoy CWBF1",
+   "expected": 62.3,
+   "off": -5.1,
+   "neighbors": [
+    {
+     "beach": "Belleair Shore, FL",
+     "source": "buoy 42098",
+     "f": 61.7,
+     "mi": 4
+    },
+    {
+     "beach": "Honeymoon Island, FL",
+     "source": "satellite",
+     "f": 62.8,
+     "mi": 6
+    },
+    {
+     "beach": "Lido Key, FL",
+     "source": "buoy 42013",
+     "f": 66.4,
+     "mi": 49
+    }
+   ],
+   "since": "2026-12-31T05:08:46.733Z"
   },
   {
    "id": "gulf-shores-public-beach-al",
@@ -274,64 +303,6 @@
     }
    ],
    "since": "2026-12-30T17:08:34.200Z"
-  },
-  {
-   "id": "clearwater-beach-fl",
-   "beach": "Clearwater Beach, FL",
-   "f": 57.2,
-   "source": "buoy CWBF1",
-   "expected": 62.2,
-   "off": -5,
-   "neighbors": [
-    {
-     "beach": "Belleair Shore, FL",
-     "source": "buoy 42098",
-     "f": 61.5,
-     "mi": 4
-    },
-    {
-     "beach": "Honeymoon Island, FL",
-     "source": "satellite",
-     "f": 62.8,
-     "mi": 6
-    },
-    {
-     "beach": "Lido Key, FL",
-     "source": "buoy 42013",
-     "f": 66.6,
-     "mi": 49
-    }
-   ],
-   "since": "2026-12-31T05:08:46.733Z"
-  },
-  {
-   "id": "hampton-beach-nh",
-   "beach": "Hampton Beach, NH",
-   "f": 41.7,
-   "source": "buoy SEIM1",
-   "expected": 46.6,
-   "off": -4.9,
-   "neighbors": [
-    {
-     "beach": "Salisbury Beach, MA",
-     "source": "satellite",
-     "f": 46.5,
-     "mi": 5
-    },
-    {
-     "beach": "Plum Island, MA",
-     "source": "buoy 44029",
-     "f": 46.9,
-     "mi": 10
-    },
-    {
-     "beach": "Nantasket Beach, MA",
-     "source": "buoy 44013",
-     "f": 46.9,
-     "mi": 44
-    }
-   ],
-   "since": "2026-12-31T05:08:46.733Z"
   },
   {
    "id": "padre-island-ns-mile-5-tx",
@@ -380,6 +351,35 @@
    "since": "2026-12-29T22:08:33.832Z"
   },
   {
+   "id": "hampton-beach-nh",
+   "beach": "Hampton Beach, NH",
+   "f": 42.3,
+   "source": "buoy SEIM1",
+   "expected": 46.7,
+   "off": -4.4,
+   "neighbors": [
+    {
+     "beach": "Salisbury Beach, MA",
+     "source": "satellite",
+     "f": 46.5,
+     "mi": 5
+    },
+    {
+     "beach": "Plum Island, MA",
+     "source": "buoy 44029",
+     "f": 47.1,
+     "mi": 10
+    },
+    {
+     "beach": "Nantasket Beach, MA",
+     "source": "buoy 44013",
+     "f": 46.9,
+     "mi": 44
+    }
+   ],
+   "since": "2026-12-31T05:08:46.733Z"
+  },
+  {
    "id": "gulf-state-park-al",
    "beach": "Gulf State Park, AL",
    "f": 67.6,
@@ -407,35 +407,6 @@
     }
    ],
    "since": "2026-12-31T03:08:22.231Z"
-  },
-  {
-   "id": "barnegat-light-nj",
-   "beach": "Barnegat Light, NJ",
-   "f": 53.1,
-   "source": "buoy 44091",
-   "expected": 48.9,
-   "off": 4.2,
-   "neighbors": [
-    {
-     "beach": "Beach Haven (LBI), NJ",
-     "source": "satellite",
-     "f": 48.9,
-     "mi": 16
-    },
-    {
-     "beach": "Asbury Park, NJ",
-     "source": "buoy 44065",
-     "f": 50.9,
-     "mi": 32
-    },
-    {
-     "beach": "Atlantic City, NJ",
-     "source": "buoy ACYN4",
-     "f": 46.9,
-     "mi": 33
-    }
-   ],
-   "since": "2026-12-31T05:08:46.733Z"
   },
   {
    "id": "fort-pickens-fl",
@@ -467,73 +438,56 @@
    "since": "2026-12-31T05:08:46.733Z"
   },
   {
-   "id": "satellite-beach-fl",
-   "beach": "Satellite Beach, FL",
-   "f": 64.6,
-   "source": "buoy 41113",
-   "expected": 68.7,
-   "off": -4.1,
+   "id": "barnegat-light-nj",
+   "beach": "Barnegat Light, NJ",
+   "f": 53.1,
+   "source": "buoy 44091",
+   "expected": 49,
+   "off": 4.1,
    "neighbors": [
     {
-     "beach": "Sebastian Inlet, FL",
-     "source": "buoy 41068",
-     "f": 68.9,
-     "mi": 23
-    },
-    {
-     "beach": "Vero Beach, FL",
-     "source": "buoy 41114",
-     "f": 68.4,
-     "mi": 39
-    }
-   ],
-   "since": "2026-12-31T03:08:22.231Z"
-  },
-  {
-   "id": "indialantic-fl",
-   "beach": "Indialantic, FL",
-   "f": 64.6,
-   "source": "buoy 41113",
-   "expected": 68.7,
-   "off": -4.1,
-   "neighbors": [
-    {
-     "beach": "Sebastian Inlet, FL",
-     "source": "buoy 41068",
-     "f": 68.9,
-     "mi": 17
-    },
-    {
-     "beach": "Vero Beach, FL",
-     "source": "buoy 41114",
-     "f": 68.4,
-     "mi": 33
-    }
-   ],
-   "since": "2026-12-31T03:08:22.231Z"
-  },
-  {
-   "id": "melbourne-beach-fl",
-   "beach": "Melbourne Beach, FL",
-   "f": 64.6,
-   "source": "buoy 41113",
-   "expected": 68.7,
-   "off": -4.1,
-   "neighbors": [
-    {
-     "beach": "Sebastian Inlet, FL",
-     "source": "buoy 41068",
-     "f": 68.9,
+     "beach": "Beach Haven (LBI), NJ",
+     "source": "satellite",
+     "f": 48.9,
      "mi": 16
     },
     {
-     "beach": "Vero Beach, FL",
-     "source": "buoy 41114",
-     "f": 68.4,
+     "beach": "Asbury Park, NJ",
+     "source": "buoy 44065",
+     "f": 50.9,
      "mi": 32
+    },
+    {
+     "beach": "Atlantic City, NJ",
+     "source": "buoy ACYN4",
+     "f": 47.3,
+     "mi": 33
     }
    ],
-   "since": "2026-12-31T03:08:22.231Z"
+   "since": "2026-12-31T05:08:46.733Z"
+  },
+  {
+   "id": "hilton-head-sc",
+   "beach": "Hilton Head, SC",
+   "f": 53.1,
+   "source": "buoy 41033",
+   "expected": 57.2,
+   "off": -4.1,
+   "neighbors": [
+    {
+     "beach": "Tybee Island, GA",
+     "source": "satellite",
+     "f": 57.1,
+     "mi": 12
+    },
+    {
+     "beach": "Folly Beach, SC",
+     "source": "buoy 41076",
+     "f": 57.6,
+     "mi": 58
+    }
+   ],
+   "since": "2026-12-31T07:51:48.299Z"
   },
   {
    "id": "perdido-key-fl",
@@ -609,6 +563,29 @@
     }
    ],
    "since": "2026-12-31T07:08:32.384Z"
+  },
+  {
+   "id": "melbourne-beach-fl",
+   "beach": "Melbourne Beach, FL",
+   "f": 64.6,
+   "source": "buoy 41113",
+   "expected": 68.6,
+   "off": -4,
+   "neighbors": [
+    {
+     "beach": "Sebastian Inlet, FL",
+     "source": "buoy 41068",
+     "f": 68.7,
+     "mi": 16
+    },
+    {
+     "beach": "Vero Beach, FL",
+     "source": "buoy 41114",
+     "f": 68.4,
+     "mi": 32
+    }
+   ],
+   "since": "2026-12-31T03:08:22.231Z"
   }
  ]
 }
