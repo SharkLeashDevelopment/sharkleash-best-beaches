@@ -1,6 +1,6 @@
 {
  "_readme": "Water temps far off their same-facing neighbours on other sensors (tempcheck.js). Warning only, never changes a score.",
- "updated": "2026-12-31T21:08:54.923Z",
+ "updated": "2026-12-31T22:37:34.603Z",
  "checked": 178,
  "cantCheck": [
   "sand-beach-acadia-me",
@@ -79,13 +79,13 @@
    "beach": "Bahia Honda, FL",
    "f": 77.4,
    "source": "satellite",
-   "expected": 65.8,
-   "off": 11.6,
+   "expected": 66.1,
+   "off": 11.3,
    "neighbors": [
     {
      "beach": "Marathon, FL",
      "source": "buoy VCAF1",
-     "f": 65.1,
+     "f": 65.5,
      "mi": 12
     },
     {
@@ -100,10 +100,10 @@
   {
    "id": "marathon-fl",
    "beach": "Marathon, FL",
-   "f": 65.1,
+   "f": 65.5,
    "source": "buoy VCAF1",
    "expected": 75.4,
-   "off": -10.3,
+   "off": -9.9,
    "neighbors": [
     {
      "beach": "Bahia Honda, FL",
@@ -125,13 +125,13 @@
    "beach": "Rodanthe, NC",
    "f": 64,
    "source": "satellite",
-   "expected": 56.4,
-   "off": 7.6,
+   "expected": 56.2,
+   "off": 7.8,
    "neighbors": [
     {
      "beach": "Avon, NC",
      "source": "buoy 41120",
-     "f": 59.4,
+     "f": 59.2,
      "mi": 17
     },
     {
@@ -143,7 +143,7 @@
     {
      "beach": "Kill Devil Hills, NC",
      "source": "buoy 44056",
-     "f": 52,
+     "f": 51.8,
      "mi": 33
     }
    ],
@@ -152,10 +152,10 @@
   {
    "id": "gulf-shores-public-beach-al",
    "beach": "Gulf Shores public beach, AL",
-   "f": 67.8,
+   "f": 67.6,
    "source": "buoy 42012",
-   "expected": 61.4,
-   "off": 6.4,
+   "expected": 61.7,
+   "off": 5.9,
    "neighbors": [
     {
      "beach": "Orange Beach, AL",
@@ -166,7 +166,7 @@
     {
      "beach": "Fort Morgan, AL",
      "source": "buoy 42357",
-     "f": 59.5,
+     "f": 60.3,
      "mi": 15
     }
    ],
@@ -175,10 +175,10 @@
   {
    "id": "gulf-state-park-al",
    "beach": "Gulf State Park, AL",
-   "f": 67.8,
+   "f": 67.6,
    "source": "buoy 42012",
-   "expected": 62.1,
-   "off": 5.7,
+   "expected": 62.2,
+   "off": 5.4,
    "neighbors": [
     {
      "beach": "Orange Beach, AL",
@@ -189,7 +189,7 @@
     {
      "beach": "Fort Morgan, AL",
      "source": "buoy 42357",
-     "f": 59.5,
+     "f": 60.3,
      "mi": 21
     }
    ],
@@ -198,10 +198,10 @@
   {
    "id": "perdido-key-fl",
    "beach": "Perdido Key, FL",
-   "f": 67.8,
+   "f": 67.6,
    "source": "buoy 42012",
-   "expected": 62.2,
-   "off": 5.6,
+   "expected": 62.3,
+   "off": 5.3,
    "neighbors": [
     {
      "beach": "Orange Beach, AL",
@@ -212,7 +212,7 @@
     {
      "beach": "Fort Morgan, AL",
      "source": "buoy 42357",
-     "f": 59.5,
+     "f": 60.3,
      "mi": 31
     }
    ],
@@ -223,13 +223,13 @@
    "beach": "Fort Tilden, NY",
    "f": 45.5,
    "source": "buoy SDHN4",
-   "expected": 50.7,
-   "off": -5.2,
+   "expected": 50.2,
+   "off": -4.7,
    "neighbors": [
     {
      "beach": "Breezy Point, NY",
      "source": "buoy 44065",
-     "f": 50.7,
+     "f": 50.2,
      "mi": 2
     },
     {
@@ -240,29 +240,6 @@
     }
    ],
    "since": "2026-12-29T10:08:56.278Z"
-  },
-  {
-   "id": "fort-pickens-fl",
-   "beach": "Fort Pickens, FL",
-   "f": 67.8,
-   "source": "buoy 42012",
-   "expected": 63.1,
-   "off": 4.7,
-   "neighbors": [
-    {
-     "beach": "Pensacola Beach, FL",
-     "source": "satellite",
-     "f": 63.7,
-     "mi": 8
-    },
-    {
-     "beach": "Fort Morgan, AL",
-     "source": "buoy 42357",
-     "f": 59.5,
-     "mi": 43
-    }
-   ],
-   "since": "2026-12-31T05:08:46.733Z"
   },
   {
    "id": "longboat-key-fl",
@@ -288,6 +265,58 @@
    "since": "2026-12-30T07:08:52.929Z"
   },
   {
+   "id": "north-topsail-beach-nc",
+   "beach": "North Topsail Beach, NC",
+   "f": 59.9,
+   "source": "satellite",
+   "expected": 55.5,
+   "off": 4.4,
+   "neighbors": [
+    {
+     "beach": "Surf City, NC",
+     "source": "buoy JMPN7",
+     "f": 55.2,
+     "mi": 9
+    },
+    {
+     "beach": "Carolina Beach, NC",
+     "source": "buoy 41038",
+     "f": 57.2,
+     "mi": 42
+    },
+    {
+     "beach": "Fort Fisher, NC",
+     "source": "buoy 41108",
+     "f": 55,
+     "mi": 47
+    }
+   ],
+   "since": "2026-12-29T16:26:49.472Z"
+  },
+  {
+   "id": "fort-pickens-fl",
+   "beach": "Fort Pickens, FL",
+   "f": 67.6,
+   "source": "buoy 42012",
+   "expected": 63.2,
+   "off": 4.4,
+   "neighbors": [
+    {
+     "beach": "Pensacola Beach, FL",
+     "source": "satellite",
+     "f": 63.7,
+     "mi": 8
+    },
+    {
+     "beach": "Fort Morgan, AL",
+     "source": "buoy 42357",
+     "f": 60.3,
+     "mi": 43
+    }
+   ],
+   "since": "2026-12-31T05:08:46.733Z"
+  },
+  {
    "id": "madeira-beach-fl",
    "beach": "Madeira Beach, FL",
    "f": 61,
@@ -311,17 +340,40 @@
    "since": "2026-12-31T18:08:36.568Z"
   },
   {
+   "id": "flagler-beach-fl",
+   "beach": "Flagler Beach, FL",
+   "f": 66.9,
+   "source": "buoy 41069",
+   "expected": 62.7,
+   "off": 4.2,
+   "neighbors": [
+    {
+     "beach": "Matanzas Inlet, FL",
+     "source": "buoy 41117",
+     "f": 63.7,
+     "mi": 18
+    },
+    {
+     "beach": "Jacksonville Beach, FL",
+     "source": "satellite",
+     "f": 59.6,
+     "mi": 58
+    }
+   ],
+   "since": "2026-12-31T18:08:36.568Z"
+  },
+  {
    "id": "wasque-martha-s-vineyard-ma",
    "beach": "Wasque (Martha's Vineyard), MA",
    "f": 44.6,
    "source": "buoy NTKM3",
-   "expected": 48.8,
-   "off": -4.2,
+   "expected": 48.7,
+   "off": -4.1,
    "neighbors": [
     {
      "beach": "Horseneck Beach, MA",
      "source": "buoy 44085",
-     "f": 48.4,
+     "f": 48.2,
      "mi": 32
     },
     {
@@ -336,10 +388,10 @@
   {
    "id": "barnegat-light-nj",
    "beach": "Barnegat Light, NJ",
-   "f": 53.4,
+   "f": 53.2,
    "source": "buoy 44091",
-   "expected": 49.3,
-   "off": 4.1,
+   "expected": 49.2,
+   "off": 4,
    "neighbors": [
     {
      "beach": "Beach Haven (LBI), NJ",
@@ -350,7 +402,7 @@
     {
      "beach": "Asbury Park, NJ",
      "source": "buoy 44065",
-     "f": 50.7,
+     "f": 50.2,
      "mi": 32
     },
     {
@@ -361,58 +413,6 @@
     }
    ],
    "since": "2026-12-31T18:56:53.440Z"
-  },
-  {
-   "id": "north-topsail-beach-nc",
-   "beach": "North Topsail Beach, NC",
-   "f": 59.9,
-   "source": "satellite",
-   "expected": 55.8,
-   "off": 4.1,
-   "neighbors": [
-    {
-     "beach": "Surf City, NC",
-     "source": "buoy JMPN7",
-     "f": 55.6,
-     "mi": 9
-    },
-    {
-     "beach": "Carolina Beach, NC",
-     "source": "buoy 41038",
-     "f": 57.2,
-     "mi": 42
-    },
-    {
-     "beach": "Fort Fisher, NC",
-     "source": "buoy 41108",
-     "f": 55,
-     "mi": 47
-    }
-   ],
-   "since": "2026-12-29T16:26:49.472Z"
-  },
-  {
-   "id": "flagler-beach-fl",
-   "beach": "Flagler Beach, FL",
-   "f": 66.9,
-   "source": "buoy 41069",
-   "expected": 62.9,
-   "off": 4,
-   "neighbors": [
-    {
-     "beach": "Matanzas Inlet, FL",
-     "source": "buoy 41117",
-     "f": 63.9,
-     "mi": 18
-    },
-    {
-     "beach": "Jacksonville Beach, FL",
-     "source": "satellite",
-     "f": 59.6,
-     "mi": 58
-    }
-   ],
-   "since": "2026-12-31T18:08:36.568Z"
   }
  ]
 }
