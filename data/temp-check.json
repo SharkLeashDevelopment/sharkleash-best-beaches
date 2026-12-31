@@ -1,6 +1,6 @@
 {
  "_readme": "Water temps far off their same-facing neighbours on other sensors (tempcheck.js). Warning only, never changes a score.",
- "updated": "2026-12-31T18:08:36.568Z",
+ "updated": "2026-12-31T18:56:53.440Z",
  "checked": 178,
  "cantCheck": [
   "sand-beach-acadia-me",
@@ -79,19 +79,19 @@
    "beach": "Bahia Honda, FL",
    "f": 77.4,
    "source": "satellite",
-   "expected": 64.9,
-   "off": 12.5,
+   "expected": 65.3,
+   "off": 12.1,
    "neighbors": [
     {
      "beach": "Marathon, FL",
      "source": "buoy VCAF1",
-     "f": 64,
+     "f": 64.4,
      "mi": 12
     },
     {
      "beach": "Key West, FL",
      "source": "buoy KYWF1",
-     "f": 67.3,
+     "f": 67.6,
      "mi": 33
     }
    ],
@@ -100,10 +100,10 @@
   {
    "id": "marathon-fl",
    "beach": "Marathon, FL",
-   "f": 64,
+   "f": 64.4,
    "source": "buoy VCAF1",
    "expected": 75.3,
-   "off": -11.3,
+   "off": -10.9,
    "neighbors": [
     {
      "beach": "Bahia Honda, FL",
@@ -114,7 +114,7 @@
     {
      "beach": "Key West, FL",
      "source": "buoy KYWF1",
-     "f": 67.3,
+     "f": 67.6,
      "mi": 46
     }
    ],
@@ -143,40 +143,11 @@
     {
      "beach": "Kill Devil Hills, NC",
      "source": "buoy 44056",
-     "f": 52,
+     "f": 52.2,
      "mi": 33
     }
    ],
    "since": "2026-12-31T16:17:28.399Z"
-  },
-  {
-   "id": "stuart-beach-fl",
-   "beach": "Stuart Beach, FL",
-   "f": 75.9,
-   "source": "satellite",
-   "expected": 69.2,
-   "off": 6.7,
-   "neighbors": [
-    {
-     "beach": "Hutchinson Island, FL",
-     "source": "buoy 41114",
-     "f": 68.2,
-     "mi": 4
-    },
-    {
-     "beach": "Jupiter Inlet, FL",
-     "source": "buoy LKWF1",
-     "f": 73.8,
-     "mi": 19
-    },
-    {
-     "beach": "Sebastian Inlet, FL",
-     "source": "buoy 41068",
-     "f": 69.3,
-     "mi": 49
-    }
-   ],
-   "since": "2026-12-31T13:08:47.727Z"
   },
   {
    "id": "gulf-shores-public-beach-al",
@@ -271,35 +242,12 @@
    "since": "2026-12-31T05:08:46.733Z"
   },
   {
-   "id": "bay-st-louis-ms",
-   "beach": "Bay St. Louis, MS",
-   "f": 51.8,
-   "source": "buoy WYCM6",
-   "expected": 56.6,
-   "off": -4.8,
-   "neighbors": [
-    {
-     "beach": "Pass Christian, MS",
-     "source": "buoy 42066",
-     "f": 56.7,
-     "mi": 5
-    },
-    {
-     "beach": "Cat Island, MS",
-     "source": "satellite",
-     "f": 56.5,
-     "mi": 15
-    }
-   ],
-   "since": "2026-12-31T07:08:32.384Z"
-  },
-  {
    "id": "hampton-beach-nh",
    "beach": "Hampton Beach, NH",
-   "f": 41.9,
+   "f": 41.5,
    "source": "buoy SEIM1",
-   "expected": 46.4,
-   "off": -4.5,
+   "expected": 46.5,
+   "off": -5,
    "neighbors": [
     {
      "beach": "Salisbury Beach, MA",
@@ -310,7 +258,7 @@
     {
      "beach": "Plum Island, MA",
      "source": "buoy 44029",
-     "f": 46.6,
+     "f": 46.8,
      "mi": 10
     },
     {
@@ -346,27 +294,27 @@
    "since": "2026-12-31T05:08:46.733Z"
   },
   {
-   "id": "longboat-key-fl",
-   "beach": "Longboat Key, FL",
-   "f": 61,
-   "source": "buoy 42098",
-   "expected": 65.5,
+   "id": "bay-st-louis-ms",
+   "beach": "Bay St. Louis, MS",
+   "f": 52.2,
+   "source": "buoy WYCM6",
+   "expected": 56.7,
    "off": -4.5,
    "neighbors": [
     {
-     "beach": "Lido Key, FL",
-     "source": "buoy 42013",
-     "f": 66,
-     "mi": 7
+     "beach": "Pass Christian, MS",
+     "source": "buoy 42066",
+     "f": 56.8,
+     "mi": 5
     },
     {
-     "beach": "Turtle Beach, FL",
+     "beach": "Cat Island, MS",
      "source": "satellite",
-     "f": 64.4,
-     "mi": 14
+     "f": 56.5,
+     "mi": 15
     }
    ],
-   "since": "2026-12-30T07:08:52.929Z"
+   "since": "2026-12-31T07:08:32.384Z"
   },
   {
    "id": "north-topsail-beach-nc",
@@ -398,12 +346,64 @@
    "since": "2026-12-29T16:26:49.472Z"
   },
   {
+   "id": "longboat-key-fl",
+   "beach": "Longboat Key, FL",
+   "f": 61.2,
+   "source": "buoy 42098",
+   "expected": 65.5,
+   "off": -4.3,
+   "neighbors": [
+    {
+     "beach": "Lido Key, FL",
+     "source": "buoy 42013",
+     "f": 66,
+     "mi": 7
+    },
+    {
+     "beach": "Turtle Beach, FL",
+     "source": "satellite",
+     "f": 64.4,
+     "mi": 14
+    }
+   ],
+   "since": "2026-12-30T07:08:52.929Z"
+  },
+  {
+   "id": "barnegat-light-nj",
+   "beach": "Barnegat Light, NJ",
+   "f": 53.4,
+   "source": "buoy 44091",
+   "expected": 49.3,
+   "off": 4.1,
+   "neighbors": [
+    {
+     "beach": "Beach Haven (LBI), NJ",
+     "source": "satellite",
+     "f": 49.6,
+     "mi": 16
+    },
+    {
+     "beach": "Asbury Park, NJ",
+     "source": "buoy 44065",
+     "f": 50.7,
+     "mi": 32
+    },
+    {
+     "beach": "Atlantic City, NJ",
+     "source": "buoy ACYN4",
+     "f": 47.1,
+     "mi": 33
+    }
+   ],
+   "since": "2026-12-31T18:56:53.440Z"
+  },
+  {
    "id": "madeira-beach-fl",
    "beach": "Madeira Beach, FL",
-   "f": 61,
+   "f": 61.2,
    "source": "buoy 42098",
    "expected": 65.3,
-   "off": -4.3,
+   "off": -4.1,
    "neighbors": [
     {
      "beach": "Lido Key, FL",
@@ -442,35 +442,6 @@
     }
    ],
    "since": "2026-12-31T18:08:36.568Z"
-  },
-  {
-   "id": "clearwater-beach-fl",
-   "beach": "Clearwater Beach, FL",
-   "f": 56.7,
-   "source": "buoy CWBF1",
-   "expected": 60.7,
-   "off": -4,
-   "neighbors": [
-    {
-     "beach": "Belleair Shore, FL",
-     "source": "buoy 42098",
-     "f": 61,
-     "mi": 4
-    },
-    {
-     "beach": "Honeymoon Island, FL",
-     "source": "satellite",
-     "f": 59.6,
-     "mi": 6
-    },
-    {
-     "beach": "Lido Key, FL",
-     "source": "buoy 42013",
-     "f": 66,
-     "mi": 49
-    }
-   ],
-   "since": "2026-12-31T16:17:28.399Z"
   }
  ]
 }
