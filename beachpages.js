@@ -15,8 +15,11 @@ const SITE = 'https://beaches.sharkleashfishing.com';            // where GitHub
 const APP = 'https://www.sharkleashfishing.com/shark-fishing-laws'; // the full app; ?beach=<id> opens one beach
 const ALERTS = 'https://www.sharkleashfishing.com/alerts';
 const IOS = 'https://apps.apple.com/app/sharkleash/id6848730847';
+// Apple campaign tags (Dec 31 2026, David): App Store Connect > Analytics > Campaigns shows downloads by ct once a tag has 5 installs. pt is SharkLeash's own ID from Apple.
+const IOS_PT = '130016963';
+const iosTag = ct => `${IOS}?pt=${IOS_PT}&ct=${ct}&mt=8`;
 const ANDROID = 'https://play.google.com/store/apps/details?id=com.sharkleashfishing.app';
-const STORES = `<p style="text-align:center;margin:8px 0"><b>Get the free SharkLeash app:</b> <a href="${IOS}" rel="noopener">App Store</a> · <a href="${ANDROID}&utm_source=beachpages&utm_medium=organic" rel="noopener">Google Play</a></p>`;
+const STORES = `<p style="text-align:center;margin:8px 0"><b>Get the free SharkLeash app:</b> <a href="${iosTag('beachpages')}" rel="noopener">App Store</a> · <a href="${ANDROID}&utm_source=beachpages&utm_medium=organic" rel="noopener">Google Play</a></p>`;
 const SHOP = 'https://shop.sharkleashfishing.com';
 const SHARED_URL = 'https://sharkleashdevelopment.github.io/sharkleash-data/shark-data.json';
 const GA_ID = 'G-43HGHLWLB5';   // SharkLeash Google Analytics (same ID as the main site and /app/); counts visits to these pages. Added Dec 26 2026 (David)
@@ -117,10 +120,10 @@ function page({title, desc, canon, body, crumbs, app, image}) {
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${esc(title)}</title><meta name="description" content="${esc(desc)}"><link rel="canonical" href="${canon}">
 <meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}"><meta property="og:url" content="${canon}"><meta property="og:type" content="website">${image ? `<meta property="og:image" content="${esc(image)}"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="${esc(image)}">` : ''}
-<meta name="apple-itunes-app" content="app-id=6848730847, app-argument=${esc(app || APP)}"><meta name="theme-color" content="#07131c"><style>${CSS}</style>${ga}${ld}</head><body>
+<meta name="apple-itunes-app" content="app-id=6848730847, affiliate-data=pt=${IOS_PT}&amp;ct=smartbanner&amp;mt=8, app-argument=${esc(app || APP)}"><meta name="theme-color" content="#07131c"><style>${CSS}</style>${ga}${ld}</head><body>
 <div id="slab" hidden style="background:#111;border-bottom:1px solid #262626;font-family:Arial,Helvetica,sans-serif"><div style="max-width:820px;margin:0 auto;padding:8px 12px;display:flex;align-items:center;gap:10px"><button type="button" id="slab-x" aria-label="Close" style="background:none;border:0;color:#8a8a8a;font-size:20px;line-height:1;padding:4px 6px;cursor:pointer">&times;</button><img src="https://sharkleashdevelopment.github.io/sharkleash-data/app-icon-120.png" alt="" width="44" height="44" style="border-radius:10px;flex:0 0 auto"><div style="flex:1;min-width:0;line-height:1.25"><b style="color:#fff;font-size:15px">SharkLeash</b><br><span style="color:#a8a8a8;font-size:12.5px">Free on Google Play</span></div><a id="slab-go" href="${ANDROID}&utm_source=beachpages&utm_medium=androidbanner" style="flex:0 0 auto;background:#ff2b2b;color:#fff;font-weight:900;font-size:14px;text-decoration:none;padding:8px 16px;border-radius:18px">Get</a></div></div>
 <header class="top"><div><a class="brand" href="${SITE}/" aria-label="SharkLeash Beach Conditions home"><span class="wm">SharkLeash</span><small>Beach Conditions</small></a><a id="openapp" href="${app || APP + '?' + UTM}">Open the app</a></div></header>
-<script>/* Dec 22 2026: phones go to their store page, which shows Open when the app is installed and Get/Install when it is not. iPhone Safari also shows Apple's Smart App Banner (meta apple-itunes-app). Computers keep the web app. */(function(){var a=document.getElementById('openapp'),u=navigator.userAgent||'';if(!a)return;if(/Android/i.test(u)){a.href='${ANDROID}&utm_source=beachpages&utm_medium=openapp';var bn=document.getElementById('slab'),cl=0;try{cl=+localStorage.getItem('slab_x')||0;}catch(e){}if(bn&&Date.now()-cl>7*864e5){bn.hidden=false;document.getElementById('slab-x').onclick=function(){bn.hidden=true;try{localStorage.setItem('slab_x',Date.now());}catch(e){}};}}else if(/iPhone|iPad|iPod/i.test(u))a.href='${IOS}';})();/* Dec 22 2026: every App Store / Google Play tap is counted (app_store_tap: store, spot) */(function(){if(window.__slAst)return;window.__slAst=1;document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[href]');if(!a)return;var h=a.href||'',st=/apps\.apple\.com|itunes\.apple\.com/.test(h)?'app_store':/play\.google\.com/.test(h)?'google_play':'';if(!st)return;var s=a.id||((a.closest('[id]')||{}).id)||'link';try{if(window.gtag)gtag('event','app_store_tap',{store:st,spot:s,page_kind:'beach_page'});}catch(x){}},true);})();</script>
+<script>/* Dec 22 2026: phones go to their store page, which shows Open when the app is installed and Get/Install when it is not. iPhone Safari also shows Apple's Smart App Banner (meta apple-itunes-app). Computers keep the web app. */(function(){var a=document.getElementById('openapp'),u=navigator.userAgent||'';if(!a)return;if(/Android/i.test(u)){a.href='${ANDROID}&utm_source=beachpages&utm_medium=openapp';var bn=document.getElementById('slab'),cl=0;try{cl=+localStorage.getItem('slab_x')||0;}catch(e){}if(bn&&Date.now()-cl>7*864e5){bn.hidden=false;document.getElementById('slab-x').onclick=function(){bn.hidden=true;try{localStorage.setItem('slab_x',Date.now());}catch(e){}};}}else if(/iPhone|iPad|iPod/i.test(u))a.href='${iosTag('beachpages')}';})();/* Dec 22 2026: every App Store / Google Play tap is counted (app_store_tap: store, spot) */(function(){if(window.__slAst)return;window.__slAst=1;document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[href]');if(!a)return;var h=a.href||'',st=/apps\.apple\.com|itunes\.apple\.com/.test(h)?'app_store':/play\.google\.com/.test(h)?'google_play':'';if(!st)return;var s=a.id||((a.closest('[id]')||{}).id)||'link';try{if(window.gtag)gtag('event','app_store_tap',{store:st,spot:s,page_kind:'beach_page'});}catch(x){}},true);})();</script>
 <main>${body}
 ${STORES}
 <footer>Drop Score and conditions come from NOAA and National Weather Service data, rescored every hour by SharkLeash. The Drop Score estimates how good the conditions are; the sharks still decide.
@@ -347,7 +350,7 @@ ${dronePick.map(x => { const T = tonight[x.id], w = T.w || {}, d = (x.depth || {
 </tbody></table></div>
 <p class="muted">"10 ft deep" is how far out from the low-tide line the bottom reaches 10 feet. Florida drone drops need the state's shore-based shark fishing permit.</p>
 <a class="cta" href="${APP}?${UTM}&utm_content=drone">Check the score for your beach</a>
-<div style="display:flex;gap:8px"><a class="cta alt" style="flex:1;margin:0" href="${IOS}" rel="noopener">App Store</a><a class="cta alt" style="flex:1;margin:0" href="${ANDROID}&utm_source=beachpages&utm_medium=organic&utm_content=drone" rel="noopener">Google Play</a></div></section>
+<div style="display:flex;gap:8px"><a class="cta alt" style="flex:1;margin:0" href="${iosTag('beachpages')}" rel="noopener">App Store</a><a class="cta alt" style="flex:1;margin:0" href="${ANDROID}&utm_source=beachpages&utm_medium=organic&utm_content=drone" rel="noopener">Google Play</a></div></section>
 <h2>Drone bait drop rules by state</h2>
 <div class="wrap"><table><thead><tr><th>State</th><th>Drone drops</th><th>What to know</th></tr></thead><tbody>
 ${stateOrder.map(ab => { const d = st(ab), L = LBL[d.status] || ['Unknown', '']; return `<tr><td><a href="${SITE}/${ab.toLowerCase()}/">${esc(stName(ab))}</a></td><td><span class="pill ${L[1]}">${L[0]}</span></td><td>${esc(d.note || '')}</td></tr>`; }).join('')}
@@ -467,13 +470,14 @@ ${GUIDES.length ? `<p><a href="${SITE}/${BOOKER_PATH}/"><b>&#129416; Book the Bi
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-43HGHLWLB5"></script>
 <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','G-43HGHLWLB5');
 (function(){var u=navigator.userAgent||'',ios=/iPhone|iPad|iPod/.test(u)||(/Macintosh/.test(u)&&navigator.maxTouchPoints>1),and=/Android/.test(u);
-var to=ios?'${IOS}':and?'${ANDROID}&utm_source=bio&utm_medium=social':'${APP}?utm_source=bio&utm_medium=social';
+var rf=document.referrer||'',src=/Instagram/.test(u)||/instagram\\.com/.test(rf)?'instagram':/FBAN|FBAV|FB_IAB/.test(u)||/facebook\\.com/.test(rf)?'facebook':/musical_ly|Bytedance|TikTok|trill/i.test(u)||/tiktok\\.com/.test(rf)?'tiktok':'other';
+var to=ios?'${iosTag('bio_')}'.replace('ct=bio_','ct=bio_'+src):and?'${ANDROID}&utm_source=bio&utm_medium=social&utm_content='+src:'${APP}?utm_source=bio&utm_medium=social';
 var go=function(){if(go.d)return;go.d=1;location.replace(to);};
-try{gtag('event','app_link',{store:ios?'app_store':and?'google_play':'web',transport_type:'beacon',event_callback:go});}catch(e){}
+try{gtag('event','app_link',{store:ios?'app_store':and?'google_play':'web',from:src,transport_type:'beacon',event_callback:go});}catch(e){}
 setTimeout(go,400);})();</script>
 <style>body{margin:0;background:#07131b;color:#fff;font:17px/1.5 -apple-system,Segoe UI,Roboto,Arial,sans-serif;text-align:center;padding:48px 20px}a.b{display:block;max-width:320px;margin:12px auto;padding:14px;border-radius:14px;background:#ff3b30;color:#fff;font-weight:800;text-decoration:none}a.w{color:#6ee7ff}</style></head>
 <body><h1 style="font-size:24px">🦈 SharkLeash</h1><p>Opening the app store…</p>
-<a class="b" href="${IOS}">Download on the App Store</a><a class="b" href="${ANDROID}&utm_source=bio&utm_medium=social">Get it on Google Play</a>
+<a class="b" href="${iosTag('bio_other')}">Download on the App Store</a><a class="b" href="${ANDROID}&utm_source=bio&utm_medium=social">Get it on Google Play</a>
 <p><a class="w" href="${APP}">Or use it in your browser</a></p><p style="opacity:.6;font-size:13px">Check the score.</p></body></html>
 `);
   write('robots.txt', `User-agent: *\nAllow: /\nSitemap: ${SITE}/sitemap.xml\n`);
