@@ -1,6 +1,6 @@
 {
  "_readme": "Water temps far off their same-facing neighbours on other sensors (tempcheck.js). Warning only, never changes a score.",
- "updated": "2026-12-31T09:08:49.930Z",
+ "updated": "2026-12-31T11:08:32.270Z",
  "checked": 182,
  "cantCheck": [
   "sand-beach-acadia-me",
@@ -75,19 +75,19 @@
    "beach": "Bahia Honda, FL",
    "f": 76.8,
    "source": "satellite",
-   "expected": 64.7,
-   "off": 12.1,
+   "expected": 64.5,
+   "off": 12.3,
    "neighbors": [
     {
      "beach": "Marathon, FL",
      "source": "buoy VCAF1",
-     "f": 63.7,
+     "f": 63.5,
      "mi": 12
     },
     {
      "beach": "Key West, FL",
      "source": "buoy KYWF1",
-     "f": 67.5,
+     "f": 67.3,
      "mi": 33
     }
    ],
@@ -96,10 +96,10 @@
   {
    "id": "marathon-fl",
    "beach": "Marathon, FL",
-   "f": 63.7,
+   "f": 63.5,
    "source": "buoy VCAF1",
    "expected": 74.8,
-   "off": -11.1,
+   "off": -11.3,
    "neighbors": [
     {
      "beach": "Bahia Honda, FL",
@@ -110,353 +110,24 @@
     {
      "beach": "Key West, FL",
      "source": "buoy KYWF1",
-     "f": 67.5,
+     "f": 67.3,
      "mi": 46
     }
    ],
    "since": "2026-12-31T09:08:49.930Z"
   },
   {
-   "id": "buxton-nc",
-   "beach": "Buxton, NC",
-   "f": 66.9,
-   "source": "satellite",
-   "expected": 59.4,
-   "off": 7.5,
-   "neighbors": [
-    {
-     "beach": "Avon, NC",
-     "source": "buoy 41120",
-     "f": 59.9,
-     "mi": 6
-    },
-    {
-     "beach": "Rodanthe, NC",
-     "source": "buoy 44095",
-     "f": 57.6,
-     "mi": 23
-    }
-   ],
-   "since": "2026-12-31T05:08:46.733Z"
-  },
-  {
-   "id": "north-topsail-beach-nc",
-   "beach": "North Topsail Beach, NC",
-   "f": 62.6,
-   "source": "satellite",
-   "expected": 55.4,
-   "off": 7.2,
-   "neighbors": [
-    {
-     "beach": "Surf City, NC",
-     "source": "buoy JMPN7",
-     "f": 55.4,
-     "mi": 9
-    },
-    {
-     "beach": "Carolina Beach, NC",
-     "source": "buoy 41038",
-     "f": 56.8,
-     "mi": 42
-    },
-    {
-     "beach": "Caswell Beach, NC",
-     "source": "buoy 41108",
-     "f": 53.8,
-     "mi": 55
-    }
-   ],
-   "since": "2026-12-29T16:26:49.472Z"
-  },
-  {
-   "id": "stuart-beach-fl",
-   "beach": "Stuart Beach, FL",
-   "f": 76.3,
-   "source": "satellite",
-   "expected": 69.2,
-   "off": 7.1,
-   "neighbors": [
-    {
-     "beach": "Hutchinson Island, FL",
-     "source": "buoy 41114",
-     "f": 68.2,
-     "mi": 4
-    },
-    {
-     "beach": "Jupiter Inlet, FL",
-     "source": "buoy LKWF1",
-     "f": 74.1,
-     "mi": 19
-    },
-    {
-     "beach": "Sebastian Inlet, FL",
-     "source": "buoy 41068",
-     "f": 68.9,
-     "mi": 49
-    }
-   ],
-   "since": "2026-12-31T05:08:46.733Z"
-  },
-  {
-   "id": "fort-tilden-ny",
-   "beach": "Fort Tilden, NY",
-   "f": 45,
-   "source": "buoy SDHN4",
-   "expected": 50.8,
-   "off": -5.8,
-   "neighbors": [
-    {
-     "beach": "Breezy Point, NY",
-     "source": "buoy 44065",
-     "f": 50.7,
-     "mi": 2
-    },
-    {
-     "beach": "Robert Moses SP, NY",
-     "source": "satellite",
-     "f": 51.9,
-     "mi": 33
-    }
-   ],
-   "since": "2026-12-29T10:08:56.278Z"
-  },
-  {
-   "id": "madeira-beach-fl",
-   "beach": "Madeira Beach, FL",
-   "f": 61.5,
-   "source": "buoy 42098",
-   "expected": 67,
-   "off": -5.5,
-   "neighbors": [
-    {
-     "beach": "Lido Key, FL",
-     "source": "buoy 42013",
-     "f": 66.6,
-     "mi": 37
-    },
-    {
-     "beach": "Turtle Beach, FL",
-     "source": "satellite",
-     "f": 67.5,
-     "mi": 44
-    }
-   ],
-   "since": "2026-12-30T07:08:52.929Z"
-  },
-  {
-   "id": "longboat-key-fl",
-   "beach": "Longboat Key, FL",
-   "f": 61.5,
-   "source": "buoy 42098",
-   "expected": 66.9,
-   "off": -5.4,
-   "neighbors": [
-    {
-     "beach": "Lido Key, FL",
-     "source": "buoy 42013",
-     "f": 66.6,
-     "mi": 7
-    },
-    {
-     "beach": "Turtle Beach, FL",
-     "source": "satellite",
-     "f": 67.5,
-     "mi": 14
-    }
-   ],
-   "since": "2026-12-30T07:08:52.929Z"
-  },
-  {
-   "id": "padre-island-ns-mile-15-tx",
-   "beach": "Padre Island NS – Mile 15, TX",
-   "f": 65.7,
-   "source": "satellite",
-   "expected": 60.4,
-   "off": 5.3,
-   "neighbors": [
-    {
-     "beach": "Bob Hall Pier / North Padre, TX",
-     "source": "buoy 42033",
-     "f": 60.6,
-     "mi": 26
-    },
-    {
-     "beach": "Rockport Beach, TX",
-     "source": "buoy RCPT2",
-     "f": 59.9,
-     "mi": 59
-    }
-   ],
-   "since": "2026-12-29T22:08:33.832Z"
-  },
-  {
-   "id": "clearwater-beach-fl",
-   "beach": "Clearwater Beach, FL",
-   "f": 57.2,
-   "source": "buoy CWBF1",
-   "expected": 62.2,
-   "off": -5,
-   "neighbors": [
-    {
-     "beach": "Belleair Shore, FL",
-     "source": "buoy 42098",
-     "f": 61.5,
-     "mi": 4
-    },
-    {
-     "beach": "Honeymoon Island, FL",
-     "source": "satellite",
-     "f": 62.8,
-     "mi": 6
-    },
-    {
-     "beach": "Lido Key, FL",
-     "source": "buoy 42013",
-     "f": 66.6,
-     "mi": 49
-    }
-   ],
-   "since": "2026-12-31T05:08:46.733Z"
-  },
-  {
-   "id": "gulf-shores-public-beach-al",
-   "beach": "Gulf Shores public beach, AL",
-   "f": 67.5,
-   "source": "buoy 42012",
-   "expected": 62.5,
-   "off": 5,
-   "neighbors": [
-    {
-     "beach": "Orange Beach, AL",
-     "source": "buoy PPTA1",
-     "f": 64,
-     "mi": 11
-    },
-    {
-     "beach": "Fort Morgan, AL",
-     "source": "buoy 42357",
-     "f": 59.9,
-     "mi": 15
-    },
-    {
-     "beach": "Pensacola Beach, FL",
-     "source": "satellite",
-     "f": 63.8,
-     "mi": 36
-    }
-   ],
-   "since": "2026-12-30T17:08:34.200Z"
-  },
-  {
-   "id": "padre-island-ns-mile-5-tx",
-   "beach": "Padre Island NS – Mile 5, TX",
-   "f": 65.1,
-   "source": "satellite",
-   "expected": 60.4,
-   "off": 4.7,
-   "neighbors": [
-    {
-     "beach": "Bob Hall Pier / North Padre, TX",
-     "source": "buoy 42033",
-     "f": 60.6,
-     "mi": 17
-    },
-    {
-     "beach": "Rockport Beach, TX",
-     "source": "buoy RCPT2",
-     "f": 59.9,
-     "mi": 50
-    }
-   ],
-   "since": "2026-12-29T22:08:33.832Z"
-  },
-  {
-   "id": "padre-island-ns-tx",
-   "beach": "Padre Island NS, TX",
-   "f": 65.1,
-   "source": "satellite",
-   "expected": 60.5,
-   "off": 4.6,
-   "neighbors": [
-    {
-     "beach": "Bob Hall Pier / North Padre, TX",
-     "source": "buoy 42033",
-     "f": 60.6,
-     "mi": 12
-    },
-    {
-     "beach": "Rockport Beach, TX",
-     "source": "buoy RCPT2",
-     "f": 59.9,
-     "mi": 45
-    }
-   ],
-   "since": "2026-12-29T22:08:33.832Z"
-  },
-  {
-   "id": "bay-st-louis-ms",
-   "beach": "Bay St. Louis, MS",
-   "f": 52.5,
-   "source": "buoy WYCM6",
-   "expected": 56.9,
-   "off": -4.4,
-   "neighbors": [
-    {
-     "beach": "Pass Christian, MS",
-     "source": "buoy 42066",
-     "f": 56.8,
-     "mi": 5
-    },
-    {
-     "beach": "Cat Island, MS",
-     "source": "satellite",
-     "f": 57,
-     "mi": 15
-    }
-   ],
-   "since": "2026-12-31T07:08:32.384Z"
-  },
-  {
-   "id": "barnegat-light-nj",
-   "beach": "Barnegat Light, NJ",
-   "f": 53.1,
-   "source": "buoy 44091",
-   "expected": 48.9,
-   "off": 4.2,
-   "neighbors": [
-    {
-     "beach": "Beach Haven (LBI), NJ",
-     "source": "satellite",
-     "f": 48.9,
-     "mi": 16
-    },
-    {
-     "beach": "Asbury Park, NJ",
-     "source": "buoy 44065",
-     "f": 50.7,
-     "mi": 32
-    },
-    {
-     "beach": "Atlantic City, NJ",
-     "source": "buoy ACYN4",
-     "f": 47.1,
-     "mi": 33
-    }
-   ],
-   "since": "2026-12-31T05:08:46.733Z"
-  },
-  {
    "id": "gulf-state-park-al",
    "beach": "Gulf State Park, AL",
    "f": 67.5,
    "source": "buoy 42012",
-   "expected": 63.3,
-   "off": 4.2,
+   "expected": 58.1,
+   "off": 9.4,
    "neighbors": [
     {
      "beach": "Orange Beach, AL",
      "source": "buoy PPTA1",
-     "f": 64,
+     "f": 56.8,
      "mi": 5
     },
     {
@@ -475,69 +146,46 @@
    "since": "2026-12-31T03:08:22.231Z"
   },
   {
-   "id": "fort-pickens-fl",
-   "beach": "Fort Pickens, FL",
-   "f": 67.5,
-   "source": "buoy 42012",
-   "expected": 63.4,
-   "off": 4.1,
+   "id": "orange-beach-al",
+   "beach": "Orange Beach, AL",
+   "f": 56.8,
+   "source": "buoy PPTA1",
+   "expected": 65.9,
+   "off": -9.1,
    "neighbors": [
+    {
+     "beach": "Gulf State Park, AL",
+     "source": "buoy 42012",
+     "f": 67.5,
+     "mi": 5
+    },
     {
      "beach": "Pensacola Beach, FL",
      "source": "satellite",
      "f": 63.8,
-     "mi": 8
-    },
-    {
-     "beach": "Orange Beach, AL",
-     "source": "buoy PPTA1",
-     "f": 64,
-     "mi": 18
+     "mi": 25
     },
     {
      "beach": "Fort Morgan, AL",
      "source": "buoy 42357",
      "f": 59.9,
-     "mi": 43
+     "mi": 26
     }
    ],
-   "since": "2026-12-31T05:08:46.733Z"
-  },
-  {
-   "id": "flagler-beach-fl",
-   "beach": "Flagler Beach, FL",
-   "f": 67.3,
-   "source": "buoy 41069",
-   "expected": 63.3,
-   "off": 4,
-   "neighbors": [
-    {
-     "beach": "Matanzas Inlet, FL",
-     "source": "buoy 41117",
-     "f": 63.9,
-     "mi": 18
-    },
-    {
-     "beach": "Jacksonville Beach, FL",
-     "source": "satellite",
-     "f": 61.2,
-     "mi": 58
-    }
-   ],
-   "since": "2026-12-31T07:08:32.384Z"
+   "since": "2026-12-31T11:08:32.270Z"
   },
   {
    "id": "perdido-key-fl",
    "beach": "Perdido Key, FL",
    "f": 67.5,
    "source": "buoy 42012",
-   "expected": 63.5,
-   "off": 4,
+   "expected": 58.5,
+   "off": 9,
    "neighbors": [
     {
      "beach": "Orange Beach, AL",
      "source": "buoy PPTA1",
-     "f": 64,
+     "f": 56.8,
      "mi": 5
     },
     {
@@ -551,6 +199,399 @@
      "source": "buoy 42357",
      "f": 59.9,
      "mi": 31
+    }
+   ],
+   "since": "2026-12-31T05:08:46.733Z"
+  },
+  {
+   "id": "gulf-shores-public-beach-al",
+   "beach": "Gulf Shores public beach, AL",
+   "f": 67.5,
+   "source": "buoy 42012",
+   "expected": 58.9,
+   "off": 8.6,
+   "neighbors": [
+    {
+     "beach": "Orange Beach, AL",
+     "source": "buoy PPTA1",
+     "f": 56.8,
+     "mi": 11
+    },
+    {
+     "beach": "Fort Morgan, AL",
+     "source": "buoy 42357",
+     "f": 59.9,
+     "mi": 15
+    },
+    {
+     "beach": "Pensacola Beach, FL",
+     "source": "satellite",
+     "f": 63.8,
+     "mi": 36
+    }
+   ],
+   "since": "2026-12-30T17:08:34.200Z"
+  },
+  {
+   "id": "buxton-nc",
+   "beach": "Buxton, NC",
+   "f": 66.9,
+   "source": "satellite",
+   "expected": 59.2,
+   "off": 7.7,
+   "neighbors": [
+    {
+     "beach": "Avon, NC",
+     "source": "buoy 41120",
+     "f": 59.7,
+     "mi": 6
+    },
+    {
+     "beach": "Rodanthe, NC",
+     "source": "buoy 44095",
+     "f": 57.2,
+     "mi": 23
+    }
+   ],
+   "since": "2026-12-31T05:08:46.733Z"
+  },
+  {
+   "id": "north-topsail-beach-nc",
+   "beach": "North Topsail Beach, NC",
+   "f": 62.6,
+   "source": "satellite",
+   "expected": 55.4,
+   "off": 7.2,
+   "neighbors": [
+    {
+     "beach": "Wrightsville Beach, NC",
+     "source": "buoy JMPN7",
+     "f": 55,
+     "mi": 29
+    },
+    {
+     "beach": "Carolina Beach, NC",
+     "source": "buoy 41038",
+     "f": 56.8,
+     "mi": 42
+    },
+    {
+     "beach": "Fort Fisher, NC",
+     "source": "buoy 41108",
+     "f": 54.3,
+     "mi": 47
+    }
+   ],
+   "since": "2026-12-29T16:26:49.472Z"
+  },
+  {
+   "id": "fort-tilden-ny",
+   "beach": "Fort Tilden, NY",
+   "f": 44.8,
+   "source": "buoy SDHN4",
+   "expected": 50.8,
+   "off": -6,
+   "neighbors": [
+    {
+     "beach": "Breezy Point, NY",
+     "source": "buoy 44065",
+     "f": 50.7,
+     "mi": 2
+    },
+    {
+     "beach": "Robert Moses SP, NY",
+     "source": "satellite",
+     "f": 51.9,
+     "mi": 33
+    }
+   ],
+   "since": "2026-12-29T10:08:56.278Z"
+  },
+  {
+   "id": "topsail-beach-nc",
+   "beach": "Topsail Beach, NC",
+   "f": 61.1,
+   "source": "satellite",
+   "expected": 55.1,
+   "off": 6,
+   "neighbors": [
+    {
+     "beach": "Wrightsville Beach, NC",
+     "source": "buoy JMPN7",
+     "f": 55,
+     "mi": 14
+    },
+    {
+     "beach": "Carolina Beach, NC",
+     "source": "buoy 41038",
+     "f": 56.8,
+     "mi": 27
+    },
+    {
+     "beach": "Fort Fisher, NC",
+     "source": "buoy 41108",
+     "f": 54.3,
+     "mi": 33
+    },
+    {
+     "beach": "Ocean Isle Beach, NC",
+     "source": "buoy SSBN7",
+     "f": 53.2,
+     "mi": 57
+    }
+   ],
+   "since": "2026-12-31T11:08:32.270Z"
+  },
+  {
+   "id": "fort-pickens-fl",
+   "beach": "Fort Pickens, FL",
+   "f": 67.5,
+   "source": "buoy 42012",
+   "expected": 61.5,
+   "off": 6,
+   "neighbors": [
+    {
+     "beach": "Pensacola Beach, FL",
+     "source": "satellite",
+     "f": 63.8,
+     "mi": 8
+    },
+    {
+     "beach": "Orange Beach, AL",
+     "source": "buoy PPTA1",
+     "f": 56.8,
+     "mi": 18
+    },
+    {
+     "beach": "Fort Morgan, AL",
+     "source": "buoy 42357",
+     "f": 59.9,
+     "mi": 43
+    }
+   ],
+   "since": "2026-12-31T05:08:46.733Z"
+  },
+  {
+   "id": "surf-city-nc",
+   "beach": "Surf City, NC",
+   "f": 61.1,
+   "source": "satellite",
+   "expected": 55.3,
+   "off": 5.8,
+   "neighbors": [
+    {
+     "beach": "Wrightsville Beach, NC",
+     "source": "buoy JMPN7",
+     "f": 55,
+     "mi": 21
+    },
+    {
+     "beach": "Carolina Beach, NC",
+     "source": "buoy 41038",
+     "f": 56.8,
+     "mi": 34
+    },
+    {
+     "beach": "Fort Fisher, NC",
+     "source": "buoy 41108",
+     "f": 54.3,
+     "mi": 39
+    }
+   ],
+   "since": "2026-12-31T11:08:32.270Z"
+  },
+  {
+   "id": "clearwater-beach-fl",
+   "beach": "Clearwater Beach, FL",
+   "f": 57,
+   "source": "buoy CWBF1",
+   "expected": 62.3,
+   "off": -5.3,
+   "neighbors": [
+    {
+     "beach": "Belleair Shore, FL",
+     "source": "buoy 42098",
+     "f": 61.7,
+     "mi": 4
+    },
+    {
+     "beach": "Honeymoon Island, FL",
+     "source": "satellite",
+     "f": 62.8,
+     "mi": 6
+    },
+    {
+     "beach": "Lido Key, FL",
+     "source": "buoy 42013",
+     "f": 66.4,
+     "mi": 49
+    }
+   ],
+   "since": "2026-12-31T05:08:46.733Z"
+  },
+  {
+   "id": "padre-island-ns-mile-15-tx",
+   "beach": "Padre Island NS – Mile 15, TX",
+   "f": 65.7,
+   "source": "satellite",
+   "expected": 60.4,
+   "off": 5.3,
+   "neighbors": [
+    {
+     "beach": "Bob Hall Pier / North Padre, TX",
+     "source": "buoy 42033",
+     "f": 60.6,
+     "mi": 26
+    },
+    {
+     "beach": "Rockport Beach, TX",
+     "source": "buoy RCPT2",
+     "f": 60.1,
+     "mi": 59
+    }
+   ],
+   "since": "2026-12-29T22:08:33.832Z"
+  },
+  {
+   "id": "madeira-beach-fl",
+   "beach": "Madeira Beach, FL",
+   "f": 61.7,
+   "source": "buoy 42098",
+   "expected": 66.9,
+   "off": -5.2,
+   "neighbors": [
+    {
+     "beach": "Lido Key, FL",
+     "source": "buoy 42013",
+     "f": 66.4,
+     "mi": 37
+    },
+    {
+     "beach": "Turtle Beach, FL",
+     "source": "satellite",
+     "f": 67.5,
+     "mi": 44
+    }
+   ],
+   "since": "2026-12-30T07:08:52.929Z"
+  },
+  {
+   "id": "longboat-key-fl",
+   "beach": "Longboat Key, FL",
+   "f": 61.7,
+   "source": "buoy 42098",
+   "expected": 66.8,
+   "off": -5.1,
+   "neighbors": [
+    {
+     "beach": "Lido Key, FL",
+     "source": "buoy 42013",
+     "f": 66.4,
+     "mi": 7
+    },
+    {
+     "beach": "Turtle Beach, FL",
+     "source": "satellite",
+     "f": 67.5,
+     "mi": 14
+    }
+   ],
+   "since": "2026-12-30T07:08:52.929Z"
+  },
+  {
+   "id": "bay-st-louis-ms",
+   "beach": "Bay St. Louis, MS",
+   "f": 52.2,
+   "source": "buoy WYCM6",
+   "expected": 56.9,
+   "off": -4.7,
+   "neighbors": [
+    {
+     "beach": "Pass Christian, MS",
+     "source": "buoy 42066",
+     "f": 56.8,
+     "mi": 5
+    },
+    {
+     "beach": "Cat Island, MS",
+     "source": "satellite",
+     "f": 57,
+     "mi": 15
+    }
+   ],
+   "since": "2026-12-31T07:08:32.384Z"
+  },
+  {
+   "id": "padre-island-ns-tx",
+   "beach": "Padre Island NS, TX",
+   "f": 65.1,
+   "source": "satellite",
+   "expected": 60.5,
+   "off": 4.6,
+   "neighbors": [
+    {
+     "beach": "Bob Hall Pier / North Padre, TX",
+     "source": "buoy 42033",
+     "f": 60.6,
+     "mi": 12
+    },
+    {
+     "beach": "Rockport Beach, TX",
+     "source": "buoy RCPT2",
+     "f": 60.1,
+     "mi": 45
+    }
+   ],
+   "since": "2026-12-29T22:08:33.832Z"
+  },
+  {
+   "id": "padre-island-ns-mile-5-tx",
+   "beach": "Padre Island NS – Mile 5, TX",
+   "f": 65.1,
+   "source": "satellite",
+   "expected": 60.5,
+   "off": 4.6,
+   "neighbors": [
+    {
+     "beach": "Bob Hall Pier / North Padre, TX",
+     "source": "buoy 42033",
+     "f": 60.6,
+     "mi": 17
+    },
+    {
+     "beach": "Rockport Beach, TX",
+     "source": "buoy RCPT2",
+     "f": 60.1,
+     "mi": 50
+    }
+   ],
+   "since": "2026-12-29T22:08:33.832Z"
+  },
+  {
+   "id": "barnegat-light-nj",
+   "beach": "Barnegat Light, NJ",
+   "f": 53.1,
+   "source": "buoy 44091",
+   "expected": 48.8,
+   "off": 4.3,
+   "neighbors": [
+    {
+     "beach": "Beach Haven (LBI), NJ",
+     "source": "satellite",
+     "f": 48.9,
+     "mi": 16
+    },
+    {
+     "beach": "Asbury Park, NJ",
+     "source": "buoy 44065",
+     "f": 50.7,
+     "mi": 32
+    },
+    {
+     "beach": "Atlantic City, NJ",
+     "source": "buoy ACYN4",
+     "f": 46.8,
+     "mi": 33
     }
    ],
    "since": "2026-12-31T05:08:46.733Z"
