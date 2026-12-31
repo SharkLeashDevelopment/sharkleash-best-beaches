@@ -1,110 +1,62 @@
 {
- "at": "2026-12-31T07:50:48.560Z",
+ "at": "2026-12-31T09:07:24.164Z",
  "note": "SHADOW ONLY",
  "missing": [
   {
-   "id": "41066",
-   "hours": 0.73,
-   "last": 57.56,
-   "train": 57.56,
-   "filter": 57.19,
-   "pm": 0.9
-  },
-  {
    "id": "42033",
-   "hours": 2.73,
+   "hours": 4,
    "last": 60.62,
    "train": 60.62,
-   "filter": 60.61,
-   "pm": 1.02
-  },
-  {
-   "id": "42066",
-   "hours": 4.73,
-   "last": 56.66,
-   "train": 56.66,
-   "filter": 56.46,
-   "pm": 1.15
+   "filter": 60.58,
+   "pm": 1.1
   },
   {
    "id": "42357",
-   "hours": 2.73,
+   "hours": 4,
    "last": 59.9,
    "train": 59.9,
-   "filter": 59.76,
-   "pm": 1.12
+   "filter": 59.64,
+   "pm": 1.21
   },
   {
    "id": "42416",
-   "hours": 31.18,
+   "hours": 32.45,
    "last": 54.14,
    "train": 54.14,
    "filter": 53.53,
-   "pm": 2.28
+   "pm": 2.3
+  },
+  {
+   "id": "44029",
+   "hours": 1.28,
+   "last": 47.12,
+   "train": 47.12,
+   "filter": 46.92,
+   "pm": 0.78
   },
   {
    "id": "44032",
-   "hours": 2.73,
+   "hours": 4,
    "last": 46.04,
    "train": 46.04,
-   "filter": 46.14,
-   "pm": 0.79
+   "filter": 46.11,
+   "pm": 0.81
   },
   {
    "id": "44034",
-   "hours": 74.7,
+   "hours": 75.98,
    "last": 47.1,
    "train": null,
-   "filter": 46.6,
-   "pm": 1.37
+   "filter": 46.58,
+   "pm": 1.38
   },
   {
    "id": "44073",
-   "hours": 47.77,
+   "hours": 49.05,
    "last": 47.7,
-   "train": 47.7,
-   "filter": 44.72,
-   "pm": 2.46
-  },
-  {
-   "id": "PPTA1",
-   "hours": 2.73,
-   "last": 57.56,
-   "train": 64.04,
-   "filter": 63.67,
-   "pm": 1.64
-  },
-  {
-   "id": "MUKF1",
-   "hours": 4.73,
-   "last": 62.06,
-   "train": 62.06,
-   "filter": 62.05,
-   "pm": 2.6
-  },
-  {
-   "id": "JKYF1",
-   "hours": 4.73,
-   "last": 60.8,
-   "train": 60.8,
-   "filter": 60.88,
-   "pm": 1.14
-  },
-  {
-   "id": "LRKF1",
-   "hours": 4.73,
-   "last": 60.08,
-   "train": 60.08,
-   "filter": 60.04,
-   "pm": 1.14
-  },
-  {
-   "id": "PKYF1",
-   "hours": 4.73,
-   "last": 63.68,
-   "train": 63.68,
-   "filter": 63.73,
-   "pm": 1.14
+   "train": null,
+   "filter": 44.76,
+   "pm": 2.49
   }
  ]
 }
