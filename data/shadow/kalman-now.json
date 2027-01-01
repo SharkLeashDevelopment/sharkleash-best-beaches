@@ -1,46 +1,46 @@
 {
- "at": "2027-01-01T20:07:12.546Z",
+ "at": "2027-01-01T20:46:41.233Z",
  "note": "SHADOW ONLY",
  "missing": [
   {
-   "id": "42033",
-   "hours": 9,
-   "last": 60.98,
-   "train": 60.98,
-   "filter": 61.47,
-   "pm": 1.35
+   "id": "41066",
+   "hours": 0.66,
+   "last": 58.82,
+   "train": 58.82,
+   "filter": 59.04,
+   "pm": 0.87
   },
   {
-   "id": "42066",
-   "hours": 2,
-   "last": 56.12,
-   "train": 56.12,
-   "filter": 56.28,
-   "pm": 1
+   "id": "42033",
+   "hours": 9.66,
+   "last": 60.98,
+   "train": 60.98,
+   "filter": 61.69,
+   "pm": 1.38
   },
   {
    "id": "42357",
-   "hours": 2,
+   "hours": 2.66,
    "last": 59.9,
    "train": 59.9,
-   "filter": 59.9,
-   "pm": 1.06
+   "filter": 60.02,
+   "pm": 1.1
   },
   {
    "id": "42416",
-   "hours": 67.45,
+   "hours": 68.11,
    "last": 54.14,
    "train": null,
-   "filter": 53.38,
+   "filter": 53.5,
    "pm": 3.2
   },
   {
    "id": "44073",
-   "hours": 84.04,
+   "hours": 84.7,
    "last": 47.7,
    "train": null,
-   "filter": 43.12,
-   "pm": 3.17
+   "filter": 43.21,
+   "pm": 3.18
   }
  ]
 }
