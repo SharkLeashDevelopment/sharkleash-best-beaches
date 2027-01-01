@@ -1,5 +1,5 @@
 {
- "updated": "2027-01-01T07:07:12.210Z",
+ "updated": "2027-01-01T09:07:13.028Z",
  "note": "SHADOW ONLY, no scores use this. miss = average F off from the real reading; lean + = ran warm; over3F = % of guesses more than 3F off; cpk uses a spec of +/- 2F. Hidden = the sensor was hidden on purpose for that long. Hidden tests repeat every 12 h.",
  "started": "2026-12-29",
  "daysGraded": 4,
@@ -82,21 +82,21 @@
  },
  "realDropouts": {
   "train": {
-   "n": 62,
-   "miss": 0.59,
-   "lean": 0.35,
-   "over3F": 3.23,
-   "cpk": 0.47
+   "n": 68,
+   "miss": 0.71,
+   "lean": 0.49,
+   "over3F": 5.88,
+   "cpk": 0.38
   },
   "filter": {
-   "n": 62,
-   "miss": 0.53,
-   "lean": 0.26,
-   "over3F": 1.61,
-   "cpk": 0.56
+   "n": 68,
+   "miss": 0.59,
+   "lean": 0.34,
+   "over3F": 4.41,
+   "cpk": 0.49
   }
  },
- "statedRangeHeldPct": 93.69,
+ "statedRangeHeldPct": 93.59,
  "trainHadGivenUp": {
   "n": 292,
   "filter": {
@@ -110,15 +110,15 @@
  "sensorsFilterWorstFirst": [
   {
    "id": "JKYF1",
-   "n": 11,
-   "train": 1.17,
-   "filter": 1.73
+   "n": 12,
+   "train": 1.4,
+   "filter": 1.86
   },
   {
    "id": "LRKF1",
-   "n": 12,
-   "train": 0.67,
-   "filter": 1.12
+   "n": 13,
+   "train": 0.7,
+   "filter": 1.06
   },
   {
    "id": "42013",
@@ -175,12 +175,6 @@
    "filter": 0.4
   },
   {
-   "id": "MUKF1",
-   "n": 13,
-   "train": 1.1,
-   "filter": 1.15
-  },
-  {
    "id": "41033",
    "n": 18,
    "train": 0.43,
@@ -199,12 +193,6 @@
    "filter": 0.79
   },
   {
-   "id": "42357",
-   "n": 14,
-   "train": 0.37,
-   "filter": 0.39
-  },
-  {
    "id": "CKYF1",
    "n": 15,
    "train": 0.63,
@@ -215,6 +203,12 @@
    "n": 20,
    "train": 0.5,
    "filter": 0.5
+  },
+  {
+   "id": "42357",
+   "n": 15,
+   "train": 0.37,
+   "filter": 0.37
   },
   {
    "id": "41067",
@@ -275,6 +269,12 @@
    "n": 16,
    "train": 0.5,
    "filter": 0.43
+  },
+  {
+   "id": "MUKF1",
+   "n": 14,
+   "train": 1.37,
+   "filter": 1.3
   },
   {
    "id": "41070",
@@ -553,16 +553,16 @@
    "filter": 0.68
   },
   {
-   "id": "PKYF1",
-   "n": 13,
-   "train": 0.81,
-   "filter": 0.33
+   "id": "42033",
+   "n": 6,
+   "train": 0.75,
+   "filter": 0.3
   },
   {
-   "id": "42033",
-   "n": 5,
-   "train": 0.87,
-   "filter": 0.33
+   "id": "PKYF1",
+   "n": 14,
+   "train": 0.81,
+   "filter": 0.32
   },
   {
    "id": "VCAF1",
