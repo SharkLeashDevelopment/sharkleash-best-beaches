@@ -1,3 +1,4 @@
 run_utc,beaches,wind_blank,tide_blank,waves_blank,temp_blank,score_blank,clarity_blank,wind_standin,tide_standin,waves_standin,temp_standin,warnings
 2027-01-01T00:08:39.191Z,247,0,0,1,0,0,1,0,0,0,0,""
 2027-01-01T02:08:31.753Z,247,0,0,1,0,0,1,0,0,0,0,""
+2027-01-01T03:44:41.461Z,247,0,0,1,0,0,1,0,0,67,0,"waves is a stand-in at 67 beaches"
