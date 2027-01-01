@@ -1,6 +1,6 @@
 {
  "_readme": "Water temps far off their same-facing neighbours on other sensors (tempcheck.js). Warning only, never changes a score.",
- "updated": "2027-01-01T11:08:44.133Z",
+ "updated": "2027-01-01T12:32:35.665Z",
  "checked": 183,
  "cantCheck": [
   "sand-beach-acadia-me",
@@ -74,19 +74,19 @@
    "beach": "Bahia Honda, FL",
    "f": 77.4,
    "source": "satellite",
-   "expected": 64.7,
-   "off": 12.7,
+   "expected": 64.6,
+   "off": 12.8,
    "neighbors": [
     {
      "beach": "Marathon, FL",
      "source": "buoy VCAF1",
-     "f": 64,
+     "f": 63.9,
      "mi": 12
     },
     {
      "beach": "Key West, FL",
      "source": "buoy KYWF1",
-     "f": 66.7,
+     "f": 66.6,
      "mi": 33
     }
    ],
@@ -97,8 +97,8 @@
    "beach": "Cape Lookout, NC",
    "f": 62.8,
    "source": "satellite",
-   "expected": 51,
-   "off": 11.8,
+   "expected": 50.6,
+   "off": 12.2,
    "neighbors": [
     {
      "beach": "Ocracoke, NC",
@@ -109,7 +109,7 @@
     {
      "beach": "Surf City, NC",
      "source": "buoy JMPN7",
-     "f": 54,
+     "f": 53.1,
      "mi": 60
     }
    ],
@@ -141,10 +141,10 @@
   {
    "id": "marathon-fl",
    "beach": "Marathon, FL",
-   "f": 64,
+   "f": 63.9,
    "source": "buoy VCAF1",
    "expected": 75.1,
-   "off": -11.1,
+   "off": -11.2,
    "neighbors": [
     {
      "beach": "Bahia Honda, FL",
@@ -155,7 +155,7 @@
     {
      "beach": "Key West, FL",
      "source": "buoy KYWF1",
-     "f": 66.7,
+     "f": 66.6,
      "mi": 46
     }
    ],
@@ -164,10 +164,10 @@
   {
    "id": "gulf-state-park-al",
    "beach": "Gulf State Park, AL",
-   "f": 66.7,
+   "f": 66.6,
    "source": "buoy 42012",
    "expected": 58.1,
-   "off": 8.6,
+   "off": 8.5,
    "neighbors": [
     {
      "beach": "Orange Beach, AL",
@@ -201,7 +201,7 @@
     {
      "beach": "Gulf State Park, AL",
      "source": "buoy 42012",
-     "f": 66.7,
+     "f": 66.6,
      "mi": 5
     },
     {
@@ -224,8 +224,8 @@
    "beach": "Rodanthe, NC",
    "f": 64,
    "source": "satellite",
-   "expected": 55.7,
-   "off": 8.3,
+   "expected": 55.6,
+   "off": 8.4,
    "neighbors": [
     {
      "beach": "Avon, NC",
@@ -242,7 +242,7 @@
     {
      "beach": "Kill Devil Hills, NC",
      "source": "buoy 44056",
-     "f": 51.3,
+     "f": 50.9,
      "mi": 33
     }
    ],
@@ -251,10 +251,10 @@
   {
    "id": "perdido-key-fl",
    "beach": "Perdido Key, FL",
-   "f": 66.7,
+   "f": 66.6,
    "source": "buoy 42012",
    "expected": 58.5,
-   "off": 8.2,
+   "off": 8.1,
    "neighbors": [
     {
      "beach": "Orange Beach, AL",
@@ -280,10 +280,10 @@
   {
    "id": "gulf-shores-public-beach-al",
    "beach": "Gulf Shores public beach, AL",
-   "f": 66.7,
+   "f": 66.6,
    "source": "buoy 42012",
    "expected": 58.9,
-   "off": 7.8,
+   "off": 7.7,
    "neighbors": [
     {
      "beach": "Orange Beach, AL",
@@ -307,17 +307,46 @@
    "since": "2026-12-30T17:08:34.200Z"
   },
   {
+   "id": "stuart-beach-fl",
+   "beach": "Stuart Beach, FL",
+   "f": 75.9,
+   "source": "satellite",
+   "expected": 69.4,
+   "off": 6.5,
+   "neighbors": [
+    {
+     "beach": "Hutchinson Island, FL",
+     "source": "buoy 41114",
+     "f": 68.4,
+     "mi": 4
+    },
+    {
+     "beach": "Jupiter Inlet, FL",
+     "source": "buoy LKWF1",
+     "f": 73.8,
+     "mi": 19
+    },
+    {
+     "beach": "Sebastian Inlet, FL",
+     "source": "buoy 41068",
+     "f": 69.6,
+     "mi": 49
+    }
+   ],
+   "since": "2027-01-01T12:32:35.665Z"
+  },
+  {
    "id": "satellite-beach-fl",
    "beach": "Satellite Beach, FL",
-   "f": 63.1,
+   "f": 62.8,
    "source": "buoy 41113",
-   "expected": 69.3,
-   "off": -6.2,
+   "expected": 69.2,
+   "off": -6.4,
    "neighbors": [
     {
      "beach": "Sebastian Inlet, FL",
      "source": "buoy 41068",
-     "f": 69.8,
+     "f": 69.6,
      "mi": 23
     },
     {
@@ -332,15 +361,15 @@
   {
    "id": "indialantic-fl",
    "beach": "Indialantic, FL",
-   "f": 63.1,
+   "f": 62.8,
    "source": "buoy 41113",
-   "expected": 69.3,
-   "off": -6.2,
+   "expected": 69.2,
+   "off": -6.4,
    "neighbors": [
     {
      "beach": "Sebastian Inlet, FL",
      "source": "buoy 41068",
-     "f": 69.8,
+     "f": 69.6,
      "mi": 17
     },
     {
@@ -355,15 +384,15 @@
   {
    "id": "melbourne-beach-fl",
    "beach": "Melbourne Beach, FL",
-   "f": 63.1,
+   "f": 62.8,
    "source": "buoy 41113",
-   "expected": 69.3,
-   "off": -6.2,
+   "expected": 69.2,
+   "off": -6.4,
    "neighbors": [
     {
      "beach": "Sebastian Inlet, FL",
      "source": "buoy 41068",
-     "f": 69.8,
+     "f": 69.6,
      "mi": 16
     },
     {
@@ -376,40 +405,17 @@
    "since": "2027-01-01T03:44:41.461Z"
   },
   {
-   "id": "fort-tilden-ny",
-   "beach": "Fort Tilden, NY",
-   "f": 44.6,
-   "source": "buoy SDHN4",
-   "expected": 50.4,
-   "off": -5.8,
-   "neighbors": [
-    {
-     "beach": "Breezy Point, NY",
-     "source": "buoy 44065",
-     "f": 50.4,
-     "mi": 2
-    },
-    {
-     "beach": "Robert Moses SP, NY",
-     "source": "satellite",
-     "f": 50.1,
-     "mi": 33
-    }
-   ],
-   "since": "2026-12-29T10:08:56.278Z"
-  },
-  {
    "id": "north-topsail-beach-nc",
    "beach": "North Topsail Beach, NC",
    "f": 59.9,
    "source": "satellite",
-   "expected": 54.5,
-   "off": 5.4,
+   "expected": 53.8,
+   "off": 6.1,
    "neighbors": [
     {
      "beach": "Surf City, NC",
      "source": "buoy JMPN7",
-     "f": 54,
+     "f": 53.1,
      "mi": 9
     },
     {
@@ -428,12 +434,64 @@
    "since": "2026-12-29T16:26:49.472Z"
   },
   {
+   "id": "fort-tilden-ny",
+   "beach": "Fort Tilden, NY",
+   "f": 44.6,
+   "source": "buoy SDHN4",
+   "expected": 50.2,
+   "off": -5.6,
+   "neighbors": [
+    {
+     "beach": "Breezy Point, NY",
+     "source": "buoy 44065",
+     "f": 50.2,
+     "mi": 2
+    },
+    {
+     "beach": "Robert Moses SP, NY",
+     "source": "satellite",
+     "f": 50.1,
+     "mi": 33
+    }
+   ],
+   "since": "2026-12-29T10:08:56.278Z"
+  },
+  {
+   "id": "cocoa-beach-fl",
+   "beach": "Cocoa Beach, FL",
+   "f": 62.8,
+   "source": "buoy 41113",
+   "expected": 68.1,
+   "off": -5.3,
+   "neighbors": [
+    {
+     "beach": "Sebastian Inlet, FL",
+     "source": "buoy 41068",
+     "f": 69.6,
+     "mi": 33
+    },
+    {
+     "beach": "Vero Beach, FL",
+     "source": "buoy 41114",
+     "f": 68.4,
+     "mi": 49
+    },
+    {
+     "beach": "Ponce Inlet, FL",
+     "source": "buoy 41069",
+     "f": 65.1,
+     "mi": 56
+    }
+   ],
+   "since": "2027-01-01T11:08:44.133Z"
+  },
+  {
    "id": "fort-pickens-fl",
    "beach": "Fort Pickens, FL",
-   "f": 66.7,
+   "f": 66.6,
    "source": "buoy 42012",
    "expected": 61.4,
-   "off": 5.3,
+   "off": 5.2,
    "neighbors": [
     {
      "beach": "Pensacola Beach, FL",
@@ -457,33 +515,33 @@
    "since": "2027-01-01T11:08:44.133Z"
   },
   {
-   "id": "cocoa-beach-fl",
-   "beach": "Cocoa Beach, FL",
-   "f": 63.1,
-   "source": "buoy 41113",
-   "expected": 68.2,
-   "off": -5.1,
+   "id": "folly-beach-sc",
+   "beach": "Folly Beach, SC",
+   "f": 59,
+   "source": "buoy 41076",
+   "expected": 54,
+   "off": 5,
    "neighbors": [
     {
-     "beach": "Sebastian Inlet, FL",
-     "source": "buoy 41068",
-     "f": 69.8,
-     "mi": 33
+     "beach": "Kiawah Island, SC",
+     "source": "satellite",
+     "f": 54.7,
+     "mi": 9
     },
     {
-     "beach": "Vero Beach, FL",
-     "source": "buoy 41114",
-     "f": 68.4,
-     "mi": 49
+     "beach": "Sullivan's Island, SC",
+     "source": "buoy 41029",
+     "f": 52.9,
+     "mi": 9
     },
     {
-     "beach": "Ponce Inlet, FL",
-     "source": "buoy 41069",
-     "f": 65.3,
-     "mi": 56
+     "beach": "Edisto Beach, SC",
+     "source": "buoy 41033",
+     "f": 55,
+     "mi": 25
     }
    ],
-   "since": "2027-01-01T11:08:44.133Z"
+   "since": "2027-01-01T05:08:35.651Z"
   },
   {
    "id": "wasque-martha-s-vineyard-ma",
@@ -509,40 +567,80 @@
    "since": "2027-01-01T03:44:41.461Z"
   },
   {
-   "id": "folly-beach-sc",
-   "beach": "Folly Beach, SC",
-   "f": 58.8,
-   "source": "buoy 41076",
-   "expected": 54.2,
-   "off": 4.6,
+   "id": "longboat-key-fl",
+   "beach": "Longboat Key, FL",
+   "f": 60.3,
+   "source": "buoy 42098",
+   "expected": 64.9,
+   "off": -4.6,
    "neighbors": [
     {
-     "beach": "Kiawah Island, SC",
+     "beach": "Lido Key, FL",
+     "source": "buoy 42013",
+     "f": 65.1,
+     "mi": 7
+    },
+    {
+     "beach": "Turtle Beach, FL",
      "source": "satellite",
-     "f": 54.7,
-     "mi": 9
-    },
-    {
-     "beach": "Sullivan's Island, SC",
-     "source": "buoy 41029",
-     "f": 53.4,
-     "mi": 9
-    },
-    {
-     "beach": "Edisto Beach, SC",
-     "source": "buoy 41033",
-     "f": 55.2,
-     "mi": 25
+     "f": 64.4,
+     "mi": 14
     }
    ],
-   "since": "2027-01-01T05:08:35.651Z"
+   "since": "2027-01-01T12:32:35.665Z"
+  },
+  {
+   "id": "madeira-beach-fl",
+   "beach": "Madeira Beach, FL",
+   "f": 60.3,
+   "source": "buoy 42098",
+   "expected": 64.8,
+   "off": -4.5,
+   "neighbors": [
+    {
+     "beach": "Lido Key, FL",
+     "source": "buoy 42013",
+     "f": 65.1,
+     "mi": 37
+    },
+    {
+     "beach": "Turtle Beach, FL",
+     "source": "satellite",
+     "f": 64.4,
+     "mi": 44
+    }
+   ],
+   "since": "2027-01-01T12:32:35.665Z"
+  },
+  {
+   "id": "buckroe-beach-va",
+   "beach": "Buckroe Beach, VA",
+   "f": 48,
+   "source": "buoy 44087",
+   "expected": 52.3,
+   "off": -4.3,
+   "neighbors": [
+    {
+     "beach": "Virginia Beach Oceanfront, VA",
+     "source": "buoy 44099",
+     "f": 52.9,
+     "mi": 22
+    },
+    {
+     "beach": "Corolla, NC",
+     "source": "buoy 44056",
+     "f": 50.9,
+     "mi": 52
+    }
+   ],
+   "since": "2027-01-01T12:32:35.665Z"
   },
   {
    "id": "barnegat-light-nj",
    "beach": "Barnegat Light, NJ",
-   "f": 53.2,
+   "f": 53.1,
    "source": "buoy 44091",
-   "expected": 49,
+   "expected": 48.9,
    "off": 4.2,
    "neighbors": [
     {
@@ -554,17 +652,40 @@
     {
      "beach": "Asbury Park, NJ",
      "source": "buoy 44065",
-     "f": 50.4,
+     "f": 50.2,
      "mi": 32
     },
     {
      "beach": "Atlantic City, NJ",
      "source": "buoy ACYN4",
-     "f": 46.4,
+     "f": 45.9,
      "mi": 33
     }
    ],
    "since": "2026-12-31T18:56:53.440Z"
+  },
+  {
+   "id": "ocean-view-norfolk-va",
+   "beach": "Ocean View (Norfolk), VA",
+   "f": 48,
+   "source": "buoy 44087",
+   "expected": 52.1,
+   "off": -4.1,
+   "neighbors": [
+    {
+     "beach": "False Cape, VA",
+     "source": "buoy 44099",
+     "f": 52.9,
+     "mi": 33
+    },
+    {
+     "beach": "Corolla, NC",
+     "source": "buoy 44056",
+     "f": 50.9,
+     "mi": 46
+    }
+   ],
+   "since": "2027-01-01T12:32:35.665Z"
   }
  ]
 }
