@@ -1,5 +1,5 @@
 {
- "updated": "2027-01-01T20:46:41.233Z",
+ "updated": "2027-01-01T22:07:28.679Z",
  "note": "SHADOW ONLY, no scores use this. miss = average F off from the real reading; lean + = ran warm; over3F = % of guesses more than 3F off; cpk uses a spec of +/- 2F. Hidden = the sensor was hidden on purpose for that long. Hidden tests repeat every 12 h.",
  "started": "2026-12-29",
  "daysGraded": 4,
@@ -82,21 +82,21 @@
  },
  "realDropouts": {
   "train": {
-   "n": 77,
+   "n": 78,
    "miss": 0.7,
    "lean": 0.4,
-   "over3F": 5.19,
+   "over3F": 5.13,
    "cpk": 0.41
   },
   "filter": {
-   "n": 77,
+   "n": 78,
    "miss": 0.57,
    "lean": 0.3,
-   "over3F": 3.9,
+   "over3F": 3.85,
    "cpk": 0.53
   }
  },
- "statedRangeHeldPct": 93.65,
+ "statedRangeHeldPct": 93.66,
  "trainHadGivenUp": {
   "n": 330,
   "filter": {
@@ -199,6 +199,12 @@
    "filter": 0.85
   },
   {
+   "id": "42357",
+   "n": 20,
+   "train": 0.42,
+   "filter": 0.42
+  },
+  {
    "id": "CWBF1",
    "n": 21,
    "train": 0.83,
@@ -221,12 +227,6 @@
    "n": 22,
    "train": 0.52,
    "filter": 0.5
-  },
-  {
-   "id": "42357",
-   "n": 19,
-   "train": 0.44,
-   "filter": 0.42
   },
   {
    "id": "CKYF1",

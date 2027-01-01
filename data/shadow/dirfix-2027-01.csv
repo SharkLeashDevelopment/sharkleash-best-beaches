@@ -22,3 +22,10 @@ run_utc,window,beach,score_live,score_with_fix,change,forecast_deg,measured_deg,
 2027-01-01T20:48:19.772Z,evening,"Delray Beach, FL",92,89,-3,0,40,15,LKWF1,0,13,2,
 2027-01-01T20:48:19.772Z,evening,"Horn Island, MS",50,50,0,135,60,6,PTBM6,128,100,2,
 2027-01-01T20:48:19.772Z,evening,TOP5,,,,,,,,,,,"live: Miami Beach, FL; Palm Beach, FL; Fort Lauderdale, FL; Hollywood Beach, FL; Bahia Honda, FL | with fix: Miami Beach, FL; Fort Lauderdale, FL; Hollywood Beach, FL; Bahia Honda, FL; Islamorada, FL"
+2027-01-01T22:08:57.139Z,evening,"Palm Beach, FL",93,89,-4,0,41,14,LKWF1,0,21,3,
+2027-01-01T22:08:57.139Z,evening,"Lake Worth Beach, FL",91,86,-5,0,41,14,LKWF1,0,22,3,
+2027-01-01T22:08:57.139Z,evening,"Delray Beach, FL",92,87,-5,0,41,14,LKWF1,0,21,3,
+2027-01-01T22:08:57.139Z,evening,"Boca Raton, FL",92,89,-3,0,41,14,LKWF1,0,21,3,
+2027-01-01T22:08:57.139Z,evening,"Deerfield Beach, FL",92,87,-5,0,41,14,LKWF1,0,21,3,
+2027-01-01T22:08:57.139Z,evening,"Galveston, TX",50,48,-2,180,149,5,42035,180,166,3,
+2027-01-01T22:08:57.139Z,evening,TOP5,,,,,,,,,,,"live: Miami Beach, FL; Palm Beach, FL; Fort Lauderdale, FL; Delray Beach, FL; Boca Raton, FL | with fix: Miami Beach, FL; Fort Lauderdale, FL; Pompano Beach, FL; Haulover, FL; Hollywood Beach, FL"
