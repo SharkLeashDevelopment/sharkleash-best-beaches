@@ -1,6 +1,6 @@
 {
  "_readme": "Water temps far off their same-facing neighbours on other sensors (tempcheck.js). Warning only, never changes a score.",
- "updated": "2026-12-31T22:37:34.603Z",
+ "updated": "2027-01-01T00:08:39.191Z",
  "checked": 178,
  "cantCheck": [
   "sand-beach-acadia-me",
@@ -91,7 +91,7 @@
     {
      "beach": "Key West, FL",
      "source": "buoy KYWF1",
-     "f": 67.8,
+     "f": 67.6,
      "mi": 33
     }
    ],
@@ -102,8 +102,8 @@
    "beach": "Marathon, FL",
    "f": 65.5,
    "source": "buoy VCAF1",
-   "expected": 75.4,
-   "off": -9.9,
+   "expected": 75.3,
+   "off": -9.8,
    "neighbors": [
     {
      "beach": "Bahia Honda, FL",
@@ -114,7 +114,7 @@
     {
      "beach": "Key West, FL",
      "source": "buoy KYWF1",
-     "f": 67.8,
+     "f": 67.6,
      "mi": 46
     }
    ],
@@ -125,19 +125,19 @@
    "beach": "Rodanthe, NC",
    "f": 64,
    "source": "satellite",
-   "expected": 56.2,
-   "off": 7.8,
+   "expected": 56.1,
+   "off": 7.9,
    "neighbors": [
     {
      "beach": "Avon, NC",
      "source": "buoy 41120",
-     "f": 59.2,
+     "f": 59,
      "mi": 17
     },
     {
      "beach": "Nags Head, NC",
      "source": "buoy 44086",
-     "f": 55.2,
+     "f": 55,
      "mi": 27
     },
     {
@@ -152,10 +152,10 @@
   {
    "id": "gulf-shores-public-beach-al",
    "beach": "Gulf Shores public beach, AL",
-   "f": 67.6,
+   "f": 67.5,
    "source": "buoy 42012",
    "expected": 61.7,
-   "off": 5.9,
+   "off": 5.8,
    "neighbors": [
     {
      "beach": "Orange Beach, AL",
@@ -175,10 +175,10 @@
   {
    "id": "gulf-state-park-al",
    "beach": "Gulf State Park, AL",
-   "f": 67.6,
+   "f": 67.5,
    "source": "buoy 42012",
    "expected": 62.2,
-   "off": 5.4,
+   "off": 5.3,
    "neighbors": [
     {
      "beach": "Orange Beach, AL",
@@ -198,10 +198,10 @@
   {
    "id": "perdido-key-fl",
    "beach": "Perdido Key, FL",
-   "f": 67.6,
+   "f": 67.5,
    "source": "buoy 42012",
    "expected": 62.3,
-   "off": 5.3,
+   "off": 5.2,
    "neighbors": [
     {
      "beach": "Orange Beach, AL",
@@ -242,34 +242,11 @@
    "since": "2026-12-29T10:08:56.278Z"
   },
   {
-   "id": "longboat-key-fl",
-   "beach": "Longboat Key, FL",
-   "f": 61,
-   "source": "buoy 42098",
-   "expected": 65.5,
-   "off": -4.5,
-   "neighbors": [
-    {
-     "beach": "Lido Key, FL",
-     "source": "buoy 42013",
-     "f": 66,
-     "mi": 7
-    },
-    {
-     "beach": "Turtle Beach, FL",
-     "source": "satellite",
-     "f": 64.4,
-     "mi": 14
-    }
-   ],
-   "since": "2026-12-30T07:08:52.929Z"
-  },
-  {
    "id": "north-topsail-beach-nc",
    "beach": "North Topsail Beach, NC",
-   "f": 59.9,
+   "f": 59.8,
    "source": "satellite",
-   "expected": 55.5,
+   "expected": 55.4,
    "off": 4.4,
    "neighbors": [
     {
@@ -281,13 +258,13 @@
     {
      "beach": "Carolina Beach, NC",
      "source": "buoy 41038",
-     "f": 57.2,
+     "f": 57,
      "mi": 42
     },
     {
      "beach": "Fort Fisher, NC",
      "source": "buoy 41108",
-     "f": 55,
+     "f": 54.9,
      "mi": 47
     }
    ],
@@ -296,10 +273,10 @@
   {
    "id": "fort-pickens-fl",
    "beach": "Fort Pickens, FL",
-   "f": 67.6,
+   "f": 67.5,
    "source": "buoy 42012",
    "expected": 63.2,
-   "off": 4.4,
+   "off": 4.3,
    "neighbors": [
     {
      "beach": "Pensacola Beach, FL",
@@ -315,52 +292,6 @@
     }
    ],
    "since": "2026-12-31T05:08:46.733Z"
-  },
-  {
-   "id": "madeira-beach-fl",
-   "beach": "Madeira Beach, FL",
-   "f": 61,
-   "source": "buoy 42098",
-   "expected": 65.3,
-   "off": -4.3,
-   "neighbors": [
-    {
-     "beach": "Lido Key, FL",
-     "source": "buoy 42013",
-     "f": 66,
-     "mi": 37
-    },
-    {
-     "beach": "Turtle Beach, FL",
-     "source": "satellite",
-     "f": 64.4,
-     "mi": 44
-    }
-   ],
-   "since": "2026-12-31T18:08:36.568Z"
-  },
-  {
-   "id": "flagler-beach-fl",
-   "beach": "Flagler Beach, FL",
-   "f": 66.9,
-   "source": "buoy 41069",
-   "expected": 62.7,
-   "off": 4.2,
-   "neighbors": [
-    {
-     "beach": "Matanzas Inlet, FL",
-     "source": "buoy 41117",
-     "f": 63.7,
-     "mi": 18
-    },
-    {
-     "beach": "Jacksonville Beach, FL",
-     "source": "satellite",
-     "f": 59.6,
-     "mi": 58
-    }
-   ],
-   "since": "2026-12-31T18:08:36.568Z"
   },
   {
    "id": "wasque-martha-s-vineyard-ma",
@@ -390,8 +321,8 @@
    "beach": "Barnegat Light, NJ",
    "f": 53.2,
    "source": "buoy 44091",
-   "expected": 49.2,
-   "off": 4,
+   "expected": 49.1,
+   "off": 4.1,
    "neighbors": [
     {
      "beach": "Beach Haven (LBI), NJ",
@@ -408,11 +339,57 @@
     {
      "beach": "Atlantic City, NJ",
      "source": "buoy ACYN4",
-     "f": 47.3,
+     "f": 47.1,
      "mi": 33
     }
    ],
    "since": "2026-12-31T18:56:53.440Z"
+  },
+  {
+   "id": "flagler-beach-fl",
+   "beach": "Flagler Beach, FL",
+   "f": 66.7,
+   "source": "buoy 41069",
+   "expected": 62.6,
+   "off": 4.1,
+   "neighbors": [
+    {
+     "beach": "Matanzas Inlet, FL",
+     "source": "buoy 41117",
+     "f": 63.5,
+     "mi": 18
+    },
+    {
+     "beach": "Jacksonville Beach, FL",
+     "source": "satellite",
+     "f": 59.6,
+     "mi": 58
+    }
+   ],
+   "since": "2026-12-31T18:08:36.568Z"
+  },
+  {
+   "id": "longboat-key-fl",
+   "beach": "Longboat Key, FL",
+   "f": 61.2,
+   "source": "buoy 42098",
+   "expected": 65.3,
+   "off": -4.1,
+   "neighbors": [
+    {
+     "beach": "Lido Key, FL",
+     "source": "buoy 42013",
+     "f": 65.8,
+     "mi": 7
+    },
+    {
+     "beach": "Turtle Beach, FL",
+     "source": "satellite",
+     "f": 64.4,
+     "mi": 14
+    }
+   ],
+   "since": "2026-12-30T07:08:52.929Z"
   }
  ]
 }
