@@ -1,7 +1,7 @@
 {
  "_readme": "Water temps far off their same-facing neighbours on other sensors (tempcheck.js). Warning only, never changes a score.",
- "updated": "2027-01-01T00:08:39.191Z",
- "checked": 178,
+ "updated": "2027-01-01T02:08:31.753Z",
+ "checked": 175,
  "cantCheck": [
   "sand-beach-acadia-me",
   "reid-state-park-me",
@@ -35,6 +35,9 @@
   "miami-beach-fl",
   "key-biscayne-fl",
   "islamorada-fl",
+  "marathon-fl",
+  "bahia-honda-fl",
+  "key-west-fl",
   "flamingo-everglades-fl",
   "opal-beach-santa-rosa-island-fl",
   "navarre-beach-fl",
@@ -75,63 +78,17 @@
  ],
  "flags": [
   {
-   "id": "bahia-honda-fl",
-   "beach": "Bahia Honda, FL",
-   "f": 77.4,
-   "source": "satellite",
-   "expected": 66.1,
-   "off": 11.3,
-   "neighbors": [
-    {
-     "beach": "Marathon, FL",
-     "source": "buoy VCAF1",
-     "f": 65.5,
-     "mi": 12
-    },
-    {
-     "beach": "Key West, FL",
-     "source": "buoy KYWF1",
-     "f": 67.6,
-     "mi": 33
-    }
-   ],
-   "since": "2026-12-31T09:08:49.930Z"
-  },
-  {
-   "id": "marathon-fl",
-   "beach": "Marathon, FL",
-   "f": 65.5,
-   "source": "buoy VCAF1",
-   "expected": 75.3,
-   "off": -9.8,
-   "neighbors": [
-    {
-     "beach": "Bahia Honda, FL",
-     "source": "satellite",
-     "f": 77.4,
-     "mi": 12
-    },
-    {
-     "beach": "Key West, FL",
-     "source": "buoy KYWF1",
-     "f": 67.6,
-     "mi": 46
-    }
-   ],
-   "since": "2026-12-31T09:08:49.930Z"
-  },
-  {
    "id": "rodanthe-nc",
    "beach": "Rodanthe, NC",
    "f": 64,
    "source": "satellite",
-   "expected": 56.1,
-   "off": 7.9,
+   "expected": 56.3,
+   "off": 7.7,
    "neighbors": [
     {
      "beach": "Avon, NC",
      "source": "buoy 41120",
-     "f": 59,
+     "f": 59.5,
      "mi": 17
     },
     {
@@ -152,10 +109,10 @@
   {
    "id": "gulf-shores-public-beach-al",
    "beach": "Gulf Shores public beach, AL",
-   "f": 67.5,
+   "f": 67.1,
    "source": "buoy 42012",
    "expected": 61.7,
-   "off": 5.8,
+   "off": 5.4,
    "neighbors": [
     {
      "beach": "Orange Beach, AL",
@@ -175,10 +132,10 @@
   {
    "id": "gulf-state-park-al",
    "beach": "Gulf State Park, AL",
-   "f": 67.5,
+   "f": 67.1,
    "source": "buoy 42012",
    "expected": 62.2,
-   "off": 5.3,
+   "off": 4.9,
    "neighbors": [
     {
      "beach": "Orange Beach, AL",
@@ -198,10 +155,10 @@
   {
    "id": "perdido-key-fl",
    "beach": "Perdido Key, FL",
-   "f": 67.5,
+   "f": 67.1,
    "source": "buoy 42012",
    "expected": 62.3,
-   "off": 5.2,
+   "off": 4.8,
    "neighbors": [
     {
      "beach": "Orange Beach, AL",
@@ -219,35 +176,12 @@
    "since": "2026-12-31T05:08:46.733Z"
   },
   {
-   "id": "fort-tilden-ny",
-   "beach": "Fort Tilden, NY",
-   "f": 45.5,
-   "source": "buoy SDHN4",
-   "expected": 50.2,
-   "off": -4.7,
-   "neighbors": [
-    {
-     "beach": "Breezy Point, NY",
-     "source": "buoy 44065",
-     "f": 50.2,
-     "mi": 2
-    },
-    {
-     "beach": "Robert Moses SP, NY",
-     "source": "satellite",
-     "f": 50.1,
-     "mi": 33
-    }
-   ],
-   "since": "2026-12-29T10:08:56.278Z"
-  },
-  {
    "id": "north-topsail-beach-nc",
    "beach": "North Topsail Beach, NC",
-   "f": 59.8,
+   "f": 59.9,
    "source": "satellite",
    "expected": 55.4,
-   "off": 4.4,
+   "off": 4.5,
    "neighbors": [
     {
      "beach": "Surf City, NC",
@@ -264,65 +198,19 @@
     {
      "beach": "Fort Fisher, NC",
      "source": "buoy 41108",
-     "f": 54.9,
+     "f": 54.7,
      "mi": 47
     }
    ],
    "since": "2026-12-29T16:26:49.472Z"
   },
   {
-   "id": "fort-pickens-fl",
-   "beach": "Fort Pickens, FL",
-   "f": 67.5,
-   "source": "buoy 42012",
-   "expected": 63.2,
-   "off": 4.3,
-   "neighbors": [
-    {
-     "beach": "Pensacola Beach, FL",
-     "source": "satellite",
-     "f": 63.7,
-     "mi": 8
-    },
-    {
-     "beach": "Fort Morgan, AL",
-     "source": "buoy 42357",
-     "f": 60.3,
-     "mi": 43
-    }
-   ],
-   "since": "2026-12-31T05:08:46.733Z"
-  },
-  {
-   "id": "wasque-martha-s-vineyard-ma",
-   "beach": "Wasque (Martha's Vineyard), MA",
-   "f": 44.6,
-   "source": "buoy NTKM3",
-   "expected": 48.7,
-   "off": -4.1,
-   "neighbors": [
-    {
-     "beach": "Horseneck Beach, MA",
-     "source": "buoy 44085",
-     "f": 48.2,
-     "mi": 32
-    },
-    {
-     "beach": "East Matunuck, RI",
-     "source": "satellite",
-     "f": 49.5,
-     "mi": 56
-    }
-   ],
-   "since": "2026-12-31T21:08:54.923Z"
-  },
-  {
    "id": "barnegat-light-nj",
    "beach": "Barnegat Light, NJ",
    "f": 53.2,
    "source": "buoy 44091",
-   "expected": 49.1,
-   "off": 4.1,
+   "expected": 48.9,
+   "off": 4.3,
    "neighbors": [
     {
      "beach": "Beach Haven (LBI), NJ",
@@ -333,63 +221,69 @@
     {
      "beach": "Asbury Park, NJ",
      "source": "buoy 44065",
-     "f": 50.2,
+     "f": 49.6,
      "mi": 32
     },
     {
      "beach": "Atlantic City, NJ",
      "source": "buoy ACYN4",
-     "f": 47.1,
+     "f": 46.9,
      "mi": 33
     }
    ],
    "since": "2026-12-31T18:56:53.440Z"
   },
   {
-   "id": "flagler-beach-fl",
-   "beach": "Flagler Beach, FL",
-   "f": 66.7,
-   "source": "buoy 41069",
-   "expected": 62.6,
-   "off": 4.1,
-   "neighbors": [
-    {
-     "beach": "Matanzas Inlet, FL",
-     "source": "buoy 41117",
-     "f": 63.5,
-     "mi": 18
-    },
-    {
-     "beach": "Jacksonville Beach, FL",
-     "source": "satellite",
-     "f": 59.6,
-     "mi": 58
-    }
-   ],
-   "since": "2026-12-31T18:08:36.568Z"
-  },
-  {
-   "id": "longboat-key-fl",
-   "beach": "Longboat Key, FL",
-   "f": 61.2,
-   "source": "buoy 42098",
-   "expected": 65.3,
+   "id": "fort-tilden-ny",
+   "beach": "Fort Tilden, NY",
+   "f": 45.5,
+   "source": "buoy SDHN4",
+   "expected": 49.6,
    "off": -4.1,
    "neighbors": [
     {
-     "beach": "Lido Key, FL",
-     "source": "buoy 42013",
-     "f": 65.8,
-     "mi": 7
+     "beach": "Breezy Point, NY",
+     "source": "buoy 44065",
+     "f": 49.6,
+     "mi": 2
     },
     {
-     "beach": "Turtle Beach, FL",
+     "beach": "Robert Moses SP, NY",
      "source": "satellite",
-     "f": 64.4,
-     "mi": 14
+     "f": 50.1,
+     "mi": 33
     }
    ],
-   "since": "2026-12-30T07:08:52.929Z"
+   "since": "2026-12-29T10:08:56.278Z"
+  },
+  {
+   "id": "clearwater-beach-fl",
+   "beach": "Clearwater Beach, FL",
+   "f": 57.2,
+   "source": "buoy CWBF1",
+   "expected": 61.3,
+   "off": -4.1,
+   "neighbors": [
+    {
+     "beach": "Belleair Shore, FL",
+     "source": "buoy 42098",
+     "f": 61.9,
+     "mi": 4
+    },
+    {
+     "beach": "Honeymoon Island, FL",
+     "source": "satellite",
+     "f": 59.7,
+     "mi": 6
+    },
+    {
+     "beach": "Lido Key, FL",
+     "source": "buoy 42013",
+     "f": 65.7,
+     "mi": 49
+    }
+   ],
+   "since": "2027-01-01T02:08:31.753Z"
   }
  ]
 }

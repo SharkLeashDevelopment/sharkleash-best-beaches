@@ -1,5 +1,5 @@
 {
- "updated": "2027-01-01T00:07:14.719Z",
+ "updated": "2027-01-01T02:07:10.481Z",
  "note": "SHADOW ONLY, no scores use this. miss = average F off from the real reading; lean + = ran warm; over3F = % of guesses more than 3F off; cpk uses a spec of +/- 2F. Hidden = the sensor was hidden on purpose for that long. Hidden tests repeat every 12 h.",
  "started": "2026-12-29",
  "daysGraded": 3,
@@ -82,21 +82,21 @@
  },
  "realDropouts": {
   "train": {
-   "n": 54,
-   "miss": 0.65,
-   "lean": 0.42,
-   "over3F": 3.7,
+   "n": 55,
+   "miss": 0.64,
+   "lean": 0.41,
+   "over3F": 3.64,
    "cpk": 0.43
   },
   "filter": {
-   "n": 54,
-   "miss": 0.56,
-   "lean": 0.32,
-   "over3F": 1.85,
+   "n": 55,
+   "miss": 0.55,
+   "lean": 0.31,
+   "over3F": 1.82,
    "cpk": 0.52
   }
  },
- "statedRangeHeldPct": 94.12,
+ "statedRangeHeldPct": 94.13,
  "trainHadGivenUp": {
   "n": 253,
   "filter": {
@@ -175,6 +175,12 @@
    "filter": 0.84
   },
   {
+   "id": "42357",
+   "n": 13,
+   "train": 0.36,
+   "filter": 0.38
+  },
+  {
    "id": "41067",
    "n": 14,
    "train": 0.5,
@@ -185,12 +191,6 @@
    "n": 14,
    "train": 0.75,
    "filter": 0.76
-  },
-  {
-   "id": "42357",
-   "n": 12,
-   "train": 0.39,
-   "filter": 0.4
   },
   {
    "id": "41069",
