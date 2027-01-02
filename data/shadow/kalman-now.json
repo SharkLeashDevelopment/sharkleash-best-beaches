@@ -1,22 +1,38 @@
 {
- "at": "2027-01-02T14:07:05.450Z",
+ "at": "2027-01-02T16:07:05.371Z",
  "note": "SHADOW ONLY",
  "missing": [
   {
    "id": "42033",
-   "hours": 8,
+   "hours": 10,
    "last": 61.52,
    "train": 61.52,
-   "filter": 62,
-   "pm": 1.33
+   "filter": 61.94,
+   "pm": 1.42
+  },
+  {
+   "id": "42066",
+   "hours": 2,
+   "last": 56.12,
+   "train": 56.12,
+   "filter": 55.88,
+   "pm": 0.98
   },
   {
    "id": "42416",
-   "hours": 85.45,
+   "hours": 87.45,
    "last": 54.14,
    "train": null,
-   "filter": 53.65,
-   "pm": 3.56
+   "filter": 53.51,
+   "pm": 3.61
+  },
+  {
+   "id": "PPTA1",
+   "hours": 2,
+   "last": 57.74,
+   "train": 57.74,
+   "filter": 57.81,
+   "pm": 1.28
   }
  ]
 }
