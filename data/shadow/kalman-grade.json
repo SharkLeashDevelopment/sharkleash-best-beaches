@@ -1,5 +1,5 @@
 {
- "updated": "2027-01-02T08:07:15.357Z",
+ "updated": "2027-01-02T08:58:48.871Z",
  "note": "SHADOW ONLY, no scores use this. miss = average F off from the real reading; lean + = ran warm; over3F = % of guesses more than 3F off; cpk uses a spec of +/- 2F. Hidden = the sensor was hidden on purpose for that long. Hidden tests repeat every 12 h.",
  "started": "2026-12-29",
  "daysGraded": 5,
@@ -82,21 +82,21 @@
  },
  "realDropouts": {
   "train": {
-   "n": 84,
-   "miss": 0.75,
-   "lean": 0.44,
-   "over3F": 5.95,
-   "cpk": 0.36
+   "n": 88,
+   "miss": 0.88,
+   "lean": 0.58,
+   "over3F": 7.95,
+   "cpk": 0.28
   },
   "filter": {
-   "n": 84,
-   "miss": 0.64,
-   "lean": 0.34,
-   "over3F": 4.76,
-   "cpk": 0.46
+   "n": 88,
+   "miss": 0.7,
+   "lean": 0.42,
+   "over3F": 6.82,
+   "cpk": 0.41
   }
  },
- "statedRangeHeldPct": 93.14,
+ "statedRangeHeldPct": 93.06,
  "trainHadGivenUp": {
   "n": 371,
   "filter": {
@@ -110,21 +110,21 @@
  "sensorsFilterWorstFirst": [
   {
    "id": "JKYF1",
-   "n": 15,
-   "train": 1.31,
-   "filter": 1.81
-  },
-  {
-   "id": "LRKF1",
-   "n": 15,
-   "train": 0.84,
-   "filter": 1.12
+   "n": 16,
+   "train": 1.52,
+   "filter": 1.89
   },
   {
    "id": "42013",
    "n": 27,
    "train": 1.01,
    "filter": 1.26
+  },
+  {
+   "id": "LRKF1",
+   "n": 16,
+   "train": 0.88,
+   "filter": 1.1
   },
   {
    "id": "42416",
@@ -251,12 +251,6 @@
    "n": 22,
    "train": 0.66,
    "filter": 0.62
-  },
-  {
-   "id": "MUKF1",
-   "n": 17,
-   "train": 1.56,
-   "filter": 1.51
   },
   {
    "id": "41029",
@@ -475,6 +469,12 @@
    "filter": 0.37
   },
   {
+   "id": "MUKF1",
+   "n": 18,
+   "train": 1.91,
+   "filter": 1.66
+  },
+  {
    "id": "42098",
    "n": 28,
    "train": 0.81,
@@ -559,16 +559,16 @@
    "filter": 0.52
   },
   {
+   "id": "PKYF1",
+   "n": 20,
+   "train": 0.72,
+   "filter": 0.28
+  },
+  {
    "id": "MYPF1",
    "n": 15,
    "train": 1.06,
    "filter": 0.62
-  },
-  {
-   "id": "PKYF1",
-   "n": 19,
-   "train": 0.75,
-   "filter": 0.28
   },
   {
    "id": "PPTA1",
