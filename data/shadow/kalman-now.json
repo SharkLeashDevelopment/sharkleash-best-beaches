@@ -1,22 +1,22 @@
 {
- "at": "2027-01-02T12:07:12.315Z",
+ "at": "2027-01-02T14:07:05.450Z",
  "note": "SHADOW ONLY",
  "missing": [
   {
    "id": "42033",
-   "hours": 6,
+   "hours": 8,
    "last": 61.52,
    "train": 61.52,
-   "filter": 61.96,
-   "pm": 1.23
+   "filter": 62,
+   "pm": 1.33
   },
   {
    "id": "42416",
-   "hours": 83.45,
+   "hours": 85.45,
    "last": 54.14,
    "train": null,
-   "filter": 53.73,
-   "pm": 3.52
+   "filter": 53.65,
+   "pm": 3.56
   }
  ]
 }
