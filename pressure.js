@@ -5,6 +5,7 @@
  *   mb        average over the evening window (2 h before sunset to 4 h after, same as the Drop Score), sea level, millibars
  *   chg_3h / chg_12h / chg_24h   change INTO the window start (minus = falling)
  *   chg_win   change from window start to window end
+ *   (first loaded Jan 2, 2027: every night since Nov 17, 2021)
  *   station / miles   the NOAA coastal station or buoy used (nearest with enough readings, within MAX_KM)
  * Blank = not measured well enough; nothing is ever guessed.
  * Source: NOAA NDBC station files. Each morning: the 5-day files (or the 45-day ones if a night further back is missing); the last REDO nights are
