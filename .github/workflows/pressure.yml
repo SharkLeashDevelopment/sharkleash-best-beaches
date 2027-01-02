@@ -1,0 +1,42 @@
+name: Pressure log
+# Each morning: save last night's measured barometric pressure for every beach (pressure.js). Record keeping only, never changes a score.
+# Several tries because GitHub can start runs late or skip one; any missed night is filled by the next good run.
+on:
+  schedule:
+    - cron: '23 9,12,16 * * *'
+  push:
+    paths: [pressure.js, pressuretrend.js, .github/workflows/pressure.yml]
+  workflow_dispatch:
+    inputs:
+      from: { description: 'Redo from this night (YYYY-MM-DD), blank = normal run', default: '' }
+      to: { description: 'To this night (YYYY-MM-DD)', default: '' }
+permissions:
+  contents: write
+concurrency:
+  group: pressure
+  cancel-in-progress: false
+jobs:
+  log:
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: node pressure.js
+        env:
+          FROM: ${{ inputs.from }}
+          TO: ${{ inputs.to }}
+      - name: Pressure trends (each beach against its own normal)
+        continue-on-error: true
+        run: node pressuretrend.js
+      - name: Save
+        run: |
+          git config user.name "sharkleash-bot"
+          git config user.email "actions@users.noreply.github.com"
+          [ -d data/pressure ] && git add data/pressure
+          git diff --cached --quiet && { echo "No changes"; exit 0; }
+          git commit -m "Pressure log"
+          for i in 1 2 3 4; do git pull --rebase && git push && exit 0; sleep 10; done
+          exit 1
