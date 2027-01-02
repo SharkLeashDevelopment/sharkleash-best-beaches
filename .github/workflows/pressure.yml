@@ -8,13 +8,12 @@ on:
     paths: [pressure.js, pressuretrend.js, .github/workflows/pressure.yml]
   workflow_dispatch:
     inputs:
-      from: { description: 'Redo from this night (YYYY-MM-DD), blank = normal run', default: '' }
-      to: { description: 'To this night (YYYY-MM-DD)', default: '' }
+      backfill: { description: 'Reload every year since Nov 2021', type: boolean, default: false }
 permissions:
   contents: write
 concurrency:
   group: pressure
-  cancel-in-progress: false
+  cancel-in-progress: ${{ github.event_name == 'push' }}   # a code change replaces a run that is under way
 jobs:
   log:
     runs-on: ubuntu-latest
@@ -26,12 +25,12 @@ jobs:
           node-version: '24'
       - run: node pressure.js
         env:
-          FROM: ${{ inputs.from }}
-          TO: ${{ inputs.to }}
+          BACKFILL: ${{ inputs.backfill && '1' || '' }}
       - name: Pressure trends (each beach against its own normal)
         continue-on-error: true
         run: node pressuretrend.js
       - name: Save
+        if: ${{ !cancelled() }}
         run: |
           git config user.name "sharkleash-bot"
           git config user.email "actions@users.noreply.github.com"

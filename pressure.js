@@ -7,12 +7,11 @@
  *   chg_win   change from window start to window end
  *   station / miles   the NOAA coastal station or buoy used (nearest with enough readings, within MAX_KM)
  * Blank = not measured well enough; nothing is ever guessed.
- * Source: NOAA NDBC archive on CoastWatch ERDDAP. Runs a few times each morning; fills any missing night since START,
- * and redoes the last REDO nights in case readings arrived late.
- *   FROM=2026-09-01 TO=2026-10-31 node pressure.js   fill (or redo) older nights by hand
+ * Source: NOAA NDBC station files. Each morning: the 5-day files (or the 45-day ones if a night further back is missing); the last REDO nights are
+ * redone in case readings arrived late. The first run, or BACKFILL=1, also loads every year since START from the yearly and monthly archive files.
  */
-const fs = require('fs');
-const DIR = 'data/pressure', START = '2026-11-01', REDO = 2, MAX_KM = 100, ODD_MB = 4, H = 36e5;
+const fs = require('fs'), zlib = require('zlib');
+const DIR = 'data/pressure', START = '2021-11-17', REDO = 2, MAX_KM = 100, ODD_MB = 4, NEAR = 6, H = 36e5;
 const COLS = ['date', 'beach_id', 'mb', 'chg_3h', 'chg_12h', 'chg_24h', 'chg_win', 'station', 'miles'];
 const UA = { 'User-Agent': 'SharkLeash Best Beaches (sharkleashfishing.com)' };
 const BEACHES = 'https://raw.githubusercontent.com/SharkLeashDevelopment/sharkleash-data/main/shark-data.json';
@@ -61,38 +60,63 @@ function nightRows(d, beaches, S) {
   return beaches.map(b => { const x = forBeach(b, d, S); if (!x) return null; const r = x.r;
     return [d, b.id, r1(r.mb), r1(r.c3), r1(r.c12), r1(r.c24), r1(r.cw), x.s.id, Math.round(x.km * 0.6214)].join(','); }).filter(Boolean);
 }
-async function pull(d, d2) {                           // every coastal station for nights d to d2, with the 24 h before
-  const q = ['station,latitude,longitude,time,BAR', 'time>=' + addDays(d, -1) + 'T15:00:00Z', 'time<=' + addDays(d2, 1) + 'T07:00:00Z', 'latitude>=24', 'latitude<=45.5', 'longitude>=-98.5', 'longitude<=-66', 'BAR>900'].map(encodeURIComponent).join('&');
+const SITE = 'https://www.ndbc.noaa.gov/', MC = '123456789abc', MN = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+async function text(u) {                               // null = NOAA has no such file
   let why = '';
-  for (let k = 0; k < 4; k++) { try {
-    const r = await fetch('https://coastwatch.pfeg.noaa.gov/erddap/tabledap/cwwcNDBCMet.json?' + q, { headers: UA, signal: AbortSignal.timeout(180000) });
-    if (r.ok) { const t = (await r.json()).table, I = n => t.columnNames.indexOf(n); return t.rows.map(x => [String(x[I('station')]), x[I('latitude')], x[I('longitude')], Date.parse(x[I('time')]), x[I('BAR')]]); }
-    why = 'HTTP ' + r.status; } catch (e) { why = e.message; } await sleep(4000 * (k + 1)); }
-  throw new Error(why);
+  for (let k = 0; k < 3; k++) { try {
+    const r = await fetch(SITE + u, { headers: UA, signal: AbortSignal.timeout(60000) });
+    if (r.status === 404) return null;
+    if (r.ok) { let b = Buffer.from(await r.arrayBuffer()); if (b[0] === 0x1f && b[1] === 0x8b) b = zlib.gunzipSync(b); return b.toString('latin1'); }
+    why = 'HTTP ' + r.status; } catch (e) { why = e.message; } await sleep(2000 * (k + 1)); }
+  FAILED.push(u + ' ' + why); return null;
+}
+const FAILED = [];
+function parse(s, t) {                                 // one NDBC station file -> [[id, lat, lon, ms, mb]]
+  if (!t || t[0] !== '#') return []; const L = t.split('\n'), I = L[0].replace('#', '').trim().split(/\s+/).indexOf('PRES'), o = []; if (I < 5) return [];
+  for (let i = 1; i < L.length; i++) { if (!L[i] || L[i][0] === '#') continue; const r = L[i].trim().split(/\s+/); if (r.length <= I) continue; o.push([s.id, s.lat, s.lon, Date.UTC(+r[0], +r[1] - 1, +r[2], +r[3], +r[4]), +r[I]]); }
+  return o;
+}
+async function stations(beaches) {                     // the NEAR closest weather stations to each beach
+  const x = await text('activestations.xml'); if (!x) throw new Error('No station list: ' + FAILED.join('; '));
+  const A = (x.match(/<station [^>]*>/g) || []).map(t => { const g = n => (t.match(new RegExp('\\b' + n + '="([^"]*)"')) || [])[1]; return { id: (g('id') || '').toUpperCase(), lat: +g('lat'), lon: +g('lon'), met: g('met') }; }).filter(s => s.id && s.met === 'y');
+  const K = {}; beaches.forEach(b => A.map(s => [km(b.lat, b.lon, s.lat, s.lon), s]).filter(q => q[0] <= MAX_KM).sort((p, q) => p[0] - q[0]).slice(0, NEAR).forEach(q => { K[q[1].id] = q[1]; }));
+  return Object.values(K);
+}
+async function load(ST, files, S) {                    // files(station) -> paths; adds hourly readings to S
+  let n = 0; const jobs = ST.flatMap(s => files(s).map(u => [s, u]));
+  await Promise.all(Array.from({ length: 6 }, async () => { for (let j; (j = jobs.shift());) { const t = await text(j[1]), q = toHours(parse(j[0], t)); if (t) n++; Object.values(q).forEach(x => { if (S[x.id]) Object.assign(S[x.id].h, x.h); else S[x.id] = x; }); } }));
+  return n;
 }
 const file = d => DIR + '/' + d.slice(0, 7) + '.csv';
 const saved = d => fs.existsSync(file(d)) ? fs.readFileSync(file(d), 'utf8').trim().split('\n').slice(1).filter(Boolean) : [];
-function save(d, rows) {
+function write(nights, beaches, S) {
+  const out = {}; let n = 0, c = 0, few = 0;
+  for (const d of nights) { const rows = nightRows(d, beaches, S), had = (HAVE[d] || 0); if (rows.length < beaches.length * 0.4 || rows.length < had) { few++; if (nights.length < 10) say(d + ': only ' + rows.length + ' beaches, not saved (have ' + had + ')'); continue; }
+    (out[d.slice(0, 7)] = out[d.slice(0, 7)] || {})[d] = rows; n++; c += rows.length; }
   fs.mkdirSync(DIR, { recursive: true });
-  const all = saved(d).filter(l => !l.startsWith(d + ',')).concat(rows).sort();
-  fs.writeFileSync(file(d), [COLS.join(','), ...all].join('\n') + '\n');
+  Object.keys(out).forEach(m => { const d0 = m + '-01', keep = saved(d0).filter(l => !out[m][l.slice(0, 10)]); fs.writeFileSync(file(d0), [COLS.join(','), ...keep.concat(...Object.values(out[m])).sort()].join('\n') + '\n'); });
+  say((nights[0] || '') + ' to ' + (nights[nights.length - 1] || '') + ': ' + n + ' nights saved, about ' + (n ? Math.round(c / n) : 0) + ' of ' + beaches.length + ' beaches a night' + (few ? ', ' + few + ' nights short of readings' : ''));
 }
+const HAVE = {}, LOG = [], say = t => { console.log(t); LOG.push(t); };
+const range = (a, b) => { const o = []; for (let d = a; d <= b; d = addDays(d, 1)) o.push(d); return o; };
 async function main() {
-  const last = addDays(etDay(), -1), from = process.env.FROM || START, to = process.env.TO && process.env.TO < last ? process.env.TO : last, hand = !!process.env.FROM, todo = [];
-  for (let d = from; d <= to; d = addDays(d, 1)) { const n = saved(d).filter(l => l.startsWith(d + ',')).length; if (hand || !n || d > addDays(last, -REDO)) todo.push([d, n]); }
-  const beaches = (await (await fetch(BEACHES, { headers: UA })).json()).beaches;
-  let bad = 0;
-  for (let i = 0; i < todo.length;) {                  // up to 3 nights in a row per request
-    let j = i; while (j + 1 < todo.length && j - i < 2 && todo[j + 1][0] === addDays(todo[j][0], 1)) j++;
-    const g = todo.slice(i, j + 1); i = j + 1;
-    try { const S = toHours(await pull(g[0][0], g[g.length - 1][0]));
-      for (const [d, n] of g) { const rows = nightRows(d, beaches, S);
-        if (rows.length < beaches.length * 0.5 || rows.length < n) { console.log(d + ': only ' + rows.length + ' beaches, ' + (n ? 'keeping the ' + n + ' saved' : 'will try again')); continue; }
-        save(d, rows); console.log(d + ': ' + rows.length + ' of ' + beaches.length + ' beaches, ' + rows.filter(l => l.split(',').slice(2, 7).every(v => v !== '')).length + ' complete'); }
-    } catch (e) { bad += g.length; console.log(g[0][0] + ': ' + e.message); }
-    await sleep(1000);
-  }
-  if (bad && bad === todo.length) process.exitCode = 1;
+  const last = addDays(etDay(), -1), first = !!process.env.BACKFILL || !fs.existsSync(DIR + '/2021-12.csv');
+  if (fs.existsSync(DIR)) fs.readdirSync(DIR).filter(f => /^\d{4}-\d\d\.csv$/.test(f)).forEach(f => saved(f.slice(0, 7) + '-01').forEach(l => { const d = l.slice(0, 10); HAVE[d] = (HAVE[d] || 0) + 1; }));
+  const beaches = (await (await fetch(BEACHES, { headers: UA })).json()).beaches, ST = await stations(beaches);
+  say(ST.length + ' stations near ' + beaches.length + ' beaches');
+  if (first) { let S = {}; const y1 = +last.slice(0, 4);
+    for (let y = +START.slice(0, 4); y <= y1; y++) { // Dec 31 needs Jan 1, so each round ends Dec 30 and the next picks up the 31st
+      let n = await load(ST, s => ['data/historical/stdmet/' + s.id.toLowerCase() + 'h' + y + '.txt.gz'], S);
+      if (y >= y1 - 1) { n += await load(ST, s => MN.flatMap((m, i) => ['data/stdmet/' + m + '/' + s.id.toLowerCase() + MC[i] + y + '.txt.gz']), S); }
+      if (y >= y1 - 1) n += await load(ST, s => ['data/realtime2/' + s.id + '.txt'], S);
+      say(y + ': ' + n + ' station files');
+      write(range(y === +START.slice(0, 4) ? START : (y - 1) + '-12-31', y === y1 ? last : y + '-12-30'), beaches, S);
+      const cut = Date.UTC(y, 11, 28); Object.values(S).forEach(s => { Object.keys(s.h).forEach(k => { if (+k < cut) delete s.h[k]; }); });
+    }
+  } else { const todo = range(addDays(last, -40), last).filter(d => !HAVE[d] || d > addDays(last, -REDO)), S = {}, far = todo[0] < addDays(last, -2);
+    await load(ST, s => [far ? 'data/realtime2/' + s.id + '.txt' : 'data/5day2/' + s.id + '_5day.txt'], S); write(todo, beaches, S); }
+  if (FAILED.length) say(FAILED.length + ' files failed: ' + FAILED.slice(0, 5).join('; '));
+  fs.writeFileSync(DIR + '/last-run.txt', new Date().toISOString() + '\n' + LOG.join('\n') + '\n');
 }
 if (require.main === module) main().catch(e => { console.error(e); process.exit(1); });
-module.exports = { sunset, winStart, toHours, forBeach, nightRows, saved, save };
+module.exports = { sunset, winStart, toHours, forBeach, nightRows, saved, parse };
