@@ -1,6 +1,6 @@
 {
  "_readme": "Water temps far off their same-facing neighbours on other sensors (tempcheck.js). Warning only, never changes a score.",
- "updated": "2027-01-02T09:00:20.603Z",
+ "updated": "2027-01-02T10:09:22.998Z",
  "checked": 180,
  "cantCheck": [
   "sand-beach-acadia-me",
@@ -77,19 +77,19 @@
    "beach": "Bahia Honda, FL",
    "f": 78.3,
    "source": "satellite",
-   "expected": 66,
-   "off": 12.3,
+   "expected": 65.8,
+   "off": 12.5,
    "neighbors": [
     {
      "beach": "Marathon, FL",
      "source": "buoy VCAF1",
-     "f": 65.5,
+     "f": 65.3,
      "mi": 12
     },
     {
      "beach": "Key West, FL",
      "source": "buoy KYWF1",
-     "f": 67.5,
+     "f": 67.3,
      "mi": 33
     }
    ],
@@ -98,15 +98,15 @@
   {
    "id": "satellite-beach-fl",
    "beach": "Satellite Beach, FL",
-   "f": 63,
+   "f": 63.1,
    "source": "buoy 41113",
-   "expected": 69.1,
-   "off": -6.1,
+   "expected": 69,
+   "off": -5.9,
    "neighbors": [
     {
      "beach": "Sebastian Inlet, FL",
      "source": "buoy 41068",
-     "f": 69.6,
+     "f": 69.4,
      "mi": 23
     },
     {
@@ -121,15 +121,15 @@
   {
    "id": "indialantic-fl",
    "beach": "Indialantic, FL",
-   "f": 63,
+   "f": 63.1,
    "source": "buoy 41113",
-   "expected": 69.1,
-   "off": -6.1,
+   "expected": 69,
+   "off": -5.9,
    "neighbors": [
     {
      "beach": "Sebastian Inlet, FL",
      "source": "buoy 41068",
-     "f": 69.6,
+     "f": 69.4,
      "mi": 17
     },
     {
@@ -144,15 +144,15 @@
   {
    "id": "melbourne-beach-fl",
    "beach": "Melbourne Beach, FL",
-   "f": 63,
+   "f": 63.1,
    "source": "buoy 41113",
-   "expected": 69.1,
-   "off": -6.1,
+   "expected": 69,
+   "off": -5.9,
    "neighbors": [
     {
      "beach": "Sebastian Inlet, FL",
      "source": "buoy 41068",
-     "f": 69.6,
+     "f": 69.4,
      "mi": 16
     },
     {
@@ -165,221 +165,64 @@
    "since": "2027-01-01T03:44:41.461Z"
   },
   {
-   "id": "petit-bois-island-ms",
-   "beach": "Petit Bois Island, MS",
-   "f": 65.3,
-   "source": "buoy 42357",
-   "expected": 59.3,
-   "off": 6,
-   "neighbors": [
-    {
-     "beach": "Horn Island, MS",
-     "source": "satellite",
-     "f": 59.6,
-     "mi": 14
-    },
-    {
-     "beach": "Biloxi beach, MS",
-     "source": "buoy 42066",
-     "f": 55.9,
-     "mi": 33
-    },
-    {
-     "beach": "Gulf Shores public beach, AL",
-     "source": "buoy 42012",
-     "f": 63.1,
-     "mi": 41
-    },
-    {
-     "beach": "Orange Beach, AL",
-     "source": "buoy PPTA1",
-     "f": 59,
-     "mi": 52
-    }
-   ],
-   "since": "2027-01-02T09:00:20.603Z"
-  },
-  {
-   "id": "hampton-beach-nh",
-   "beach": "Hampton Beach, NH",
-   "f": 40.8,
-   "source": "buoy SEIM1",
-   "expected": 46.2,
-   "off": -5.4,
-   "neighbors": [
-    {
-     "beach": "Salisbury Beach, MA",
-     "source": "satellite",
-     "f": 46.6,
-     "mi": 5
-    },
-    {
-     "beach": "Plum Island, MA",
-     "source": "buoy 44029",
-     "f": 45.1,
-     "mi": 10
-    },
-    {
-     "beach": "Nantasket Beach, MA",
-     "source": "buoy 44013",
-     "f": 46.9,
-     "mi": 44
-    }
-   ],
-   "since": "2027-01-02T06:08:31.590Z"
-  },
-  {
-   "id": "wasque-martha-s-vineyard-ma",
-   "beach": "Wasque (Martha's Vineyard), MA",
-   "f": 43.2,
-   "source": "buoy NTKM3",
-   "expected": 48.6,
-   "off": -5.4,
-   "neighbors": [
-    {
-     "beach": "Horseneck Beach, MA",
-     "source": "buoy 44085",
-     "f": 48.4,
-     "mi": 32
-    },
-    {
-     "beach": "East Matunuck, RI",
-     "source": "satellite",
-     "f": 48.9,
-     "mi": 56
-    }
-   ],
-   "since": "2027-01-01T03:44:41.461Z"
-  },
-  {
    "id": "avon-nc",
    "beach": "Avon, NC",
    "f": 59,
    "source": "buoy 41120",
-   "expected": 53.7,
-   "off": 5.3,
+   "expected": 53.5,
+   "off": 5.5,
    "neighbors": [
     {
      "beach": "Rodanthe, NC",
      "source": "buoy 44095",
-     "f": 54.9,
+     "f": 54.7,
      "mi": 17
     },
     {
      "beach": "Duck, NC",
      "source": "buoy 44056",
-     "f": 49.6,
+     "f": 49.5,
      "mi": 58
     }
    ],
    "since": "2027-01-01T16:08:33.653Z"
   },
   {
-   "id": "dauphin-island-al",
-   "beach": "Dauphin Island, AL",
-   "f": 65.3,
-   "source": "buoy 42357",
-   "expected": 60.1,
-   "off": 5.2,
+   "id": "amelia-island-fl",
+   "beach": "Amelia Island, FL",
+   "f": 55.6,
+   "source": "buoy 41112",
+   "expected": 60.6,
+   "off": -5,
    "neighbors": [
     {
-     "beach": "Gulf Shores public beach, AL",
-     "source": "buoy 42012",
-     "f": 63.1,
-     "mi": 22
+     "beach": "Little Talbot Island, FL",
+     "source": "buoy MYPF1",
+     "f": 59.2,
+     "mi": 18
     },
     {
-     "beach": "Orange Beach, AL",
-     "source": "buoy PPTA1",
-     "f": 59,
-     "mi": 33
-    },
-    {
-     "beach": "Horn Island, MS",
+     "beach": "Jacksonville Beach, FL",
      "source": "satellite",
-     "f": 59.6,
-     "mi": 33
+     "f": 59.5,
+     "mi": 27
     },
     {
-     "beach": "Biloxi beach, MS",
-     "source": "buoy 42066",
-     "f": 55.9,
-     "mi": 50
-    }
-   ],
-   "since": "2027-01-02T09:00:20.603Z"
-  },
-  {
-   "id": "barnegat-light-nj",
-   "beach": "Barnegat Light, NJ",
-   "f": 53.4,
-   "source": "buoy 44091",
-   "expected": 48.4,
-   "off": 5,
-   "neighbors": [
-    {
-     "beach": "Beach Haven (LBI), NJ",
-     "source": "satellite",
-     "f": 48.8,
-     "mi": 16
-    },
-    {
-     "beach": "Asbury Park, NJ",
-     "source": "buoy 44065",
-     "f": 49.3,
-     "mi": 32
-    },
-    {
-     "beach": "Atlantic City, NJ",
-     "source": "buoy ACYN4",
-     "f": 46.8,
-     "mi": 33
-    }
-   ],
-   "since": "2026-12-31T18:56:53.440Z"
-  },
-  {
-   "id": "duck-nc",
-   "beach": "Duck, NC",
-   "f": 49.6,
-   "source": "buoy 44056",
-   "expected": 54.5,
-   "off": -4.9,
-   "neighbors": [
-    {
-     "beach": "Nags Head, NC",
-     "source": "buoy 44086",
-     "f": 54.1,
-     "mi": 16
-    },
-    {
-     "beach": "False Cape, VA",
-     "source": "buoy 44099",
-     "f": 52.5,
+     "beach": "Ponte Vedra Beach, FL",
+     "source": "buoy 41117",
+     "f": 64.2,
      "mi": 30
-    },
-    {
-     "beach": "Oregon Inlet, NC",
-     "source": "buoy 44095",
-     "f": 54.9,
-     "mi": 30
-    },
-    {
-     "beach": "Avon, NC",
-     "source": "buoy 41120",
-     "f": 59,
-     "mi": 58
     }
    ],
-   "since": "2027-01-02T06:08:31.590Z"
+   "since": "2027-01-02T10:09:22.998Z"
   },
   {
    "id": "longboat-key-fl",
    "beach": "Longboat Key, FL",
-   "f": 59.4,
+   "f": 59.2,
    "source": "buoy 42098",
    "expected": 64.2,
-   "off": -4.8,
+   "off": -5,
    "neighbors": [
     {
      "beach": "Lido Key, FL",
@@ -397,47 +240,76 @@
    "since": "2027-01-02T08:08:45.903Z"
   },
   {
-   "id": "fort-morgan-al",
-   "beach": "Fort Morgan, AL",
-   "f": 65.3,
-   "source": "buoy 42357",
-   "expected": 60.6,
-   "off": 4.7,
+   "id": "barnegat-light-nj",
+   "beach": "Barnegat Light, NJ",
+   "f": 53.2,
+   "source": "buoy 44091",
+   "expected": 48.3,
+   "off": 4.9,
    "neighbors": [
     {
-     "beach": "Gulf Shores public beach, AL",
-     "source": "buoy 42012",
-     "f": 63.1,
-     "mi": 15
-    },
-    {
-     "beach": "Orange Beach, AL",
-     "source": "buoy PPTA1",
-     "f": 59,
-     "mi": 26
-    },
-    {
-     "beach": "Horn Island, MS",
+     "beach": "Beach Haven (LBI), NJ",
      "source": "satellite",
-     "f": 59.6,
-     "mi": 41
+     "f": 48.8,
+     "mi": 16
     },
     {
-     "beach": "Biloxi beach, MS",
-     "source": "buoy 42066",
-     "f": 55.9,
+     "beach": "Asbury Park, NJ",
+     "source": "buoy 44065",
+     "f": 49.1,
+     "mi": 32
+    },
+    {
+     "beach": "Atlantic City, NJ",
+     "source": "buoy ACYN4",
+     "f": 46.6,
+     "mi": 33
+    }
+   ],
+   "since": "2026-12-31T18:56:53.440Z"
+  },
+  {
+   "id": "duck-nc",
+   "beach": "Duck, NC",
+   "f": 49.5,
+   "source": "buoy 44056",
+   "expected": 54.4,
+   "off": -4.9,
+   "neighbors": [
+    {
+     "beach": "Nags Head, NC",
+     "source": "buoy 44086",
+     "f": 54.1,
+     "mi": 16
+    },
+    {
+     "beach": "False Cape, VA",
+     "source": "buoy 44099",
+     "f": 52.5,
+     "mi": 30
+    },
+    {
+     "beach": "Oregon Inlet, NC",
+     "source": "buoy 44095",
+     "f": 54.7,
+     "mi": 30
+    },
+    {
+     "beach": "Avon, NC",
+     "source": "buoy 41120",
+     "f": 59,
      "mi": 58
     }
    ],
-   "since": "2027-01-02T09:00:20.603Z"
+   "since": "2027-01-02T06:08:31.590Z"
   },
   {
    "id": "madeira-beach-fl",
    "beach": "Madeira Beach, FL",
-   "f": 59.4,
+   "f": 59.2,
    "source": "buoy 42098",
    "expected": 64,
-   "off": -4.6,
+   "off": -4.8,
    "neighbors": [
     {
      "beach": "Lido Key, FL",
@@ -455,12 +327,35 @@
    "since": "2027-01-02T08:08:45.903Z"
   },
   {
+   "id": "wasque-martha-s-vineyard-ma",
+   "beach": "Wasque (Martha's Vineyard), MA",
+   "f": 43.9,
+   "source": "buoy NTKM3",
+   "expected": 48.6,
+   "off": -4.7,
+   "neighbors": [
+    {
+     "beach": "Horseneck Beach, MA",
+     "source": "buoy 44085",
+     "f": 48.4,
+     "mi": 32
+    },
+    {
+     "beach": "East Matunuck, RI",
+     "source": "satellite",
+     "f": 48.9,
+     "mi": 56
+    }
+   ],
+   "since": "2027-01-01T03:44:41.461Z"
+  },
+  {
    "id": "kill-devil-hills-nc",
    "beach": "Kill Devil Hills, NC",
-   "f": 49.6,
+   "f": 49.5,
    "source": "buoy 44056",
    "expected": 54.1,
-   "off": -4.5,
+   "off": -4.6,
    "neighbors": [
     {
      "beach": "Nags Head, NC",
@@ -471,7 +366,7 @@
     {
      "beach": "Oregon Inlet, NC",
      "source": "buoy 44095",
-     "f": 54.9,
+     "f": 54.7,
      "mi": 20
     },
     {
@@ -484,46 +379,17 @@
    "since": "2027-01-02T06:08:31.590Z"
   },
   {
-   "id": "orange-beach-al",
-   "beach": "Orange Beach, AL",
-   "f": 59,
-   "source": "buoy PPTA1",
-   "expected": 63.5,
-   "off": -4.5,
-   "neighbors": [
-    {
-     "beach": "Gulf State Park, AL",
-     "source": "buoy 42012",
-     "f": 63.1,
-     "mi": 5
-    },
-    {
-     "beach": "Pensacola Beach, FL",
-     "source": "satellite",
-     "f": 63.8,
-     "mi": 25
-    },
-    {
-     "beach": "Fort Morgan, AL",
-     "source": "buoy 42357",
-     "f": 65.3,
-     "mi": 26
-    }
-   ],
-   "since": "2027-01-02T08:08:45.903Z"
-  },
-  {
    "id": "fort-tilden-ny",
    "beach": "Fort Tilden, NY",
    "f": 44.8,
    "source": "buoy SDHN4",
-   "expected": 49.2,
-   "off": -4.4,
+   "expected": 49.1,
+   "off": -4.3,
    "neighbors": [
     {
      "beach": "Breezy Point, NY",
      "source": "buoy 44065",
-     "f": 49.3,
+     "f": 49.1,
      "mi": 2
     },
     {
@@ -559,12 +425,41 @@
    "since": "2027-01-02T09:00:20.603Z"
   },
   {
+   "id": "orange-beach-al",
+   "beach": "Orange Beach, AL",
+   "f": 59,
+   "source": "buoy PPTA1",
+   "expected": 63.1,
+   "off": -4.1,
+   "neighbors": [
+    {
+     "beach": "Gulf State Park, AL",
+     "source": "buoy 42012",
+     "f": 63.1,
+     "mi": 5
+    },
+    {
+     "beach": "Pensacola Beach, FL",
+     "source": "satellite",
+     "f": 63.8,
+     "mi": 25
+    },
+    {
+     "beach": "Fort Morgan, AL",
+     "source": "buoy 42357",
+     "f": 62.1,
+     "mi": 26
+    }
+   ],
+   "since": "2027-01-02T08:08:45.903Z"
+  },
+  {
    "id": "seaside-heights-nj",
    "beach": "Seaside Heights, NJ",
-   "f": 53.4,
+   "f": 53.2,
    "source": "buoy 44091",
-   "expected": 49.3,
-   "off": 4.1,
+   "expected": 49.2,
+   "off": 4,
    "neighbors": [
     {
      "beach": "Point Pleasant Beach, NJ",
@@ -575,13 +470,13 @@
     {
      "beach": "Asbury Park, NJ",
      "source": "buoy 44065",
-     "f": 49.3,
+     "f": 49.1,
      "mi": 19
     },
     {
      "beach": "Atlantic City, NJ",
      "source": "buoy ACYN4",
-     "f": 46.8,
+     "f": 46.6,
      "mi": 45
     }
    ],
