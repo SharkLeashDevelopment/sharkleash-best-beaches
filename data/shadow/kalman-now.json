@@ -1,62 +1,38 @@
 {
- "at": "2027-01-02T04:07:18.740Z",
+ "at": "2027-01-02T06:07:07.922Z",
  "note": "SHADOW ONLY",
  "missing": [
   {
-   "id": "42033",
-   "hours": 2.22,
-   "last": 62.06,
-   "train": 62.06,
-   "filter": 62.07,
-   "pm": 1.06
-  },
-  {
    "id": "42416",
-   "hours": 75.45,
+   "hours": 77.45,
    "last": 54.14,
    "train": null,
-   "filter": 53.97,
-   "pm": 3.36
+   "filter": 54.06,
+   "pm": 3.4
   },
   {
    "id": "44073",
-   "hours": 92.04,
+   "hours": 94.04,
    "last": 47.7,
    "train": null,
-   "filter": 43.44,
-   "pm": 3.32
-  },
-  {
-   "id": "MUKF1",
-   "hours": 2.22,
-   "last": 71.24,
-   "train": 71.24,
-   "filter": 71,
-   "pm": 1.95
+   "filter": 43.41,
+   "pm": 3.35
   },
   {
    "id": "JKYF1",
-   "hours": 2.22,
+   "hours": 4.21,
    "last": 68.36,
    "train": 68.36,
-   "filter": 67.69,
-   "pm": 1.01
+   "filter": 67.35,
+   "pm": 1.1
   },
   {
    "id": "LRKF1",
-   "hours": 2.22,
+   "hours": 4.21,
    "last": 66.56,
    "train": 66.56,
-   "filter": 66.5,
-   "pm": 0.99
-  },
-  {
-   "id": "PKYF1",
-   "hours": 2.22,
-   "last": 65.3,
-   "train": 65.3,
-   "filter": 65.44,
-   "pm": 0.98
+   "filter": 66.17,
+   "pm": 1.08
   }
  ]
 }
