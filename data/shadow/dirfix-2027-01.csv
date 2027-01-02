@@ -29,3 +29,4 @@ run_utc,window,beach,score_live,score_with_fix,change,forecast_deg,measured_deg,
 2027-01-01T22:08:57.139Z,evening,"Deerfield Beach, FL",92,87,-5,0,41,14,LKWF1,0,21,3,
 2027-01-01T22:08:57.139Z,evening,"Galveston, TX",50,48,-2,180,149,5,42035,180,166,3,
 2027-01-01T22:08:57.139Z,evening,TOP5,,,,,,,,,,,"live: Miami Beach, FL; Palm Beach, FL; Fort Lauderdale, FL; Delray Beach, FL; Boca Raton, FL | with fix: Miami Beach, FL; Fort Lauderdale, FL; Pompano Beach, FL; Haulover, FL; Hollywood Beach, FL"
+2027-01-02T00:08:39.704Z,evening,"Sea Rim State Park, TX",45,45,0,180,140,8,SRST2,180,160,3,
